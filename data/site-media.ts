@@ -52,3 +52,6 @@ export const social = {
   youtube: "",
   whatsapp: "https://wa.link/oca7jx",
 };
+
+/** For links that fill in a message, which the short wa.link above cannot do. Digits only, with country code. */
+export const whatsappNumber = "972523965752";

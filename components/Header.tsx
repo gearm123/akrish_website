@@ -3,6 +3,7 @@ import { getDictionary, localePath } from "@/lib/i18n";
 import { socialItems } from "@/lib/media";
 import type { Lang } from "@/lib/types";
 import { getNavGroups } from "@/lib/view";
+import { CartButton } from "./CartButton";
 import { DesktopNav } from "./DesktopNav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
@@ -11,7 +12,6 @@ import { SocialLinks } from "./SocialLinks";
 
 const icons = {
   search: "M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z",
-  cart: "M5 8h14v13H5zM9 8V6a3 3 0 0 1 6 0v2",
 };
 
 function Icon({ path }: { path: string }) {
@@ -58,10 +58,7 @@ export async function Header({ lang }: { lang: Lang }) {
               <Icon path={icons.search} />
             </Link>
             <MobileMenu social={social} socialLabels={t.media} groups={groups} labels={t.nav} />
-            {/* Visual only for now. */}
-            <button type="button" aria-label={t.nav.cart} aria-disabled="true" className="p-2">
-              <Icon path={icons.cart} />
-            </button>
+            <CartButton lang={lang} labels={{ ...t.cart, onRequest: t.kit.onRequest }} name={t.nav.cart} closeLabel={t.nav.close} />
           </div>
           {/* On phones it stays at the right edge in both directions. */}
           <div className="md:hidden rtl:order-first">

@@ -2,15 +2,20 @@
 
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
+import { addItem } from "@/lib/cart";
+import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
+import { QuantityInput } from "./CartContents";
 
 export type Choice = { id: string; name: string };
 type Props = {
+  /** What goes into the cart besides the choices made here. */
+  kit: { slug: string; designCode: string; color?: string };
   materials: Choice[];
   finishes: Choice[];
   /** The flat kit first, then installed photos. */
   images: { src: string; alt: string }[];
-  labels: { material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string };
+  labels: { material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string };
   /** Server-rendered text above and below the selectors. */
   intro: ReactNode;
   children: ReactNode;
@@ -19,10 +24,16 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ materials, finishes, images, labels, intro, children }: Props) {
+export function KitConfigurator({ kit, materials, finishes, images, labels, intro, children }: Props) {
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
   const [view, setView] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+
+  function add() {
+    updateCart((items) => addItem(items, { ...kit, material, finish, quantity }));
+    openCart();
+  }
   // The flat artwork is shown whole; photos fill the frame.
   const fit = (index: number) => (index === 0 ? "object-contain" : "object-cover");
 
@@ -82,9 +93,12 @@ export function KitConfigurator({ materials, finishes, images, labels, intro, ch
         {intro}
         {group(labels.material, "material", materials, material, setMaterial)}
         {group(labels.finish, "finish", finishes, finish, setFinish)}
-        <button type="button" disabled className="label-caps mt-8 h-14 w-full cursor-not-allowed rounded-[3px] bg-panel text-sm text-muted">
-          {labels.addToCart}
-        </button>
+        <div className="mt-8 flex gap-3">
+          <QuantityInput value={quantity} label={labels.quantity} labels={labels} onChange={setQuantity} />
+          <button type="button" onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
+            {labels.addToCart}
+          </button>
+        </div>
         {children}
       </div>
     </div>

@@ -87,10 +87,11 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
         />
         <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
         <KitConfigurator
+          kit={{ slug: kit.slug, designCode: kit.designCode, color: kit.colorGroup }}
           materials={choices(materials)}
           finishes={choices(finishes)}
           images={images}
-          labels={t.product}
+          labels={{ ...t.product, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease }}
           intro={
             <>
               <h1 className="text-3xl md:text-5xl">{name}</h1>
