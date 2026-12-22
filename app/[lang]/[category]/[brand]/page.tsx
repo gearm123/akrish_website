@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Listing } from "@/components/Listing";
+import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
+import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { buildMetadata } from "@/lib/seo";
+
+async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
+  const { lang, category: categorySlug, brand: brandSlug } = await params;
+  const category = await getCategory(categorySlug);
+  const brand = category && (await getBrands(category.id)).find((b) => b.slug === brandSlug);
+  if (!isLang(lang) || !category || !brand) notFound();
+
+  const t = getDictionary(lang);
+  const names = { brand: tr(brand.name, lang), category: tr(category.name, lang) };
+  return {
+    lang,
+    category,
+    brand,
+    t,
+    path: `/${category.slug}/${brand.slug}`,
+    title: fill(t.listing.brandTitle, names),
+    description: fill(t.listing.brandDescription, { ...names, text: tr(brand.description, lang) }),
+    kits: await getKits({ categoryId: category.id, brandId: brand.id }),
+  };
+}
+
+export async function generateStaticParams() {
+  const all = await Promise.all(
+    (await getCategories()).map(async (c) => (await getBrands(c.id)).map((b) => ({ category: c.slug, brand: b.slug }))),
+  );
+  return all.flat();
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/[category]/[brand]">): Promise<Metadata> {
+  const { lang, category, brand, t, path, title, description, kits } = await load(params);
+  return buildMetadata({
+    lang,
+    path,
+    title: fill(t.listing.metaTitle, { name: title }),
+    description,
+    english: hasEnglish(category.name, brand.name, brand.description),
+    noindex: kits.length === 0,
+  });
+}
+
+export default async function BrandPage({ params }: PageProps<"/[lang]/[category]/[brand]">) {
+  const { lang, category, brand, t, path, title, description, kits } = await load(params);
+  const models = await getModels({ categoryId: category.id, brandId: brand.id });
+
+  return (
+    <Listing
+      lang={lang}
+      title={title}
+      description={description}
+      crumbs={[
+        { name: t.home, path: "/" },
+        { name: tr(category.name, lang), path: `/${category.slug}` },
+        { name: tr(brand.name, lang), path },
+      ]}
+      links={{
+        title: t.listing.models,
+        items: models.map((m) => ({ name: tr(m.name, lang), href: localePath(lang, `${path}/${m.slug}`) })),
+      }}
+      kits={kits}
+    />
+  );
+}

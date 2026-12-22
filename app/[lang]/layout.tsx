@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { Heebo } from "next/font/google";
+import { notFound } from "next/navigation";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { dirOf, getDictionary, isLang, langs } from "@/lib/i18n";
+import { siteLive, siteUrl } from "@/lib/seo";
+import "../globals.css";
+
+const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"] });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  robots: { index: siteLive, follow: true },
+};
+
+export function generateStaticParams() {
+  return langs.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  const t = getDictionary(lang);
+
+  return (
+    <html lang={lang} dir={dirOf(lang)} className={`${heebo.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col font-sans">
+        <a href="#main" className="sr-only z-30 bg-paper p-3 font-bold text-ink focus:not-sr-only focus:absolute focus:start-2 focus:top-2">
+          {t.skipToContent}
+        </a>
+        <Header lang={lang} />
+        <main id="main" className="flex-1">{children}</main>
+        <Footer lang={lang} />
+      </body>
+    </html>
+  );
+}

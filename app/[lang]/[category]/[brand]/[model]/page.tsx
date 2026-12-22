@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Listing } from "@/components/Listing";
+import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
+import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
+import { buildMetadata } from "@/lib/seo";
+
+async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
+  const { lang, category: categorySlug, brand: brandSlug, model: modelSlug } = await params;
+  const category = await getCategory(categorySlug);
+  const brand = category && (await getBrands(category.id)).find((b) => b.slug === brandSlug);
+  const model = brand && (await getModels({ categoryId: category.id, brandId: brand.id })).find((m) => m.slug === modelSlug);
+  if (!isLang(lang) || !category || !brand || !model) notFound();
+
+  const t = getDictionary(lang);
+  const names = { brand: tr(brand.name, lang), model: tr(model.name, lang), category: tr(category.name, lang) };
+  return {
+    lang,
+    category,
+    brand,
+    model,
+    t,
+    path: `/${category.slug}/${brand.slug}/${model.slug}`,
+    title: fill(t.listing.modelTitle, names),
+    description: fill(t.listing.modelDescription, { ...names, text: tr(model.description, lang) }),
+    kits: await getKits({ modelId: model.id }),
+  };
+}
+
+export async function generateStaticParams() {
+  const all = await Promise.all(
+    (await getCategories()).map(async (c) => {
+      const brands = await getBrands(c.id);
+      return (await getModels({ categoryId: c.id })).map((m) => ({
+        category: c.slug,
+        brand: brands.find((b) => b.id === m.brandId)!.slug,
+        model: m.slug,
+      }));
+    }),
+  );
+  return all.flat();
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/[category]/[brand]/[model]">): Promise<Metadata> {
+  const { lang, category, brand, model, t, path, title, description, kits } = await load(params);
+  return buildMetadata({
+    lang,
+    path,
+    title: fill(t.listing.metaTitle, { name: title }),
+    description,
+    english: hasEnglish(category.name, brand.name, model.name, model.description),
+    noindex: kits.length === 0,
+  });
+}
+
+export default async function ModelPage({ params }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
+  const { lang, category, brand, model, t, path, title, description, kits } = await load(params);
+  const years = `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
+
+  return (
+    <Listing
+      lang={lang}
+      title={title}
+      description={`${description} ${t.kit.years}: ${years}.`}
+      crumbs={[
+        { name: t.home, path: "/" },
+        { name: tr(category.name, lang), path: `/${category.slug}` },
+        { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
+        { name: tr(model.name, lang), path },
+      ]}
+      kits={kits}
+    />
+  );
+}
