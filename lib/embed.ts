@@ -1,0 +1,33 @@
+/** Turns a video page URL into the player we load after a click. */
+export type Embed = { src: string; tall: boolean };
+
+export function toEmbed(value: string): Embed | null {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:") return null;
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  const path = url.pathname;
+
+  if (host === "youtube.com" || host === "youtu.be") {
+    const short = path.match(/^\/shorts\/([\w-]{11})\/?$/)?.[1];
+    const id =
+      short ??
+      (host === "youtu.be"
+        ? path.match(/^\/([\w-]{11})\/?$/)?.[1]
+        : (path.match(/^\/embed\/([\w-]{11})\/?$/)?.[1] ?? url.searchParams.get("v")?.match(/^[\w-]{11}$/)?.[0]));
+    return id ? { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`, tall: Boolean(short) } : null;
+  }
+  if (host === "tiktok.com") {
+    const id = path.match(/^\/@[\w.-]+\/video\/(\d+)\/?$/)?.[1];
+    return id ? { src: `https://www.tiktok.com/player/v1/${id}?autoplay=1`, tall: true } : null;
+  }
+  if (host === "instagram.com") {
+    const post = path.match(/^\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)\/?$/);
+    return post ? { src: `https://www.instagram.com/${post[1]}/${post[2]}/embed`, tall: true } : null;
+  }
+  return null;
+}

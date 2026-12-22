@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { getCategories } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
+import { socialItems } from "@/lib/media";
 import type { Lang } from "@/lib/types";
+import { SocialLinks } from "./SocialLinks";
 
 const title = "label-caps font-sans text-[0.8125rem]";
 
@@ -13,7 +15,10 @@ export async function Footer({ lang }: { lang: Lang }) {
   return (
     <footer id="contact" className="border-t-2 border-accent bg-ink">
       <div className="wrap grid gap-10 py-12 md:grid-cols-4">
-        <p dir="ltr" className="font-heading text-3xl font-black italic tracking-wider rtl:text-right">{t.brand}</p>
+        <div>
+          <p dir="ltr" className="font-heading text-3xl font-black italic tracking-wider rtl:text-right">{t.brand}</p>
+          <SocialLinks items={socialItems()} labels={t.media} className="mt-4" />
+        </div>
         <div>
           <h2 className={title}>{f.contact}</h2>
           <dl className="mt-4 space-y-2 text-sm text-muted">

@@ -9,7 +9,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch.
 - Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Prices and images are placeholders.
 - Listing filters, sort and page live in the URL (`lib/listing.ts`), 24 kits per page.
+- Videos and social links: `data/site-media.ts`, empty entries are hidden once the site is live.
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
-- Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet.
-- Not built yet: database, cart, orders, admin.
-- `AGENTS.md`: this Next.js version differs from older ones, so read its docs before changing code.
+- Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No database, cart or admin yet.
+- `AGENTS.md`: read the bundled Next.js docs before changing code.

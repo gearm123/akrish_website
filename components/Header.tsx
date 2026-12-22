@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getDictionary, localePath } from "@/lib/i18n";
+import { socialItems } from "@/lib/media";
 import type { Lang } from "@/lib/types";
 import { getNavGroups } from "@/lib/view";
 import { DesktopNav } from "./DesktopNav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
+import { SocialLinks } from "./SocialLinks";
 
 const icons = {
   search: "M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z",
@@ -22,6 +24,7 @@ function Icon({ path }: { path: string }) {
 export async function Header({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const groups = await getNavGroups(lang);
+  const social = socialItems();
 
   return (
     <>
@@ -30,7 +33,10 @@ export async function Header({ lang }: { lang: Lang }) {
         <div className="wrap">
           <div className="label-caps flex h-10 items-center justify-between border-b border-line text-[0.6875rem] text-muted">
             <a href="#contact" className="hover:text-paper">{t.footer.contact}</a>
-            <LanguageSwitcher {...t.language} />
+            <div className="ms-auto flex items-center gap-4">
+              <SocialLinks items={social} labels={t.media} className="flex-nowrap [&_li>*]:size-8" />
+              <LanguageSwitcher {...t.language} />
+            </div>
           </div>
         </div>
       </div>
@@ -48,7 +54,7 @@ export async function Header({ lang }: { lang: Lang }) {
             <Link href={localePath(lang, "/search")} aria-label={t.nav.search} className="p-2">
               <Icon path={icons.search} />
             </Link>
-            <MobileMenu groups={groups} labels={t.nav} language={t.language} />
+            <MobileMenu social={social} socialLabels={t.media} groups={groups} labels={t.nav} language={t.language} />
             {/* Visual only for now. */}
             <button type="button" aria-label={t.nav.cart} aria-disabled="true" className="p-2">
               <Icon path={icons.cart} />

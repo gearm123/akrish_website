@@ -3,11 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FeaturedTabs } from "@/components/FeaturedTabs";
+import { HeroVideo } from "@/components/HeroVideo";
 import { JsonLd } from "@/components/JsonLd";
 import { SectionHeading } from "@/components/SectionHeading";
+import { VideoCards } from "@/components/VideoCards";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories, getKits } from "@/lib/catalog";
-import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary, isLang, localePath, tr } from "@/lib/i18n";
+import { getHeroVideo, getInstallCards, getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { getNavTree, toKitCards } from "@/lib/view";
 
@@ -31,6 +34,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     .map((c) => ({ id: c.id, name: tr(c.name, lang), kits: featured.filter((k) => k.categoryId === c.id) }))
     .filter((tab) => tab.kits.length > 0);
 
+  const video = getHeroVideo();
+  const installs = await getInstallCards(lang);
+  const realInstalls = getRealInstallCards(lang);
+  const profiles = sameAs();
+
   // One entry per brand, with its models from every vehicle type.
   const finder = new Map<string, FinderBrand>();
   for (const brand of (await getNavTree(lang)).flatMap((c) => c.brands)) {
@@ -45,14 +53,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription },
+            { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription, ...(profiles.length ? { sameAs: profiles } : {}) },
             { "@type": "WebSite", name: t.brand, url: absoluteUrl(lang, "/"), inLanguage: lang, publisher: { "@id": `${siteUrl}/#organization` } },
           ],
         }}
       />
 
       <section data-hero className="relative isolate -mt-(--header-h) flex min-h-[clamp(27rem,56svh,36rem)] items-end xl:min-h-[clamp(34rem,68svh,48rem)]">
-        <Image src="/images/hero.jpg" alt={t.hero.imageAlt} fill preload sizes="100vw" className="-z-20 object-cover" />
+        <Image src={video?.poster || "/images/hero.jpg"} alt={t.hero.imageAlt} fill preload sizes="100vw" className="-z-20 object-cover" />
+        {video && <HeroVideo mp4={video.mp4} webm={video.webm} labels={t.media} />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/45 to-black/45" />
         <div className="wrap pb-8 pt-[calc(var(--header-h)+2rem)] md:pb-12">
           <h1 className="max-w-5xl text-4xl md:text-6xl xl:text-[5rem] xl:leading-none">{t.hero.title}</h1>
@@ -145,21 +154,23 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
-        <section className="pb-12 md:pb-20" aria-labelledby="guides">
-          <div className="wrap">
-            <SectionHeading id="guides" eyebrow={t.eyebrows.guides} title={t.guides.title} />
-            <ul className="grid gap-4 md:grid-cols-3">
-              {t.guides.items.map((name) => (
-                <li key={name}>
-                  <div className="notch relative aspect-video overflow-hidden">
-                    <Image src="/images/guide.jpg" alt={fill(t.guides.imageAlt, { name })} fill sizes="(min-width: 1440px) 446px, (min-width: 768px) 33vw, 100vw" className="object-cover" />
-                  </div>
-                  <h3 className="label-caps mt-3 font-sans text-[0.9375rem]">{name}</h3>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {installs.length > 0 && (
+          <section className="pb-12 md:pb-20" aria-labelledby="guides">
+            <div className="wrap">
+              <SectionHeading id="guides" eyebrow={t.eyebrows.guides} title={t.guides.title} />
+              <VideoCards cards={installs} layout="grid" labelledBy="guides" labels={t.media} />
+            </div>
+          </section>
+        )}
+
+        {realInstalls.length > 0 && (
+          <section className="pb-12 md:pb-20" aria-labelledby="real">
+            <div className="wrap">
+              <SectionHeading id="real" eyebrow={t.media.realEyebrow} title={t.media.realTitle} />
+              <VideoCards cards={realInstalls} layout="strip" labelledBy="real" labels={t.media} />
+            </div>
+          </section>
+        )}
       </div>
     </>
   );
