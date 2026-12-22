@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef } from "react";
 import { fill } from "@/lib/i18n";
 import type { NavCategory, NavGroup } from "@/lib/view";
-import { LanguageSwitcher } from "./LanguageSwitcher";
 import { SocialLinks } from "./SocialLinks";
 import type { SocialItem } from "@/lib/media";
 
@@ -13,7 +12,6 @@ type Props = {
   socialLabels: { social: string; newTab: string; placeholder: string };
   groups: NavGroup[];
   labels: { main: string; menu: string; close: string; allIn: string };
-  language: { label: string; lang: string };
 };
 
 const row = "flex min-h-14 items-center justify-between gap-3";
@@ -26,7 +24,7 @@ function Chevron() {
   );
 }
 
-export function MobileMenu({ social, socialLabels, groups, labels, language }: Props) {
+export function MobileMenu({ social, socialLabels, groups, labels }: Props) {
   // A modal <dialog> gives focus trapping and Escape handling for free.
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
@@ -120,8 +118,7 @@ export function MobileMenu({ social, socialLabels, groups, labels, language }: P
           </ul>
         </nav>
         <div className="py-4">
-          <SocialLinks items={social} labels={socialLabels} className="mb-3" />
-          <LanguageSwitcher {...language} />
+          <SocialLinks items={social} labels={socialLabels} />
         </div>
       </dialog>
     </div>

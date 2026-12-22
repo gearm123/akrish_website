@@ -29,13 +29,16 @@ export async function Header({ lang }: { lang: Lang }) {
   return (
     <>
       <p className="label-caps flex min-h-9 items-center justify-center bg-ink px-4 py-2 text-center">{t.announcement}</p>
-      <div className="hidden bg-panel md:block">
+      {/* Left to right in both languages, so nothing in this bar changes sides. */}
+      <div dir="ltr" className="hidden bg-panel md:block">
         <div className="wrap">
-          <div className="label-caps flex h-10 items-center justify-between border-b border-line text-[0.6875rem] text-muted">
-            <a href="#contact" className="hover:text-paper">{t.footer.contact}</a>
-            <div className="ms-auto flex items-center gap-4">
+          <div className="flex h-10 items-center justify-between border-b border-line text-muted [--track:0.2em]">
+            <a href="#contact" lang={lang} className="label-caps text-[0.6875rem] hover:text-paper">{t.footer.contact}</a>
+            <div className="flex items-center gap-4">
               <SocialLinks items={social} labels={t.media} className="flex-nowrap [&_li>*]:size-8" />
-              <LanguageSwitcher {...t.language} />
+              <LanguageSwitcher current={lang} label={t.languageMenu} />
+              {/* Room for a currency selector. */}
+              <span aria-hidden="true" className="w-24" />
             </div>
           </div>
         </div>
@@ -54,11 +57,15 @@ export async function Header({ lang }: { lang: Lang }) {
             <Link href={localePath(lang, "/search")} aria-label={t.nav.search} className="p-2">
               <Icon path={icons.search} />
             </Link>
-            <MobileMenu social={social} socialLabels={t.media} groups={groups} labels={t.nav} language={t.language} />
+            <MobileMenu social={social} socialLabels={t.media} groups={groups} labels={t.nav} />
             {/* Visual only for now. */}
             <button type="button" aria-label={t.nav.cart} aria-disabled="true" className="p-2">
               <Icon path={icons.cart} />
             </button>
+          </div>
+          {/* On phones it stays at the right edge in both directions. */}
+          <div className="md:hidden rtl:order-first">
+            <LanguageSwitcher current={lang} label={t.languageMenu} short />
           </div>
         </div>
       </header>

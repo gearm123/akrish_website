@@ -15,7 +15,7 @@ export const en: Dictionary = {
     allIn: "All {name}",
     openSubmenu: "Open submenu: {name}",
   },
-  language: { label: "עברית", lang: "he" },
+  languageMenu: "Choose language",
   hero: {
     title: "Graphics kits designed for your model",
     text: "Pick your brand, model and year, and get a new look without paint.",

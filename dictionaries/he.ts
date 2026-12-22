@@ -13,7 +13,7 @@ export const he = {
     allIn: "לכל {name}",
     openSubmenu: "פתיחת תת-תפריט: {name}",
   },
-  language: { label: "English", lang: "en" },
+  languageMenu: "בחירת שפה",
   hero: {
     title: "ערכות גרפיקה שמעוצבות לפי הדגם שלכם",
     text: "בוחרים יצרן, דגם ושנה, ומקבלים מראה חדש בלי לצבוע.",
