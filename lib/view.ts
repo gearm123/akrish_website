@@ -97,8 +97,8 @@ export function withStockPhoto(card: KitCardData, kit: Kit, photo: StockPhoto | 
   if (!photo) return card;
   const shown = { ...card, image: { src: photo.src, alt: "", cover: true } };
   if (showsModel(kit, photo)) return shown;
-  // Sample names read "ערכת X ל-model" and "X kit for model".
-  return { ...shown, name: card.name.replace(/ ל-.*$/, "").replace(/ kit for .*$/, " kit"), vehicle: undefined };
+  // Sample names read "סט מדבקות X ל-model" and "X decal set for model".
+  return { ...shown, name: card.name.replace(/ ל-.*$/, "").replace(/ decal set for .*$/, " decal set"), vehicle: undefined };
 }
 
 /** `exact`: the model is named around the cards, so only photos of it will do. */

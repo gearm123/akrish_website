@@ -10,12 +10,14 @@ type Props = {
   title: string;
   badge?: string;
   text: string;
+  /** The text is a one-line template shared by many pages. */
+  template?: boolean;
   /** Without one the banner stays plain and dark. */
   image?: string;
 };
 
 /** Dark full-width head of the category, brand and model pages. */
-export function PageBanner({ lang, crumbs, breadcrumbsLabel, title, badge, text, image }: Props) {
+export function PageBanner({ lang, crumbs, breadcrumbsLabel, title, badge, text, template, image }: Props) {
   return (
     <header className="cut-corner dark-texture isolate flex min-h-[18.75rem] items-end overflow-hidden">
       {image && (
@@ -28,7 +30,7 @@ export function PageBanner({ lang, crumbs, breadcrumbsLabel, title, badge, text,
         <Breadcrumbs lang={lang} crumbs={crumbs} label={breadcrumbsLabel} />
         <h1 className="mt-4 text-3xl md:text-5xl">{title}</h1>
         {badge && <p className="label-caps mt-3 inline-block bg-accent px-3 py-1 text-ink">{badge}</p>}
-        <p className="mt-3 max-w-2xl md:text-lg">{text}</p>
+        <p data-shared={template || undefined} className="mt-3 max-w-2xl md:text-lg">{text}</p>
       </div>
     </header>
   );

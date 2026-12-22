@@ -24,13 +24,15 @@ describe("catalog", () => {
     expect(found.every((k) => k.style === "carbon")).toBe(true);
   });
 
-  it("lists every model in the menu, and only models with kits in the sitemap", async () => {
+  it("lists every model in the menu, and no made-up kits or their models in the sitemap", async () => {
     const menu = (await getNavTree("he")).flatMap((c) => c.brands.flatMap((b) => b.models.map((m) => m.href)));
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(menu).toContain("/atv/yamaha/yfz-450b");
     expect(menu).toContain("/electric-atvs/tiger/tiger-12");
-    expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450r"))).toBe(true);
-    expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450b"))).toBe(false);
+    expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450r"))).toBe(false);
+    expect(urls.some((url) => url.includes("/kits/sample-"))).toBe(false);
+    expect(urls.some((url) => url.endsWith("/kits/acc-trolley"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/atv"))).toBe(true);
   });
 
   it("knows years only as ranges, gaps included", () => {

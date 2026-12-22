@@ -43,10 +43,10 @@ const nextConfig: NextConfig = {
 /** Temporary stock photos the site would show: those not yet replaced from media-source/home. */
 function tempImagesInUse() {
   const own = [
+    "3d", // its home page section is hidden for now
     ...Object.keys(homeMedia.categories).map((slug) => `category-${slug}`),
     ...Object.keys(homeMedia.work).map((n) => `work-${n}`),
     ...(homeMedia.custom ? ["custom"] : []),
-    ...(homeMedia.threeD ? ["3d"] : []),
   ];
   return Object.keys(tempImages).filter((slot) => !own.includes(slot));
 }

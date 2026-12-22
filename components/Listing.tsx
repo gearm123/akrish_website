@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
 import { fill, getDictionary, localePath, realKitCount, tr } from "@/lib/i18n";
@@ -8,11 +9,13 @@ import type { Lang } from "@/lib/types";
 import { toKitCards } from "@/lib/view";
 import { whatsappHref } from "@/lib/cart-message";
 import { whatsappNumber } from "@/data/site-media";
+import { categoryContent, modelContent } from "@/data/seo-content";
 import { Filters } from "./Filters";
 import { JsonLd } from "./JsonLd";
 import { KitGrid } from "./KitGrid";
 import { PageBanner } from "./PageBanner";
 import { PhotoTiles, type Tile } from "./PhotoTiles";
+import { SeoContent } from "./SeoContent";
 import { Pagination } from "./Pagination";
 
 type Props = {
@@ -29,10 +32,11 @@ type Props = {
   path: string;
   scope: Pick<KitFilter, "categoryId" | "brandId" | "modelId">;
   query: ListingQuery;
+  links?: ComponentProps<typeof SeoContent>["links"];
 };
 
 /** Shared layout of the category, brand and model pages. */
-export async function Listing({ lang, title, description, crumbs, banner, tiles, subject, path, scope, query }: Props) {
+export async function Listing({ lang, title, description, crumbs, banner, tiles, subject, path, scope, query, links }: Props) {
   const t = getDictionary(lang);
   const action = localePath(lang, path);
 
@@ -67,6 +71,11 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   const found = realKitCount(kits, lang) && kits.filter((kit) => !kit.isSample).length;
   const message = fill(t.listing.requestMessage, { name: [subject.name, query.year].filter(Boolean).join(" ") });
 
+  // Under the products, on the page itself only: a filtered or later page would repeat it.
+  const main = !isFiltered(applied) && applied.page === 1 && applied.sort === "newest";
+  const content = main && !scope.brandId ? categoryContent[scope.categoryId!]?.[lang] : undefined;
+  const modelText = main && scope.modelId && stock.length > 0 ? modelContent[scope.modelId]?.[lang] : undefined;
+
   return (
     <>
       <JsonLd data={breadcrumbList(lang, crumbs)} />
@@ -77,6 +86,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
         title={title}
         badge={realKitCount(stock, lang)}
         text={description}
+        template={Boolean(scope.brandId)}
         image={banner}
       />
       <div className="light">
@@ -84,7 +94,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
         {tiles && <PhotoTiles {...tiles} />}
 
         {stock.length === 0 ? (
-          <div className="notch bg-panel p-6 md:p-8">
+          <div data-shared className="notch bg-panel p-6 md:p-8">
             <p className="max-w-2xl text-lg">{subject.isModel ? fill(t.listing.emptyModel, { name: subject.name }) : t.listing.empty}</p>
             <a href={whatsappHref(whatsappNumber, message)} target="_blank" rel="noopener noreferrer" className="btn mt-5">
               {subject.isModel ? t.listing.requestModel : t.listing.request}
@@ -137,6 +147,14 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
                 <p className="notch bg-panel p-6">{t.listing.noMatch}</p>
               )}
           </section>
+        )}
+
+        {main && (
+          <SeoContent
+            text={content ? { heading: content.heading, paragraphs: content.text } : modelText ? { paragraphs: [modelText] } : undefined}
+            faq={content && { heading: t.listing.faq, items: content.faq }}
+            links={links}
+          />
         )}
       </div>
       </div>

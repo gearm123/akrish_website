@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
-import { formatYears, getBrands, getCategories, getCategory, getKits, getModels, modelTitle } from "@/lib/catalog";
-import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
+import { formatYears, getBrands, getCategories, getCategory, getKits, getModels, modelTitle, vehicleName } from "@/lib/catalog";
+import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
+import { fitDescription, pageTitle } from "@/lib/seo-text";
 import { modelPhoto } from "@/lib/stock";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
@@ -16,7 +17,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
 
   const t = getDictionary(lang);
   const names = { brand: tr(brand.name, lang), model: tr(model.name, lang) };
-  const vehicle = `${names.brand} ${names.model}`;
+  const vehicle = vehicleName(names.brand, names.model);
   const title = fill(t.listing.modelHeading, { model: modelTitle(names.brand, names.model) });
   return {
     lang,
@@ -27,7 +28,10 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
     path: `/${category.slug}/${brand.slug}/${model.slug}`,
     title,
     vehicle,
-    description: fill(t.listing.modelDescription, names),
+    description: fitDescription(fill(t.listing.modelDescription, { vehicle }), ...t.listing.descriptionExtras),
+    intro: fill(t.listing.modelIntro, { vehicle }),
+    // Named with its brand in the title, which stands alone in search results.
+    seoTitle: fill(t.listing.modelHeading, { model: vehicle }),
     kits: await getKits({ modelId: model.id }),
   };
 }
@@ -47,21 +51,30 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">): Promise<Metadata> {
-  const { lang, category, brand, model, t, path, title, description, kits } = await load(params);
+  const { lang, category, brand, model, path, seoTitle, description, kits } = await load(params);
   const query = await parseQuery(searchParams as SearchParams);
   const page = query.page > 1 ? ` (${getDictionary(lang).listing.page.replace("{page}", String(query.page))})` : "";
   return buildMetadata({
     lang,
     path: canonicalPath(path, query),
-    title: fill(t.listing.seoTitle, { name: title }) + page,
+    title: pageTitle(seoTitle + page),
+    image: "model",
     description,
     english: hasEnglish(category.name, brand.name, model.name, model.description),
-    noindex: kits.length === 0,
+    noindex: !kits.some((kit) => !kit.isSample),
   });
 }
 
 export default async function ModelPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
-  const { lang, category, brand, model, t, path, title, vehicle, description } = await load(params);
+  const { lang, category, brand, model, t, path, title, vehicle, intro } = await load(params);
+  // Models of the same brand first; a brand with only one shows its neighbours of the same type.
+  const all = (await getModels({ categoryId: category.id })).filter((m) => m.id !== model.id);
+  const sameBrand = all.filter((m) => m.brandId === brand.id);
+  const brands = await getBrands(category.id);
+  const related = (sameBrand.length > 0 ? sameBrand : all).slice(0, 8).map((m) => {
+    const b = brands.find((x) => x.id === m.brandId)!;
+    return { name: vehicleName(tr(b.name, lang), tr(m.name, lang)), href: localePath(lang, `/${category.slug}/${b.slug}/${m.slug}`) };
+  });
   const ranges = formatYears(model, t.kit.present);
   const years = ranges && `${t.kit.years}: ${ranges}.`;
 
@@ -69,7 +82,7 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
     <Listing
       lang={lang}
       title={title}
-      description={years ? `${description} ${years}` : description}
+      description={years ? `${intro} ${years}` : intro}
       crumbs={[
         { name: t.home, path: "/" },
         { name: tr(category.name, lang), path: `/${category.slug}` },
@@ -81,6 +94,16 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
       path={path}
       scope={{ modelId: model.id, categoryId: category.id, brandId: brand.id }}
       query={await parseQuery(searchParams)}
+      links={[
+        { title: t.listing.related, links: related },
+        {
+          title: t.listing.upLinks,
+          links: [
+            { name: fill(t.listing.allModels, { name: tr(brand.name, lang) }), href: localePath(lang, `/${category.slug}/${brand.slug}`) },
+            { name: tr(category.heading, lang), href: localePath(lang, `/${category.slug}`) },
+          ],
+        },
+      ]}
     />
   );
 }

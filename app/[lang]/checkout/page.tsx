@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/checkout">
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
-  return buildMetadata({ lang, path: "/checkout", title: fill(t.listing.metaTitle, { name: t.checkout.title }), description: t.cart.description, noindex: true });
+  return buildMetadata({ lang, path: "/checkout", title: fill(t.listing.metaTitle, { name: t.checkout.title }), description: t.checkout.description, noindex: true });
 }
 
 export default async function Page({ params }: PageProps<"/[lang]/checkout">) {

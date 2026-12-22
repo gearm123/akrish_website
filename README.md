@@ -23,6 +23,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
   Photos in `media-source/home/` take their place. The live build fails while a temporary one is in use.
 - Videos and social links: `data/site-media.ts`, empty entries are hidden once the site is live.
 - Home page vehicle tiles: `data/home-tiles.ts` (four tiles; other categories are listed in a line under them).
+- Search wording: `data/seo-content.ts`; `npm run seo-check` (with the site running) lists repeats and wrong lengths, `npm run og-images` redraws the sharing cards.
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
 - Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No database, cart or admin yet.
 - `AGENTS.md`: read the bundled Next.js docs before changing code.

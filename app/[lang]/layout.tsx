@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { dirOf, getDictionary, isLang, langs } from "@/lib/i18n";
-import { siteLive, siteUrl } from "@/lib/seo";
+import { ogImage, siteLive, siteUrl } from "@/lib/seo";
 import "../globals.css";
 
 const archivo = Archivo_Black({ variable: "--font-archivo", subsets: ["latin"], weight: "400" });
@@ -14,10 +14,15 @@ const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"] });
 // Jost has no Hebrew; its fallback is declared in globals.css so Heebo gets those glyphs.
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"], adjustFontFallback: false });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  robots: { index: siteLive, follow: true },
-};
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  return {
+    metadataBase: new URL(siteUrl),
+    robots: { index: siteLive, follow: true },
+    // For pages without their own, such as the not-found page.
+    openGraph: { images: [ogImage("page", isLang(lang) ? lang : "he")] },
+  };
+}
 
 export function generateStaticParams() {
   return langs.map((lang) => ({ lang }));

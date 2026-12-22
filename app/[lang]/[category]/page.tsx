@@ -27,6 +27,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
     lang,
     path: canonicalPath(`/${category.slug}`, query),
     title: tr(category.seoTitle, lang) + page,
+    image: `category-${category.slug}`,
     description: tr(category.seoDescription, lang),
     english: hasEnglish(category.name, category.description, category.seoTitle, category.seoDescription),
     noindex: kits.length === 0,
@@ -37,6 +38,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   const { lang, category, kits } = await load(params);
   const t = getDictionary(lang);
   const brands = await getBrands(category.id);
+  const otherTypes = (await getCategories()).filter((c) => c.id !== category.id && c.kind);
   const modelBrand = new Map((await getModels({ categoryId: category.id })).map((m) => [m.id, m.brandId]));
 
   return (
@@ -62,6 +64,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
       path={`/${category.slug}`}
       scope={{ categoryId: category.id }}
       query={await parseQuery(searchParams)}
+      links={[{ title: t.listing.moreTypes, links: otherTypes.map((c) => ({ name: tr(c.heading, lang), href: localePath(lang, `/${c.slug}`) })) }]}
     />
   );
 }

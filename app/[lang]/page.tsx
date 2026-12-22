@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
-  return buildMetadata({ lang, path: "/", title: t.meta.homeTitle, description: t.meta.homeDescription });
+  return buildMetadata({ lang, path: "/", title: t.meta.homeTitle, description: t.meta.homeDescription, image: "home" });
 }
 
 const section = "py-12 md:py-16";
@@ -47,7 +47,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const work = getRecentWork(lang);
   const inspiration = work.some((item) => item.isStock);
   const customPhoto = homeMedia.custom ?? tempImage("custom") ?? placeholderFor("/images/banner.jpg");
-  const threeDPhoto = homeMedia.threeD ?? tempImage("3d") ?? placeholderFor("/images/guide.jpg");
   const installs = await getInstallCards(lang);
   const realInstalls = getRealInstallCards(lang);
   const stockInstalls = realInstalls.some((card) => card.isStock);
@@ -150,9 +149,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <div className="grid md:grid-cols-2">
+      {/* The 3D design tile returns beside this one once there is something to say about it. */}
+      <div className="grid">
         <section className={tile} aria-labelledby="custom">
-          {customPhoto && <Image src={customPhoto} alt={homeMedia.custom ? t.custom.imageAlt : ""} fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-20 object-cover" />}
+          {customPhoto && <Image src={customPhoto} alt={homeMedia.custom ? t.custom.imageAlt : ""} fill sizes="100vw" className="-z-20 object-cover" />}
           <div className={shade} />
           <div className="p-4 py-10 md:p-10">
             <h2 id="custom" className="text-3xl md:text-4xl">{t.custom.title}</h2>
@@ -161,15 +161,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               {t.custom.cta}
               <span className="sr-only"> ({t.media.newTab})</span>
             </a>
-          </div>
-        </section>
-        <section className={tile} aria-labelledby="three-d">
-          {threeDPhoto && <Image src={threeDPhoto} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-20 object-cover" />}
-          <div className={shade} />
-          <div className="p-4 py-10 md:p-10">
-            <p className="label-caps mb-3 inline-block border-2 border-current px-3 py-1">{t.threeD.soon}</p>
-            <h2 id="three-d" className="text-3xl md:text-4xl">{t.threeD.title}</h2>
-            <p className="mt-3 max-w-xl text-white/80">{t.threeD.text}</p>
           </div>
         </section>
       </div>

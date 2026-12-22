@@ -104,7 +104,7 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
             ))}
           </ul>
         )}
-        <p className="mt-3 text-sm text-muted">
+        <p data-shared className="mt-3 text-sm text-muted">
           {labels.preview}
         </p>
       </div>

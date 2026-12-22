@@ -4,7 +4,7 @@ const brand = (id: string, he: string, en: string): Brand => ({
   id,
   slug: id,
   name: { he, en },
-  description: { he: `ערכות גרפיקה לכלים של ${he}.`, en: `Graphic kits for ${en} vehicles.` },
+  description: { he: `מדבקות לכלים של ${he}.`, en: `Decals for ${en} vehicles.` },
 });
 
 export const brands: Brand[] = [
@@ -119,7 +119,7 @@ const model = (slug: string, brandId: string, categoryId: string, name: Name, ye
     brandId,
     categoryId,
     name: { he, en },
-    description: { he: `ערכות גרפיקה בהתאמה ל-${he}.`, en: `Graphic kits designed for the ${en}.` },
+    description: { he: `סט מדבקות בהתאמה ל-${he}.`, en: `A decal set designed for the ${en}.` },
     years,
   };
 };

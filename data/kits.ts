@@ -1,5 +1,7 @@
 import type { Kit, KitStyle, Localized } from "@/lib/types";
+import { fitDescription, pageTitle } from "@/lib/seo-text";
 import imported from "./imported-kits.json";
+import { colors } from "./options";
 import { brands, models } from "./vehicles";
 
 /** Written by scripts/import-kits.mjs. */
@@ -19,12 +21,23 @@ const fitting = (name: Localized): Localized => ({
   en: `${name.en}: designed for this model; small differences in fit are possible. Comes with lamination and fitting instructions.`,
 });
 
-function seo(name: Localized) {
+/** `extra` tells apart kits whose names are alike; each language gets what fits in 155 characters. */
+function seo(name: Localized, he: string[], en: string[]) {
   return {
-    seoTitle: { he: `${name.he} | AKRISH`, en: `${name.en} | AKRISH` },
-    seoDescription: { he: `${name.he}. בחירת חומר וגימור.`, en: `${name.en}. Choose your material and finish.` },
+    seoTitle: { he: pageTitle(name.he), en: pageTitle(name.en!) },
+    seoDescription: { he: fitDescription(`${name.he}.`, ...he), en: fitDescription(`${name.en}.`, ...en) },
   };
 }
+
+const colorName = (id: string) => colors.find((c) => c.id === id)!.name;
+
+/** For a decal set: what can be chosen, and how to order. */
+const setSeo = (name: Localized, colorGroup: string, code: string) =>
+  seo(
+    name,
+    [`צבע ראשי ${colorName(colorGroup).he}.`, "בוחרים חומר וגימור, מבקשים שינוי צבעים או לוגו ומצרפים 2 תמונות.", "אספקה תוך 1-4 ימי עסקים.", `קוד ${code}.`],
+    [`Main colour: ${colorName(colorGroup).en!.toLowerCase()}.`, "Choose material and finish, ask for colour or logo changes, add 2 photos.", "Supply in 1-4 business days.", `Code ${code}.`],
+  );
 
 const modelById = (id: string) => models.find((m) => m.id === id)!;
 const modelName = (id: string) => {
@@ -64,24 +77,24 @@ const vehicleSamples: VehicleSample[] = [
 type ProductSample = [categoryId: string, he: string, en: string, colorGroup: string, price: number, isCustomMade: boolean, hasOptions: boolean];
 
 const productSamples: ProductSample[] = [
-  ["kids", "ערכת כוכב לטרקטורון ילדים", "Star kit for a kids ATV", "pink", 390, false, true],
-  ["kids", "ערכת ברק לאופנוע ילדים", "Lightning kit for a kids dirt bike", "green", 350, false, true],
-  ["e-scooters", "ערכת קווי עיר לקורקינט", "City lines e-scooter kit", "blue", 290, false, true],
-  ["e-scooters", "ערכת ניאון לקורקינט", "Neon e-scooter kit", "green", 320, false, true],
-  ["vehicle-branding", "ערכת מיתוג לרכב מסחרי", "Commercial van branding kit", "blue", 2400, true, true],
-  ["vehicle-branding", "ערכת מיתוג לצי רכבים", "Fleet branding kit", "red", 5200, true, true],
+  ["kids", "סט מדבקות כוכב לטרקטורון ילדים", "Star decal set for a kids ATV", "pink", 390, false, true],
+  ["kids", "סט מדבקות ברק לאופנוע ילדים", "Lightning decal set for a kids dirt bike", "green", 350, false, true],
+  ["e-scooters", "סט מדבקות קווי עיר לקורקינט", "City lines e-scooter decal set", "blue", 290, false, true],
+  ["e-scooters", "סט מדבקות ניאון לקורקינט", "Neon e-scooter decal set", "green", 320, false, true],
+  ["vehicle-branding", "סט מדבקות מיתוג לרכב מסחרי", "Commercial van branding decal set", "blue", 2400, true, true],
+  ["vehicle-branding", "סט מדבקות מיתוג לצי רכבים", "Fleet branding decal set", "red", 5200, true, true],
   ["boat-mats", "שטיח סיפון דמוי טיק", "Teak-look deck mat", "orange", 1450, true, false],
   ["boat-mats", "שטיח למשטח הרחצה", "Swim platform mat", "blue", 890, true, false],
   ["accessories", "ערכת כלים להתקנה", "Fitting tool set", "yellow", 120, false, false],
   ["accessories", "תרסיס ניקוי למדבקות", "Decal cleaning spray", "blue", 60, false, false],
   // Added at the end so earlier design codes and URLs stay the same.
-  ["scooters", "ערכת רחוב לקטנוע", "Street scooter kit", "red", 650, false, true],
-  ["scooters", "ערכת פסים לקטנוע", "Stripe scooter kit", "green", 590, false, true],
-  ["e-scooters", "ערכת פחמן לקורקינט", "Carbon e-scooter kit", "orange", 340, false, true],
-  ["e-scooters", "ערכת גרפיטי לקורקינט", "Graffiti e-scooter kit", "yellow", 310, false, true],
-  ["kids", "ערכת מרוץ לקארט ילדים", "Race kit for a kids go-kart", "red", 380, false, true],
-  ["kids", "ערכת חלל לטרקטורון ילדים", "Space kit for a kids ATV", "blue", 390, false, true],
-  ["jet-skis", "ערכת אדוה לאופנוע ים", "Ripple jet ski kit", "green", 990, false, true],
+  ["scooters", "סט מדבקות רחוב לקטנוע", "Street scooter decal set", "red", 650, false, true],
+  ["scooters", "סט מדבקות פסים לקטנוע", "Stripe scooter decal set", "green", 590, false, true],
+  ["e-scooters", "סט מדבקות פחמן לקורקינט", "Carbon e-scooter decal set", "orange", 340, false, true],
+  ["e-scooters", "סט מדבקות גרפיטי לקורקינט", "Graffiti e-scooter decal set", "yellow", 310, false, true],
+  ["kids", "סט מדבקות מרוץ לקארט ילדים", "Race decal set for a kids go-kart", "red", 380, false, true],
+  ["kids", "סט מדבקות חלל לטרקטורון ילדים", "Space decal set for a kids ATV", "blue", 390, false, true],
+  ["jet-skis", "סט מדבקות אדוה לאופנוע ים", "Ripple jet ski decal set", "green", 990, false, true],
 ];
 
 /** Products the business sells. No price or photo yet: price on request, and a plain box for the picture. */
@@ -103,14 +116,14 @@ const sample = (n: number) => ({
 });
 
 const fromVehicles: Draft[] = vehicleSamples.map(([modelId, he, en, colorGroup, style, price], i) => {
-  const name = { he: `ערכת ${he} ל-${modelName(modelId).he}`, en: `${en} kit for ${modelName(modelId).en}` };
+  const name = { he: `סט מדבקות ${he} ל-${modelName(modelId).he}`, en: `${en} decal set for ${modelName(modelId).en}` };
   return {
     ...sample(i + 1),
     modelId,
     categoryId: modelById(modelId).categoryId,
     name,
     description: fitting(name),
-    ...seo(name),
+    ...setSeo(name, colorGroup, sample(i + 1).designCode),
     colorGroup,
     style,
     flatImage: placeholderImage(colorGroup),
@@ -126,9 +139,17 @@ const fromProducts: Draft[] = productSamples.map(([categoryId, he, en, colorGrou
   ...sample(vehicleSamples.length + i + 1),
   categoryId,
   name: { he, en },
-  description: { he: `${he}. טקסט זמני לתיאור המוצר.`, en: `${en}. Placeholder product description.` },
-  seoTitle: { he: `${he} | AKRISH`, en: `${en} | AKRISH` },
-  seoDescription: { he: `${he}. פרטים ומחיר.`, en: `${en}. Details and price.` },
+  // Nothing more is known about a made-up product than what can be chosen for it.
+  description: hasOptions
+    ? { he: `${he}: אפשר לבקש שינוי צבעים, ולהוסיף לוגו, שם או מספר.`, en: `${en}: ask for colour changes, and add a logo, name or number.` }
+    : { he: `${he}: לפרטים דברו איתנו.`, en: `${en}: contact us for details.` },
+  ...(hasOptions
+    ? setSeo({ he, en }, colorGroup, sample(vehicleSamples.length + i + 1).designCode)
+    : seo(
+        { he, en },
+        [`צבע ${colorName(colorGroup).he}.`, "מוצר לדוגמה מהקטלוג של AKRISH.", "לפרטים, להתאמה ולמחיר שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח."],
+        [`Colour: ${colorName(colorGroup).en!.toLowerCase()}.`, "A sample product in the AKRISH catalogue.", "For details, fit and price, message us on WhatsApp.", "Pickup or shipping."],
+      )),
   colorGroup,
   flatImage: placeholderImage(colorGroup),
   installedPhotos: [],
@@ -144,8 +165,8 @@ const fromImport: Draft[] = importedKits.map((entry) => {
   const folder = entry.model ?? entry.category!;
   const vehicle = entry.model ? modelName(entry.model) : undefined;
   const name = vehicle
-    ? { he: `ערכת גרפיקה ל-${vehicle.he} ${entry.designCode}`, en: `${vehicle.en} graphics kit ${entry.designCode}` }
-    : { he: `ערכת גרפיקה ${entry.designCode}`, en: `Graphics kit ${entry.designCode}` };
+    ? { he: `סט מדבקות ${entry.designCode} ל-${vehicle.he}`, en: `${entry.designCode} decal set for ${vehicle.en}` }
+    : { he: `סט מדבקות ${entry.designCode}`, en: `${entry.designCode} decal set` };
   return {
     designCode: entry.designCode,
     isSample: false,
@@ -153,7 +174,7 @@ const fromImport: Draft[] = importedKits.map((entry) => {
     categoryId: entry.model ? modelById(entry.model).categoryId : entry.category!,
     name,
     description: fitting(name),
-    ...seo(name),
+    ...setSeo(name, entry.colorGroup, entry.designCode),
     colorGroup: entry.colorGroup,
     style: entry.style as KitStyle,
     flatImage: entry.flatImage,
@@ -176,8 +197,11 @@ const fromReal: Draft[] = realProducts.map(([designCode, categoryId, he, en]) =>
   categoryId,
   name: { he, en },
   description: { he: `${he}. לפרטים ולמחיר דברו איתנו.`, en: `${en}. Contact us for details and a price.` },
-  seoTitle: { he: `${he} | AKRISH`, en: `${en} | AKRISH` },
-  seoDescription: { he: `${he} של AKRISH. לפרטים ולמחיר דברו איתנו.`, en: `${en} by AKRISH. Contact us for details and a price.` },
+  ...seo(
+    { he, en },
+    ["מוצר של AKRISH, עם מחיר לפי הצעה.", "לפרטים, להתאמה ולמחיר שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח.", `קוד ${designCode}.`],
+    ["An AKRISH product, priced on request.", "For details, fit and a price, message us on WhatsApp.", "Pickup or shipping.", `Code ${designCode}.`],
+  ),
   flatImage: "",
   installedPhotos: [],
   isCustomMade: false,

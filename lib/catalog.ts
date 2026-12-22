@@ -37,6 +37,8 @@ export const formatYears = (model: Model, present: string) =>
   model.years?.map(([from, to]) => (from === to ? `${from}` : `${from}–${to ?? present}`)).join(", ");
 /** A model named only by a number ("650") is read together with its brand. */
 export const modelTitle = (brand: string, model: string) => (/^\d/.test(model) ? `${brand} ${model}` : model);
+/** "Sea-Doo Spark"; a model that already starts with its brand is not given it twice. */
+export const vehicleName = (brand: string, model: string) => (model.startsWith(brand) ? model : `${brand} ${model}`);
 export async function getColors() {
   return colors;
 }
