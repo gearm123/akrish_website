@@ -56,6 +56,7 @@ export const he = {
     placeholder: "מציין מקום",
     social: "רשתות חברתיות",
     newTab: "נפתח בכרטיסייה חדשה",
+    whatsapp: "שלחו הודעה בוואטסאפ",
   },
   eyebrows: { types: "בוחרים כלי", finder: "התאמה לדגם", featured: "חדש ופופולרי", guides: "תמיכה" },
   featured: { title: "ערכות נבחרות", tabs: "סינון לפי סוג כלי", all: "לכל הערכות" },
@@ -67,7 +68,7 @@ export const he = {
   footer: {
     contact: "צרו קשר",
     phoneLabel: "טלפון",
-    phone: "000-000-0000",
+    phone: "052-396-5752",
     emailLabel: "דוא״ל",
     email: "info@example.com",
     links: "קטגוריות",

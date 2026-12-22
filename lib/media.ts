@@ -42,7 +42,7 @@ export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
 export function getRealInstallCards(lang: Lang): VideoCard[] {
   const cards = realInstalls.flatMap((video) => {
     const embed = toEmbed(video.url);
-    return embed ? [{ title: video.handle, thumbnail: video.thumbnail || "/images/vehicle.jpg", embed }] : [];
+    return embed ? [{ title: tr(video.title, lang), label: video.handle, thumbnail: video.thumbnail || "/images/vehicle.jpg", embed }] : [];
   });
   if (cards.length || siteLive) return cards;
   const { placeholder } = getDictionary(lang).media;

@@ -21,13 +21,37 @@ export type RealInstall = {
   url: string;
   thumbnail: string;
   handle: string;
+  title: Localized;
 };
 
 export const heroVideo = { mp4: "", webm: "", poster: "" };
 
 export const installVideos: InstallVideo[] = [];
 
-export const realInstalls: RealInstall[] = [];
+// TikTok's oEmbed returns no cover for these videos. To add one, save it under
+// public/images/installs/ and set `thumbnail` to its path.
+export const realInstalls: RealInstall[] = [
+  "7662074785580518663",
+  "7643475822489242898",
+  "7428671640147414279",
+  "7683610277367008519",
+  "7676182089011858695",
+  "7548483530804841735",
+  "7402257729407945991",
+  "7646054985859403015",
+].map((id, i) => ({
+  url: `https://www.tiktok.com/@akrish.1/video/${id}`,
+  thumbnail: "",
+  handle: "@akrish.1",
+  // Numbered until someone who can watch the videos names them.
+  title: { he: `התקנה מהשטח ${i + 1}`, en: `Real install ${i + 1}` },
+}));
 
 /** Full https:// URLs. For WhatsApp use https://wa.me/<number>. */
-export const social = { facebook: "", instagram: "", tiktok: "", youtube: "", whatsapp: "" };
+export const social = {
+  facebook: "",
+  instagram: "",
+  tiktok: "https://www.tiktok.com/@akrish.1",
+  youtube: "",
+  whatsapp: "https://wa.link/oca7jx",
+};

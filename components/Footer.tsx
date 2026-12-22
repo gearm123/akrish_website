@@ -24,7 +24,9 @@ export async function Footer({ lang }: { lang: Lang }) {
           <dl className="mt-4 space-y-2 text-sm text-muted">
             <div className="flex gap-2">
               <dt>{f.phoneLabel}:</dt>
-              <dd dir="ltr">{f.phone}</dd>
+              <dd dir="ltr">
+                <a href={`tel:+972${f.phone.replace(/\D/g, "").slice(1)}`} className="hover:underline">{f.phone}</a>
+              </dd>
             </div>
             <div className="flex gap-2">
               <dt>{f.emailLabel}:</dt>

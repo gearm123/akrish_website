@@ -58,6 +58,7 @@ export const en: Dictionary = {
     placeholder: "Placeholder",
     social: "Social media",
     newTab: "opens in a new tab",
+    whatsapp: "Message us on WhatsApp",
   },
   eyebrows: { types: "Pick your ride", finder: "Fitment", featured: "New and popular", guides: "Support" },
   featured: { title: "Featured kits", tabs: "Filter by vehicle type", all: "All kits" },
@@ -69,7 +70,7 @@ export const en: Dictionary = {
   footer: {
     contact: "Contact",
     phoneLabel: "Phone",
-    phone: "000-000-0000",
+    phone: "052-396-5752",
     emailLabel: "Email",
     email: "info@example.com",
     links: "Categories",

@@ -3,6 +3,7 @@ import { Heebo, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { dirOf, getDictionary, isLang, langs } from "@/lib/i18n";
 import { siteLive, siteUrl } from "@/lib/seo";
 import "../globals.css";
@@ -27,13 +28,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 
   return (
     <html lang={lang} dir={dirOf(lang)} className={`${heebo.variable} ${jost.variable} antialiased`}>
-      <body className="flex min-h-dvh flex-col font-sans">
+      <body className="flex min-h-dvh flex-col font-sans max-md:pb-16">
         <a href="#main" className="sr-only z-40 bg-paper p-3 font-bold text-ink focus:not-sr-only focus:absolute focus:start-2 focus:top-2">
           {t.skipToContent}
         </a>
         <Header lang={lang} />
         <main id="main" className="flex-1">{children}</main>
         <Footer lang={lang} />
+        <WhatsAppButton label={`${t.media.whatsapp} (${t.media.newTab})`} />
       </body>
     </html>
   );

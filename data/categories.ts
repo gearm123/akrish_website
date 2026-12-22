@@ -57,6 +57,12 @@ export const categories: Category[] = [
     description: text("מדבקות וערכות גרפיקה למיתוג רכבים לעסקים, מרכב בודד ועד צי.", "Decals and graphics kits for business vehicles, from one car to a fleet."),
   }),
   make({
+    slug: "jet-skis",
+    name: text("אופנועי ים", "Jet skis"),
+    heading: text("מדבקות לאופנועי ים", "Jet ski decals"),
+    description: text("מדבקות וערכות גרפיקה לאופנועי ים בעיצוב אישי.", "Decals and graphics kits for jet skis, in your own style."),
+  }),
+  make({
     slug: "boat-mats",
     name: text("שטיחים לסירות ויאכטות", "Boat and yacht mats"),
     heading: text("שטיחים לסירות ויאכטות", "Boat and yacht mats"),

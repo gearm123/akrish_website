@@ -70,6 +70,8 @@ const products: Product[] = [
   ["mat-swim", "boat-mats", "שטיח למשטח הרחצה", "Swim platform mat", 890 /* PLACEHOLDER */, true, ["blue", "green"], false],
   ["tool-set", "accessories", "ערכת כלים להתקנה", "Fitting tool set", 120 /* PLACEHOLDER */, false, ["yellow"], false],
   ["decal-cleaner", "accessories", "תרסיס ניקוי למדבקות", "Decal cleaning spray", 60 /* PLACEHOLDER */, false, ["blue"], false],
+  ["jetski-wave", "jet-skis", "ערכת גל לאופנוע ים", "Wave jet ski kit", 990 /* PLACEHOLDER */, false, ["blue", "yellow"], true],
+  ["jetski-foam", "jet-skis", "ערכת קצף לאופנוע ים", "Foam jet ski kit", 1090 /* PLACEHOLDER */, false, ["green", "red"], true],
 ];
 
 const productKits = products.map(([slug, categoryId, he, en, price, isCustomMade, colorIds, hasOptions]) => ({

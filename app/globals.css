@@ -8,7 +8,7 @@
   --color-field: #7c7c84;
   --color-paper: #ffffff;
   --color-muted: #bdbdc2;
-  --color-accent: #0091da;
+  --color-accent: #ffe600;
   --color-focus: #ffd400;
 }
 
@@ -47,6 +47,10 @@
 html {
   color-scheme: dark;
   scroll-padding-top: calc(var(--header-h) + 1rem);
+  /* Keeps focused controls above the WhatsApp strip on phones. */
+  @media (width < 48rem) {
+    scroll-padding-bottom: 5rem;
+  }
 }
 
 body {
@@ -62,7 +66,9 @@ body {
   --color-field: #808085;
   --color-paper: #111111;
   --color-muted: #55555a;
-  --color-focus: #0057b8;
+  --color-focus: #111111;
+  /* Yellow is unreadable on white, so accents turn dark here. */
+  --color-accent: #111111;
   color-scheme: light;
   background: var(--color-ink);
   color: var(--color-paper);
