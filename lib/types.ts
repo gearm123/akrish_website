@@ -16,7 +16,14 @@ export type Category = {
   kind?: Localized;
 };
 
-export type Brand = { id: string; slug: string; name: Localized; description: Localized };
+export type Brand = {
+  id: string;
+  slug: string;
+  name: Localized;
+  description: Localized;
+  /** The Hebrew spelling people also search for. Used in text, while titles keep `name`. */
+  alias?: string;
+};
 
 export type Model = {
   id: string;

@@ -16,8 +16,13 @@ export const kitSlug = (designCode: string) => designCode.toLowerCase().replace(
 const vehicleMaterials = ["white", "chrome", "holographic"];
 const vehicleFinishes = ["gloss", "matte", "glitter-color", "glitter-gold", "glitter-silver"];
 
-const fitting = (name: Localized): Localized => ({
-  he: `${name.he}: עוצבה לפי הדגם, וייתכנו הבדלים קטנים בהתאמה. כולל למינציה והוראות התקנה.`,
+const aliasLine = (modelId?: string) => {
+  const alias = modelId && brands.find((b) => b.id === modelById(modelId).brandId)!.alias;
+  return alias ? ` מתאים לאופנוע ים של ${alias}.` : "";
+};
+
+const fitting = (name: Localized, modelId?: string): Localized => ({
+  he: `${name.he}: עוצבה לפי הדגם, וייתכנו הבדלים קטנים בהתאמה. כולל למינציה והוראות התקנה.${aliasLine(modelId)}`,
   en: `${name.en}: designed for this model; small differences in fit are possible. Comes with lamination and fitting instructions.`,
 });
 
@@ -43,7 +48,10 @@ const modelById = (id: string) => models.find((m) => m.id === id)!;
 const modelName = (id: string) => {
   const model = modelById(id);
   const brand = brands.find((b) => b.id === model.brandId)!;
-  return model.wholeBrand ? { he: brand.name.he, en: brand.name.en! } : { he: model.name.he, en: model.name.en! };
+  if (model.wholeBrand) return { he: brand.name.he, en: brand.name.en! };
+  // A brand with a second spelling is named in full, so that titles carry it.
+  const full = (name: string) => (brand.alias ? `${brand.name.en} ${name}` : name);
+  return { he: full(model.name.he), en: full(model.name.en!) };
 };
 
 // SAMPLE KITS: names, design codes and prices are made up. Remove before going live.
@@ -122,7 +130,7 @@ const fromVehicles: Draft[] = vehicleSamples.map(([modelId, he, en, colorGroup, 
     modelId,
     categoryId: modelById(modelId).categoryId,
     name,
-    description: fitting(name),
+    description: fitting(name, modelId),
     ...setSeo(name, colorGroup, sample(i + 1).designCode),
     colorGroup,
     style,
@@ -173,7 +181,7 @@ const fromImport: Draft[] = importedKits.map((entry) => {
     modelId: entry.model,
     categoryId: entry.model ? modelById(entry.model).categoryId : entry.category!,
     name,
-    description: fitting(name),
+    description: fitting(name, entry.model),
     ...setSeo(name, entry.colorGroup, entry.designCode),
     colorGroup: entry.colorGroup,
     style: entry.style as KitStyle,

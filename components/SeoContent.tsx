@@ -14,24 +14,29 @@ export function SeoContent({ text, faq, links = [] }: Props) {
   const groups = links.filter((group) => group.links.length > 0);
   return (
     <>
-      {text && (
-        <section className="mt-14 max-w-3xl">
-          {text.heading && <h2 className="mb-4 text-2xl">{text.heading}</h2>}
-          {text.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-3">{paragraph}</p>
-          ))}
-        </section>
-      )}
-      {faq && (
-        <section className="mt-12 max-w-3xl">
-          <h2 className="mb-4 border-b border-paper pb-3 text-2xl">{faq.heading}</h2>
-          {faq.items.map(([question, answer]) => (
-            <div key={question} className="border-b border-line py-4">
-              <h3 className="text-lg normal-case!">{question}</h3>
-              <p className="mt-2 text-muted">{answer}</p>
-            </div>
-          ))}
-        </section>
+      {/* Beside each other on large screens, one under the other on small ones. */}
+      {(text || faq) && (
+        <div className="mt-14 grid items-start gap-12 lg:grid-cols-2">
+        {text && (
+          <section className="max-w-3xl">
+            {text.heading && <h2 className="mb-4 text-2xl">{text.heading}</h2>}
+            {text.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="mt-3">{paragraph}</p>
+            ))}
+          </section>
+        )}
+        {faq && (
+          <section className="max-w-3xl">
+            <h2 className="mb-4 border-b border-paper pb-3 text-2xl">{faq.heading}</h2>
+            {faq.items.map(([question, answer]) => (
+              <div key={question} className="border-b border-line py-4">
+                <h3 className="text-lg normal-case!">{question}</h3>
+                <p className="mt-2 text-muted">{answer}</p>
+              </div>
+            ))}
+          </section>
+        )}
+        </div>
       )}
       {groups.map((group) => (
         <nav key={group.title} aria-label={group.title} className="mt-10">

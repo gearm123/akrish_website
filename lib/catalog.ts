@@ -110,15 +110,15 @@ export async function searchCatalog(query: string) {
   return {
     brands: categories.flatMap((category) =>
       brands
-        .filter((b) => models.some((m) => m.brandId === b.id && m.categoryId === category.id) && matches(b.name))
+        .filter((b) => models.some((m) => m.brandId === b.id && m.categoryId === category.id) && matches(b.name, { he: b.alias ?? "" }))
         .map((brand) => ({ brand, category })),
     ),
     models: models
-      .filter((m) => !m.wholeBrand && matches(brandOf(m).name, m.name))
+      .filter((m) => !m.wholeBrand && matches(brandOf(m).name, { he: brandOf(m).alias ?? "" }, m.name))
       .map((model) => ({ model, brand: brandOf(model), category: categoryOf(model) })),
     kits: kits.filter((kit) => {
       const model = modelOf(kit);
-      return matches(kit.name, { he: kit.designCode }, ...(model ? [brandOf(model).name, model.name] : []));
+      return matches(kit.name, { he: kit.designCode }, ...(model ? [brandOf(model).name, { he: brandOf(model).alias ?? "" }, model.name] : []));
     }),
   };
 }

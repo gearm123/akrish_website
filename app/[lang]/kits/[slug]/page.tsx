@@ -138,16 +138,13 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
         >
           <p className="mt-3 text-sm font-bold">{t.product.supply}</p>
           <p data-shared className="mt-6 text-muted">{tr(kit.description, lang)}</p>
-          {/* Only a decal set has parts to check and something to apply. */}
-          {(materials.length > 0 ? [
-            { title: t.product.includesTitle, text: t.product.includesText },
-            { title: t.product.installTitle, text: t.product.installText },
-          ] : []).map((section) => (
-            <section data-shared key={section.title} className="mt-8 border-t border-line pt-5">
-              <h2 className="label-caps font-sans">{section.title}</h2>
-              <p className="mt-2">{section.text}</p>
+          {/* Only a decal set has something to apply. */}
+          {materials.length > 0 && (
+            <section data-shared className="mt-8 border-t border-line pt-5">
+              <h2 className="label-caps font-sans">{t.product.installTitle}</h2>
+              <p className="mt-2">{t.product.installText}</p>
             </section>
-          ))}
+          )}
           {materials.length > 0 && (
             <section data-shared className="mt-8 border-t border-line pt-5">
               <h2 className="label-caps font-sans">{t.materials.title}</h2>

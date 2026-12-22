@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export type Tile = { name: string; href: string; image?: string; count?: string };
+export type Tile = { name: string; href: string; image?: string; count?: string; years?: string };
 
 /** Large links to brands or models. Without a photo of that very thing the tile stays plain. */
 export function PhotoTiles({ title, items, compact = false }: { title: string; items: Tile[]; compact?: boolean }) {
@@ -30,6 +30,11 @@ export function PhotoTiles({ title, items, compact = false }: { title: string; i
                 <span className={`font-heading block font-black uppercase leading-tight ${compact ? "text-lg md:text-2xl" : "text-xl md:text-3xl"}`}>
                   <bdi>{tile.name}</bdi>
                 </span>
+                {!tile.image && tile.years && (
+                  <span className="mt-1 block text-sm text-white/80">
+                    <bdi>{tile.years}</bdi>
+                  </span>
+                )}
               </span>
             </Link>
           </li>

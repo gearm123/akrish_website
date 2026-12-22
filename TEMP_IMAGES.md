@@ -68,12 +68,12 @@ To be replaced by the business's own photos. The live build fails while any is i
 | kit-accessories-1 | https://www.pexels.com/photo/41253508/ | Pexels License (https://www.pexels.com/license/) |
 | kit-accessories-2 | https://www.pexels.com/photo/6025904/ | Pexels License (https://www.pexels.com/license/) |
 | banner-off-road | https://www.pexels.com/photo/23325249/ | Pexels License (https://www.pexels.com/license/) |
-| banner-atv | https://www.pexels.com/photo/26436256/ | Pexels License (https://www.pexels.com/license/) |
+| banner-atv | https://www.pexels.com/photo/5976872/ | Pexels License (https://www.pexels.com/license/) |
 | banner-motorcycles | https://www.pexels.com/photo/36590782/ | Pexels License (https://www.pexels.com/license/) |
 | banner-scooters | https://www.pexels.com/photo/13390075/ | Pexels License (https://www.pexels.com/license/) |
 | banner-e-scooters | https://www.pexels.com/photo/27814170/ | Pexels License (https://www.pexels.com/license/) |
 | banner-vehicle-branding | https://www.pexels.com/photo/4620555/ | Pexels License (https://www.pexels.com/license/) |
-| banner-jet-skis | https://www.pexels.com/photo/12702747/ | Pexels License (https://www.pexels.com/license/) |
+| banner-jet-skis | https://www.pexels.com/photo/17781968/ | Pexels License (https://www.pexels.com/license/) |
 | banner-kids | https://www.pexels.com/photo/33651569/ | Pexels License (https://www.pexels.com/license/) |
 | banner-boat-mats | https://www.pexels.com/photo/997615/ | Pexels License (https://www.pexels.com/license/) |
 | banner-accessories | https://www.pexels.com/photo/10126657/ | Pexels License (https://www.pexels.com/license/) |
@@ -99,6 +99,6 @@ To be replaced by the business's own photos. The live build fails while any is i
 | brand-scooters-vespa | https://www.pexels.com/photo/39554975/ | Pexels License (https://www.pexels.com/license/) |
 | brand-jet-skis-sea-doo | https://www.pexels.com/photo/10931934/ | Pexels License (https://www.pexels.com/license/) |
 | brand-jet-skis-yamaha | https://www.pexels.com/photo/39402608/ | Pexels License (https://www.pexels.com/license/) |
-| brand-jet-skis-kawasaki | https://www.pexels.com/photo/12913174/ | Pexels License (https://www.pexels.com/license/) |
+| brand-jet-skis-kawasaki | https://www.pexels.com/photo/12702747/ | Pexels License (https://www.pexels.com/license/) |
 | kit-electric-atvs-1 | https://www.pexels.com/photo/16959272/ | Pexels License (https://www.pexels.com/license/) |
 | brand-electric-atvs-tom-ride | https://www.pexels.com/photo/12915513/ | Pexels License (https://www.pexels.com/license/) |

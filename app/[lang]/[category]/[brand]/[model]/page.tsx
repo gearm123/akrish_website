@@ -18,7 +18,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
   const t = getDictionary(lang);
   const names = { brand: tr(brand.name, lang), model: tr(model.name, lang) };
   const vehicle = vehicleName(names.brand, names.model);
-  const title = fill(t.listing.modelHeading, { model: modelTitle(names.brand, names.model) });
+  const title = fill(t.listing.modelHeading, { model: brand.alias ? vehicle : modelTitle(names.brand, names.model) });
   return {
     lang,
     category,
@@ -29,7 +29,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
     title,
     vehicle,
     description: fitDescription(fill(t.listing.modelDescription, { vehicle }), ...t.listing.descriptionExtras),
-    intro: fill(t.listing.modelIntro, { vehicle }),
+    intro: brand.alias ? fill(t.listing.modelIntroAlias, { model: names.model }) : fill(t.listing.modelIntro, { vehicle }),
     // Named with its brand in the title, which stands alone in search results.
     seoTitle: fill(t.listing.modelHeading, { model: vehicle }),
     kits: await getKits({ modelId: model.id }),

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
-import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
+import { formatYears, getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
@@ -26,7 +26,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
     path: `/${category.slug}/${brand.slug}`,
     title,
     description: fitDescription(fill(t.listing.brandDescription, names), ...t.listing.descriptionExtras),
-    intro: fill(t.listing.brandIntro, names),
+    intro: fill(brand.alias ? t.listing.brandIntroAlias : t.listing.brandIntro, { ...names, alias: brand.alias ?? "" }),
     kits: await getKits({ categoryId: category.id, brandId: brand.id }),
   };
 }
@@ -76,6 +76,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/[l
           name: tr(m.name, lang),
           href: localePath(lang, `${path}/${m.slug}`),
           image: modelPhoto(m.id),
+          years: formatYears(m, t.kit.present),
           count: realKitCount(kits.filter((kit) => kit.modelId === m.id), lang),
         })),
       }}

@@ -23,7 +23,7 @@ export const brands: Brand[] = [
   brand("talaria", "Talaria", "Talaria"),
   brand("honda", "הונדה", "Honda"),
   brand("vespa", "וספה", "Vespa"),
-  brand("sea-doo", "סי-דו", "Sea-Doo"),
+  { ...brand("sea-doo", "Sea-Doo", "Sea-Doo"), alias: "סידו" },
   brand("tgb", "TGB", "TGB"),
   brand("access", "Access", "Access"),
   brand("kymco", "קימקו", "Kymco"),
