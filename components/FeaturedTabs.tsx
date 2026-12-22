@@ -23,7 +23,7 @@ export function FeaturedTabs({ tabs, label, labels }: { tabs: Tab[]; label: stri
 
   return (
     <>
-      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="mb-6 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="mb-4 flex flex-wrap border-b border-paper">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -34,7 +34,7 @@ export function FeaturedTabs({ tabs, label, labels }: { tabs: Tab[]; label: stri
             aria-controls={`panel-${tab.id}`}
             tabIndex={tab.id === active ? 0 : -1}
             onClick={() => setActive(tab.id)}
-            className="rounded-full border border-field px-4 py-2 font-bold aria-selected:border-paper aria-selected:bg-paper aria-selected:text-ink"
+            className="label-caps px-4 py-3 text-muted hover:text-paper focus-visible:-outline-offset-3 aria-selected:bg-paper aria-selected:text-ink"
           >
             {tab.name}
           </button>

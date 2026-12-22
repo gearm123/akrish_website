@@ -51,54 +51,56 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <JsonLd data={breadcrumbList(lang, crumbs)} />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name,
-          description: tr(kit.description, lang),
-          sku: kit.id,
-          inLanguage: lang,
-          image: `${siteUrl}${kitImage(colors[0].id)}`,
-          brand: { "@type": "Brand", name: t.brand },
-          offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) },
-        }}
-      />
-      <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
-      <div className="mt-6 grid gap-8 md:grid-cols-2">
-        <div className="relative aspect-[4/3] self-start overflow-hidden rounded-lg">
-          <Image
-            src={kitImage(colors[0].id)}
-            alt={fill(t.kit.imageAlt, { name, color: tr(colors[0].name, lang) })}
-            fill
-            loading="eager"
-            sizes="(min-width: 1280px) 620px, (min-width: 768px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-3xl md:text-5xl">{name}</h1>
-          {kit.isCustomMade && <p className="mt-3 inline-block rounded bg-accent px-3 py-1 text-sm font-bold text-white">{t.kit.customMade}</p>}
-          <p className="mt-4 text-3xl font-extrabold">
-            <span className="sr-only">{t.kit.price}: </span>
-            {formatPrice(kit.price, lang)}
-          </p>
-          <p className="mt-4 text-muted">{tr(kit.description, lang)}</p>
-          <p className="mt-4">
-            {t.kit.years}: <bdi>{`${model.yearFrom}–${model.yearTo ?? t.kit.present}`}</bdi>
-          </p>
-          {lists.map((list) => (
-            <section key={list.title} className="mt-6">
-              <h2 className="text-lg">{list.title}</h2>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {list.items.map((item) => (
-                  <li key={item.id} className="rounded-full border border-line px-3 py-1">{tr(item.name, lang)}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
+    <div className="light">
+    <div className="wrap py-10 md:py-14">
+        <JsonLd data={breadcrumbList(lang, crumbs)} />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name,
+            description: tr(kit.description, lang),
+            sku: kit.id,
+            inLanguage: lang,
+            image: `${siteUrl}${kitImage(colors[0].id)}`,
+            brand: { "@type": "Brand", name: t.brand },
+            offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) },
+          }}
+        />
+        <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
+        <div className="mt-6 grid gap-8 md:grid-cols-2">
+          <div className="notch relative aspect-[4/3] self-start overflow-hidden bg-panel">
+            <Image
+              src={kitImage(colors[0].id)}
+              alt={fill(t.kit.imageAlt, { name, color: tr(colors[0].name, lang) })}
+              fill
+              loading="eager"
+              sizes="(min-width: 1440px) 664px, (min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-3xl md:text-5xl">{name}</h1>
+            {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
+            <p className="mt-5 border-t border-line pt-5 text-3xl font-bold">
+              <span className="sr-only">{t.kit.price}: </span>
+              {formatPrice(kit.price, lang)}
+            </p>
+            <p className="mt-4 text-muted">{tr(kit.description, lang)}</p>
+            <p className="mt-4">
+              {t.kit.years}: <bdi>{`${model.yearFrom}–${model.yearTo ?? t.kit.present}`}</bdi>
+            </p>
+            {lists.map((list) => (
+              <section key={list.title} className="mt-6">
+                <h2 className="label-caps font-sans">{list.title}</h2>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {list.items.map((item) => (
+                    <li key={item.id} className="rounded-[3px] border border-field px-3 py-1">{tr(item.name, lang)}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         </div>
       </div>
     </div>

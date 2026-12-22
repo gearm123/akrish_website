@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heebo } from "next/font/google";
+import { Heebo, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -8,6 +8,8 @@ import { siteLive, siteUrl } from "@/lib/seo";
 import "../globals.css";
 
 const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"] });
+// Jost has no Hebrew; its fallback is declared in globals.css so Heebo gets those glyphs.
+const jost = Jost({ variable: "--font-jost", subsets: ["latin"], adjustFontFallback: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -24,9 +26,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = getDictionary(lang);
 
   return (
-    <html lang={lang} dir={dirOf(lang)} className={`${heebo.variable} antialiased`}>
+    <html lang={lang} dir={dirOf(lang)} className={`${heebo.variable} ${jost.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col font-sans">
-        <a href="#main" className="sr-only z-30 bg-paper p-3 font-bold text-ink focus:not-sr-only focus:absolute focus:start-2 focus:top-2">
+        <a href="#main" className="sr-only z-40 bg-paper p-3 font-bold text-ink focus:not-sr-only focus:absolute focus:start-2 focus:top-2">
           {t.skipToContent}
         </a>
         <Header lang={lang} />

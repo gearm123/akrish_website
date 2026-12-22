@@ -9,7 +9,7 @@ export function LanguageSwitcher({ label, lang }: { label: string; lang: string 
 
   // A plain link: the document's lang and dir change, so load the page fresh.
   return (
-    <a href={href} lang={lang} hrefLang={lang} className="rounded px-2 py-2 text-sm font-bold hover:underline">
+    <a href={href} lang={lang} hrefLang={lang} className="rounded py-2 font-bold hover:underline">
       {label}
     </a>
   );

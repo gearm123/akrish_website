@@ -3,17 +3,20 @@ import { getCategories } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
+const title = "label-caps font-sans text-[0.8125rem]";
+
 export async function Footer({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const f = t.footer;
   const categories = await getCategories();
 
   return (
-    <footer id="contact" className="border-t border-line bg-panel">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-3">
+    <footer id="contact" className="border-t-2 border-accent bg-ink">
+      <div className="wrap grid gap-10 py-12 md:grid-cols-4">
+        <p dir="ltr" className="font-heading text-3xl font-black italic tracking-wider rtl:text-right">{t.brand}</p>
         <div>
-          <h2 className="text-lg">{f.contact}</h2>
-          <dl className="mt-3 space-y-2 text-muted">
+          <h2 className={title}>{f.contact}</h2>
+          <dl className="mt-4 space-y-2 text-sm text-muted">
             <div className="flex gap-2">
               <dt>{f.phoneLabel}:</dt>
               <dd dir="ltr">{f.phone}</dd>
@@ -25,11 +28,11 @@ export async function Footer({ lang }: { lang: Lang }) {
           </dl>
         </div>
         <nav aria-labelledby="footer-links">
-          <h2 id="footer-links" className="text-lg">{f.links}</h2>
-          <ul className="mt-3 grid grid-cols-2 gap-2">
+          <h2 id="footer-links" className={title}>{f.links}</h2>
+          <ul className="mt-4 space-y-2">
             {categories.map((c) => (
               <li key={c.id}>
-                <Link href={localePath(lang, `/${c.slug}`)} className="text-muted hover:text-paper hover:underline">
+                <Link href={localePath(lang, `/${c.slug}`)} className="label-caps hover:underline">
                   {tr(c.name, lang)}
                 </Link>
               </li>
@@ -37,23 +40,23 @@ export async function Footer({ lang }: { lang: Lang }) {
           </ul>
         </nav>
         <div>
-          <h2 className="text-lg">{f.newsletter}</h2>
-          <p className="mt-3 text-muted">{f.newsletterText}</p>
+          <h2 className={title}>{f.newsletter}</h2>
+          <p className="mt-4 text-sm text-muted">{f.newsletterText}</p>
           {/* Visual only: not a form, so nothing is submitted. */}
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex">
             <input
               type="email"
               aria-label={f.newsletterPlaceholder}
               placeholder={f.newsletterPlaceholder}
-              className="min-w-0 flex-1 rounded border border-field bg-ink px-3 py-2"
+              className="min-w-0 flex-1 rounded-s-[3px] border border-field bg-black px-3 py-2 text-sm"
             />
-            <button type="button" aria-disabled="true" className="rounded bg-accent px-4 py-2 font-bold text-white">
+            <button type="button" aria-disabled="true" className="label-caps rounded-e-[3px] bg-white px-4 py-3 text-black">
               {f.subscribe}
             </button>
           </div>
         </div>
       </div>
-      <p className="border-t border-line px-4 py-4 text-center text-sm text-muted">
+      <p className="label-caps border-t border-line px-4 py-5 text-center text-[0.6875rem] text-muted">
         {fill(f.rights, { year: String(new Date().getFullYear()) })}
       </p>
     </footer>

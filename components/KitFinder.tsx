@@ -7,7 +7,16 @@ import type { NavModel } from "@/lib/view";
 export type FinderBrand = { name: string; models: NavModel[] };
 type Labels = { brand: string; model: string; year: string; choose: string; submit: string };
 
-const field = "mt-1 w-full rounded border border-field bg-ink px-3 py-3 disabled:opacity-50";
+const field = "mt-3 block h-14 w-full rounded-[3px] border border-field bg-white px-4 text-base text-[#111] disabled:border-transparent disabled:bg-white/10 disabled:text-white/60";
+
+function Step({ n, children }: { n: number; children: string }) {
+  return (
+    <span className="label-caps">
+      <span aria-hidden="true" className="me-2 text-accent">{`0${n}`}</span>
+      {children}
+    </span>
+  );
+}
 
 export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: Labels }) {
   const router = useRouter();
@@ -19,34 +28,34 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
 
   return (
     <form
-      className="grid items-end gap-4 md:grid-cols-4"
+      className="grid items-end gap-4 md:grid-cols-4 [&_option]:bg-white [&_option]:text-[#111]"
       onSubmit={(e) => {
         e.preventDefault();
         if (model && year) router.push(model.href);
       }}
     >
-      <label className="font-bold">
-        {labels.brand}
+      <label>
+        <Step n={1}>{labels.brand}</Step>
         <select required value={brandName} className={field} onChange={(e) => { setBrand(e.target.value); setModel(""); setYear(""); }}>
           <option value="">{labels.choose}</option>
           {brands.map((b) => <option key={b.name}>{b.name}</option>)}
         </select>
       </label>
-      <label className="font-bold">
-        {labels.model}
+      <label>
+        <Step n={2}>{labels.model}</Step>
         <select required disabled={!brand} value={href} className={field} onChange={(e) => { setModel(e.target.value); setYear(""); }}>
           <option value="">{labels.choose}</option>
           {brand?.models.map((m) => <option key={m.href} value={m.href}>{m.name}</option>)}
         </select>
       </label>
-      <label className="font-bold">
-        {labels.year}
+      <label>
+        <Step n={3}>{labels.year}</Step>
         <select required disabled={!model} value={year} className={field} onChange={(e) => setYear(e.target.value)}>
           <option value="">{labels.choose}</option>
           {model?.years.map((y) => <option key={y}>{y}</option>)}
         </select>
       </label>
-      <button type="submit" className="rounded bg-accent px-6 py-3 font-extrabold text-white">{labels.submit}</button>
+      <button type="submit" className="btn h-14">{labels.submit}</button>
     </form>
   );
 }

@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   return buildMetadata({ lang, path: "/", title: t.meta.homeTitle, description: t.meta.homeDescription });
 }
 
-const section = "mx-auto max-w-7xl px-4 py-14";
-const heading = "mb-6 text-2xl md:text-4xl";
+const section = "py-12 md:py-20";
+const heading = "mb-8 text-3xl md:text-5xl";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -50,80 +50,102 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         }}
       />
 
-      <section className="relative isolate flex min-h-[28rem] items-end md:min-h-[36rem]">
+      <section data-hero className="relative isolate -mt-(--header-h) flex min-h-[clamp(27rem,56svh,36rem)] items-end xl:min-h-[clamp(34rem,68svh,48rem)]">
         <Image src="/images/hero.jpg" alt={t.hero.imageAlt} fill preload sizes="100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/20" />
-        <div className="mx-auto w-full max-w-7xl px-4 py-10">
-          <h1 className="max-w-3xl text-4xl md:text-6xl">{t.hero.title}</h1>
-          <p className="mt-4 max-w-xl text-lg">{t.hero.text}</p>
-          <a href="#finder" className="mt-6 inline-block rounded bg-accent px-8 py-4 font-extrabold text-white">{t.hero.cta}</a>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/45 to-black/45" />
+        <div className="wrap pb-8 pt-[calc(var(--header-h)+2rem)] md:pb-12">
+          <h1 className="max-w-5xl text-4xl md:text-6xl xl:text-[5rem] xl:leading-none">{t.hero.title}</h1>
+          <p className="mt-4 max-w-2xl text-lg md:text-[1.375rem]">{t.hero.text}</p>
+          <a href="#finder" className="btn mt-7">{t.hero.cta}</a>
         </div>
       </section>
 
       <section className={section} aria-labelledby="why">
-        <h2 id="why" className={heading}>{t.why.title}</h2>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {t.why.items.map((item) => (
-            <li key={item.title} className="border-t-4 border-accent bg-panel p-6">
-              <h3 className="text-xl">{item.title}</h3>
-              <p className="mt-2 text-muted">{item.text}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="wrap">
+          <div className="mb-10 flex items-center gap-5">
+            <h2 id="why" className="label-caps font-sans">{t.why.title}</h2>
+            <span aria-hidden="true" className="h-px flex-1 bg-line" />
+          </div>
+          <ol className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+            {t.why.items.map((item, i) => {
+              const [first, ...rest] = item.title.split(" ");
+              return (
+                <li key={item.title} className="py-7 first:pt-0 last:pb-0 md:px-10 md:py-0 md:first:ps-0 md:last:pe-0">
+                  <p aria-hidden="true" className="text-[0.9375rem] font-black tracking-widest text-accent">{`0${i + 1}`}</p>
+                  <h3 className="mt-3 text-3xl xl:text-4xl">
+                    {first} {rest.length > 0 && <span className="outlined block">{rest.join(" ")}</span>}
+                  </h3>
+                  <p className="mt-3 text-muted">{item.text}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </section>
 
-      <section className={section} aria-labelledby="types">
-        <h2 id="types" className={heading}>{t.shopByType}</h2>
-        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {categories.map((c) => (
-            <li key={c.id} className="min-w-0">
-              <Link href={localePath(lang, `/${c.slug}`)} className="group relative block aspect-[4/5] overflow-hidden rounded-lg">
-                <Image src="/images/vehicle.jpg" alt="" fill sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />
-                <span className="absolute inset-x-0 bottom-0 bg-ink/85 p-3 font-extrabold">{tr(c.name, lang)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <section className={`light ${section}`} aria-labelledby="types">
+        <div className="wrap">
+          <h2 id="types" className={heading}>{t.shopByType}</h2>
+          <ul className="flex snap-x gap-3 overflow-x-auto md:grid md:grid-cols-4 md:overflow-visible">
+            {categories.map((c) => (
+              <li key={c.id} className="w-[68%] min-w-0 shrink-0 snap-start md:w-auto">
+                <Link href={localePath(lang, `/${c.slug}`)} className="notch group relative block aspect-[3/4] overflow-hidden text-white focus-visible:-outline-offset-4">
+                  <Image src="/images/vehicle.jpg" alt="" fill sizes="(min-width: 1440px) 331px, (min-width: 768px) 25vw, 68vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 pb-6">
+                    <span className="min-w-0 font-heading text-xl font-black uppercase leading-tight lg:text-2xl">{tr(c.name, lang)}</span>
+                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-black">
+                      <span className="size-2 -translate-x-0.5 -rotate-45 border-b-2 border-r-2 border-current rtl:translate-x-0.5 rtl:rotate-[135deg]" />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <section id="finder" className="border-y border-line bg-panel" aria-labelledby="finder-title">
-        <div className={section}>
+      <section id="finder" className={section} aria-labelledby="finder-title">
+        <div className="wrap">
           <h2 id="finder-title" className={heading}>{t.finder.title}</h2>
           <KitFinder brands={[...finder.values()]} labels={t.finder} />
         </div>
       </section>
 
-      <section className={section} aria-labelledby="custom">
-        <div className="grid overflow-hidden rounded-lg border border-line bg-panel md:grid-cols-2">
-          <div className="relative aspect-[16/9] md:aspect-auto md:min-h-80">
-            <Image src="/images/banner.jpg" alt={t.custom.imageAlt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-          </div>
-          <div className="self-center p-8">
-            <h2 id="custom" className="text-3xl md:text-4xl">{t.custom.title}</h2>
-            <p className="mt-3 text-muted">{t.custom.text}</p>
-            <a href="#contact" className="mt-6 inline-block rounded bg-accent px-6 py-3 font-extrabold text-white">{t.custom.cta}</a>
-          </div>
+      <section className="relative isolate flex min-h-[28rem] items-end text-white md:min-h-[37rem]" aria-labelledby="custom">
+        <Image src="/images/banner.jpg" alt={t.custom.imageAlt} fill sizes="100vw" className="-z-20 object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/25" />
+        <div className="wrap py-10">
+          <h2 id="custom" className="max-w-2xl text-3xl md:text-4xl">{t.custom.title}</h2>
+          <p className="mt-3 max-w-xl text-white/80">{t.custom.text}</p>
+          <a href="#contact" className="btn mt-6">{t.custom.cta}</a>
         </div>
       </section>
 
-      <section className={section} aria-labelledby="featured">
-        <h2 id="featured" className={heading}>{t.featured.title}</h2>
-        <FeaturedTabs tabs={tabs} label={t.featured.tabs} labels={t.kit} />
-      </section>
+      <div className="light">
+        <section className={section} aria-labelledby="featured">
+          <div className="wrap">
+            <h2 id="featured" className={heading}>{t.featured.title}</h2>
+            <FeaturedTabs tabs={tabs} label={t.featured.tabs} labels={t.kit} />
+          </div>
+        </section>
 
-      <section className={section} aria-labelledby="guides">
-        <h2 id="guides" className={heading}>{t.guides.title}</h2>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {t.guides.items.map((name) => (
-            <li key={name}>
-              <div className="relative aspect-video overflow-hidden rounded-lg">
-                <Image src="/images/guide.jpg" alt={fill(t.guides.imageAlt, { name })} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
-              </div>
-              <h3 className="mt-3 text-lg">{name}</h3>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="pb-12 md:pb-20" aria-labelledby="guides">
+          <div className="wrap">
+            <h2 id="guides" className={heading}>{t.guides.title}</h2>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {t.guides.items.map((name) => (
+                <li key={name}>
+                  <div className="notch relative aspect-video overflow-hidden">
+                    <Image src="/images/guide.jpg" alt={fill(t.guides.imageAlt, { name })} fill sizes="(min-width: 1440px) 446px, (min-width: 768px) 33vw, 100vw" className="object-cover" />
+                  </div>
+                  <h3 className="label-caps mt-3 font-sans text-[0.9375rem]">{name}</h3>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

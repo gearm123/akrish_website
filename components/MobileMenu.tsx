@@ -12,45 +12,62 @@ type Props = {
   language: { label: string; lang: string };
 };
 
+const row = "flex min-h-14 items-center justify-between gap-3";
+
+function Chevron() {
+  return (
+    <span aria-hidden="true" className="grid h-8 w-10 shrink-0 place-items-center border-s border-line">
+      <span className="size-2 -translate-y-0.5 rotate-45 border-b border-r border-current group-open:translate-y-0.5 group-open:rotate-[225deg]" />
+    </span>
+  );
+}
+
 export function MobileMenu({ tree, labels, language }: Props) {
   // A modal <dialog> gives focus trapping and Escape handling for free.
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
   return (
-    <div className="lg:hidden">
-      <button type="button" aria-label={labels.menu} className="p-2 text-2xl" onClick={() => dialog.current?.showModal()}>
-        <span aria-hidden="true">☰</span>
+    <div className="xl:hidden">
+      <button type="button" aria-label={labels.menu} className="p-2" onClick={() => dialog.current?.showModal()}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
       </button>
       <dialog
         ref={dialog}
         aria-label={labels.menu}
-        className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-none w-[min(20rem,85vw)] overflow-y-auto bg-panel p-4 text-paper"
+        className="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-[min(22rem,88vw)] overflow-y-auto bg-panel px-5 py-3 text-paper"
       >
-        <div className="flex items-center justify-between">
-          <LanguageSwitcher {...language} />
-          <button type="button" aria-label={labels.close} className="p-2 text-2xl" onClick={close}>
+        <div className="flex justify-end border-b border-line pb-3">
+          <button type="button" aria-label={labels.close} className="p-2 text-xl" onClick={close}>
             <span aria-hidden="true">✕</span>
           </button>
         </div>
         <nav aria-label={labels.main}>
-          <ul className="mt-4 divide-y divide-line">
+          <ul className="divide-y divide-line border-b border-line">
             {tree.map((category) => (
               <li key={category.id}>
                 {category.brands.length === 0 ? (
-                  <Link href={category.href} onClick={close} className="block py-3 font-bold">
+                  <Link href={category.href} onClick={close} className={`${row} label-caps text-base font-medium`}>
                     {category.name}
                   </Link>
                 ) : (
-                  <details>
-                    <summary className="cursor-pointer py-3 font-bold">{category.name}</summary>
+                  <details className="group">
+                    <summary className={`${row} label-caps cursor-pointer text-base font-medium`}>
+                      {category.name}
+                      <Chevron />
+                    </summary>
                     <div className="pb-3 ps-4">
                       <Link href={category.href} onClick={close} className="block py-2 underline">
                         {fill(labels.allIn, { name: category.name })}
                       </Link>
                       {category.brands.map((brand) => (
-                        <details key={brand.href}>
-                          <summary className="cursor-pointer py-2">{brand.name}</summary>
+                        <details key={brand.href} className="group/brand">
+                          <summary className="flex cursor-pointer items-center justify-between py-2 font-bold">
+                            {brand.name}
+                            <span aria-hidden="true" className="me-4 size-2 rotate-45 border-b border-r border-current group-open/brand:rotate-[225deg]" />
+                          </summary>
                           <ul className="ps-4">
                             <li>
                               <Link href={brand.href} onClick={close} className="block py-2 underline">
@@ -74,6 +91,9 @@ export function MobileMenu({ tree, labels, language }: Props) {
             ))}
           </ul>
         </nav>
+        <div className="py-4">
+          <LanguageSwitcher {...language} />
+        </div>
       </dialog>
     </div>
   );

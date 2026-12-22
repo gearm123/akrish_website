@@ -1,23 +1,69 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-ink: #111111;
-  --color-panel: #1b1b1b;
-  --color-line: #333333;
-  --color-field: #777777;
-  --color-paper: #f5f5f5;
-  --color-muted: #b8b8b8;
-  --color-accent: #d7261e;
+/* Not inline, so that .light can swap the palette for a section or page. */
+@theme {
+  --color-ink: #08070d;
+  --color-panel: #101014;
+  --color-line: #2c2c33;
+  --color-field: #7c7c84;
+  --color-paper: #ffffff;
+  --color-muted: #bdbdc2;
+  --color-accent: #0091da;
   --color-focus: #ffd400;
-  --font-sans: var(--font-heebo), system-ui, sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-jost), "Jost Latin Fallback", var(--font-heebo), system-ui, sans-serif;
+  --font-heading: var(--font-heebo), system-ui, sans-serif;
+}
+
+/* Metric-matched stand-in while Jost loads. Latin only, so Hebrew goes to Heebo. */
+@font-face {
+  font-family: "Jost Latin Fallback";
+  src: local("Arial");
+  unicode-range: U+0000-024F, U+2000-206F, U+20AC;
+  size-adjust: 96%;
+  ascent-override: 111%;
+  descent-override: 39%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --header-h: 4.25rem;
+  --track: 0.2em;
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --header-h: 6.25rem;
+  }
+}
+
+/* Hebrew has no capitals, and wide tracking breaks its word shapes. */
+:root:lang(he) {
+  --track: 0.04em;
 }
 
 html {
   color-scheme: dark;
-  scroll-padding-top: 9rem;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
 body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  line-height: 1.45;
+}
+
+.light {
+  --color-ink: #ffffff;
+  --color-panel: #f3f3f4;
+  --color-line: #dcdcdf;
+  --color-field: #808085;
+  --color-paper: #111111;
+  --color-muted: #55555a;
+  --color-focus: #0057b8;
+  color-scheme: light;
   background: var(--color-ink);
   color: var(--color-paper);
 }
@@ -28,11 +74,92 @@ body {
 }
 
 h1, h2, h3 {
-  font-weight: 800;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.7);
+  background: rgb(0 0 0 / 0.6);
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Small tracked capitals: navigation, buttons, eyebrows. */
+@utility label-caps {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+@utility btn {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  padding: 0.75rem 1.25rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  &:hover {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+/* Cut bottom corner on the reading-end side. */
+@utility notch {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.25rem), calc(100% - 1.25rem) 100%, 0 100%);
+  &:where([dir="rtl"] *) {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 1.25rem 100%, 0 calc(100% - 1.25rem));
+  }
+}
+
+@utility outlined {
+  color: var(--color-ink);
+  -webkit-text-stroke: 3px var(--color-paper);
+  paint-order: stroke fill;
+}
+
+/* On the home page the header sits over the hero and turns solid on scroll. */
+@supports (animation-timeline: scroll()) {
+  body:has([data-hero]) .site-header {
+    animation: header-solid linear both;
+    animation-timeline: scroll();
+    animation-range: 0 12rem;
+  }
+
+  /* An open mega menu or keyboard focus needs the solid bar straight away. */
+  body:has([data-hero]) .site-header:has([aria-expanded="true"], :focus-visible) {
+    animation: none;
+  }
+}
+
+@keyframes header-solid {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+  }
 }
