@@ -58,6 +58,8 @@ export const en: Dictionary = {
     placeholder: "Placeholder",
     social: "Social media",
     newTab: "opens in a new tab",
+    loading: "Loading…",
+    watchOnTikTok: "Watch on TikTok",
     whatsapp: "Message us on WhatsApp",
   },
   eyebrows: { types: "Pick your ride", finder: "Fitment", featured: "New and popular", guides: "Support" },

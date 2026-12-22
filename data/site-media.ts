@@ -28,8 +28,8 @@ export const heroVideo = { mp4: "", webm: "", poster: "" };
 
 export const installVideos: InstallVideo[] = [];
 
-// TikTok's oEmbed returns no cover for these videos. To add one, save it under
-// public/images/installs/ and set `thumbnail` to its path.
+// TikTok's oEmbed returns no cover for these videos, so they show a plain brand card.
+// To add one, save a WebP under public/images/installs/ and set `thumbnail` to its path.
 export const realInstalls: RealInstall[] = [
   "7662074785580518663",
   "7643475822489242898",

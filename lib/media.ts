@@ -6,6 +6,7 @@ import { getDictionary, tr } from "./i18n";
 import { siteLive } from "./seo";
 import type { Lang } from "./types";
 
+/** An empty `thumbnail` renders a plain brand card. */
 export type VideoCard = { title: string; label?: string; thumbnail: string; embed?: Embed };
 export type SocialId = keyof typeof social;
 export type SocialItem = { id: SocialId; name: string; href?: string };
@@ -42,7 +43,7 @@ export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
 export function getRealInstallCards(lang: Lang): VideoCard[] {
   const cards = realInstalls.flatMap((video) => {
     const embed = toEmbed(video.url);
-    return embed ? [{ title: tr(video.title, lang), label: video.handle, thumbnail: video.thumbnail || "/images/vehicle.jpg", embed }] : [];
+    return embed ? [{ title: tr(video.title, lang), label: video.handle, thumbnail: video.thumbnail, embed }] : [];
   });
   if (cards.length || siteLive) return cards;
   const { placeholder } = getDictionary(lang).media;

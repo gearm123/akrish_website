@@ -56,6 +56,8 @@ export const he = {
     placeholder: "מציין מקום",
     social: "רשתות חברתיות",
     newTab: "נפתח בכרטיסייה חדשה",
+    loading: "טוען…",
+    watchOnTikTok: "לצפייה בטיקטוק",
     whatsapp: "שלחו הודעה בוואטסאפ",
   },
   eyebrows: { types: "בוחרים כלי", finder: "התאמה לדגם", featured: "חדש ופופולרי", guides: "תמיכה" },

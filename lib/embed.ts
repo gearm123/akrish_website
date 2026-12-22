@@ -1,5 +1,10 @@
 /** Turns a video page URL into the player we load after a click. */
-export type Embed = { src: string; tall: boolean };
+export type Embed = {
+  src: string;
+  tall: boolean;
+  /** TikTok's page has a fixed layout, so it is scaled as a whole and offers a link out. */
+  tiktok?: { watchUrl: string };
+};
 
 export function toEmbed(value: string): Embed | null {
   let url: URL;
@@ -23,7 +28,7 @@ export function toEmbed(value: string): Embed | null {
   }
   if (host === "tiktok.com") {
     const id = path.match(/^\/@[\w.-]+\/video\/(\d+)\/?$/)?.[1];
-    return id ? { src: `https://www.tiktok.com/player/v1/${id}?autoplay=1`, tall: true } : null;
+    return id ? { src: `https://www.tiktok.com/embed/v2/${id}`, tall: true, tiktok: { watchUrl: url.href } } : null;
   }
   if (host === "instagram.com") {
     const post = path.match(/^\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)\/?$/);
