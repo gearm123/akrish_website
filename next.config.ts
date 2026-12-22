@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   // canonical streamed into <body> is ignored.
   htmlLimitedBots: /.*/,
   images: { formats: ["image/webp"] },
+  // Hero videos and posters carry a content hash in their name. netlify.toml repeats this.
+  async headers() {
+    return [{ source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   async redirects() {
     return [
       { source: "/he", destination: "/", permanent: true },

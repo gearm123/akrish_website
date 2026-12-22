@@ -5,10 +5,12 @@
 //   custom.jpg, 3d.jpg        "Custom design" and "Design in 3D" tiles
 //   hero-1.* ... hero-4.*     hero slides, photo or video (video needs ffmpeg):
 //                             one vehicle, large and close, filling the frame
+//                             A video's crop and loop point are set in CLIPS below.
 // Photos become WebP and videos lose their metadata, so no location data is published.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +26,12 @@ const IMAGE = /\.(svg|png|jpe?g|webp|tiff?|avif)$/i;
 const VIDEO = /\.(mp4|mov|m4v|webm)$/i;
 const find = (name, type = IMAGE) => names.find((f) => f.slice(0, -extname(f).length).toLowerCase() === name && type.test(f));
 const missing = [];
+// Per video: where the loop and poster start (seconds), the desktop (3:2) and phone (5:4)
+// crops as width:height:x:y of the source, and whether English desktop mirrors it so the
+// vehicle stays away from the headline. Never mirror a clip with readable text.
+const CLIPS = {
+  "hero-1": { start: 4.5, mirror: true, desktop: "2160:1440:100:0", mobile: "1800:1440:340:0" },
+};
 
 await mkdir(out, { recursive: true });
 
@@ -50,29 +58,72 @@ for (let n = 1; n <= 8; n++) {
 media.custom = (await photo("custom"))?.src ?? null;
 media.threeD = (await photo("3d"))?.src ?? null;
 
-// Hero slides, in number order. A video keeps its first 8 seconds, without sound.
+// Hero slides, in number order. Their old files go first, so none linger.
+for (const dir of [out, videos]) {
+  for (const file of existsSync(dir) ? await readdir(dir) : []) if (file.startsWith("hero-")) await rm(join(dir, file));
+}
 for (let n = 1; n <= 4; n++) {
   const name = `hero-${n}`;
   const clip = find(name, VIDEO);
-  if (!clip) {
-    if (!find(name)) continue;
-    const image = await photo(name, 2400);
-    media.hero.push({ type: "photo", src: image.src });
-    continue;
-  }
-  await mkdir(videos, { recursive: true });
+  if (clip) media.hero.push(await video(name, join(source, clip)));
+  else if (find(name)) media.hero.push({ type: "photo", src: (await photo(name, 2400)).src });
+}
+
+// A looping, silent video for desktop and one cropped for phones, with a poster each.
+async function video(name, input) {
+  const probe = (entries) => execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", entries, "-of", "csv=p=0", input]).toString().trim();
+  const [width, height] = probe("stream=width,height").split(",").map(Number);
+  if (height > width) throw new Error(`${name} is vertical. Decide how to crop it for desktop first.`);
   const ffmpeg = (args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" });
-  const file = join(videos, `${name}.mp4`);
-  ffmpeg([
-    "-i", join(source, clip), "-t", "8", "-an", "-map_metadata", "-1",
-    "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264", "-preset", "slow", "-crf", "26",
-    "-maxrate", "3M", "-bufsize", "6M", "-pix_fmt", "yuv420p", "-movflags", "+faststart", file,
-  ]);
-  const frame = join(tmpdir(), `${name}.png`);
-  ffmpeg(["-i", file, "-frames:v", "1", frame]);
-  await sharp(frame).webp({ quality: 80 }).toFile(join(out, `${name}.webp`));
-  console.log(`videos/${name}.mp4: ${((await stat(file)).size / 1e6).toFixed(2)} MB`);
-  media.hero.push({ type: "video", src: `/videos/${name}.mp4`, poster: `/images/home/${name}.webp` });
+
+  const settings = CLIPS[name] ?? {};
+  const fade = 0.33;
+  const length = Math.min(Number(probe("format=duration")), 10 + fade);
+  // Short clips run at half speed.
+  const slow = length < 5 ? 2 : 1;
+  const total = length * slow;
+  // The loop starts (and the poster is taken) here; the end of the clip fades into its beginning.
+  const start = Math.max(settings.start ?? 0, fade);
+  const result = { type: "video", mirror: settings.mirror ?? false };
+
+  await mkdir(videos, { recursive: true });
+  for (const { device, size, limit, crop } of [
+    { device: "desktop", size: [1280, 854], limit: 1.5e6, crop: settings.desktop ?? "'min(iw,ih*3/2)':ih" },
+    { device: "mobile", size: [720, 576], limit: 700e3, crop: settings.mobile ?? "'min(iw,ih*5/4)':ih" },
+  ]) {
+    const temp = (ext) => join(tmpdir(), `${name}-${device}.${ext}`);
+    ffmpeg([
+      "-i", input, "-an", "-filter_complex",
+      `[0:v]trim=end=${length},setpts=${slow}*(PTS-STARTPTS),fps=30,crop=${crop},scale=${size.join(":")}:flags=lanczos,setsar=1,format=yuv420p,split[a][b];` +
+        `[a]trim=start=${start},setpts=PTS-STARTPTS[main];[b]trim=end=${start},setpts=PTS-STARTPTS[head];` +
+        `[main][head]xfade=transition=fade:duration=${fade}:offset=${(total - start - fade - 0.02).toFixed(3)}[v]`,
+      "-map", "[v]", "-c:v", "ffv1", temp("mkv"),
+    ]);
+    const bitrate = Math.floor((limit * 8 * 0.92) / (total - fade));
+    const files = {};
+    for (const [ext, codec] of [["mp4", ["-c:v", "libx264", "-preset", "veryslow", "-movflags", "+faststart"]], ["webm", ["-c:v", "libvpx-vp9", "-row-mt", "1"]]]) {
+      const common = ["-i", temp("mkv"), "-an", "-map_metadata", "-1", ...codec, "-pix_fmt", "yuv420p", "-b:v", String(bitrate), "-passlogfile", temp(`${ext}-log`)];
+      ffmpeg([...common, "-pass", "1", "-f", "null", "-"]);
+      ffmpeg([...common, "-pass", "2", temp(ext)]);
+      const { size: bytes } = await stat(temp(ext));
+      if (bytes > limit) throw new Error(`${temp(ext)} is ${bytes} bytes, over ${limit}`);
+      files[ext] = temp(ext);
+    }
+    ffmpeg(["-i", files.mp4, "-frames:v", "1", temp("png")]);
+    await sharp(temp("png")).webp({ quality: 80 }).toFile(temp("webp"));
+    files.poster = temp("webp");
+
+    // The content hash in the name lets browsers keep each file for a year.
+    result[device] = { width: size[0], height: size[1] };
+    for (const [key, file] of Object.entries(files)) {
+      const hash = createHash("sha256").update(await readFile(file)).digest("hex").slice(0, 8);
+      const published = `${name}-${device}.${hash}${extname(file)}`;
+      await writeFile(join(videos, published), await readFile(file));
+      result[device][key] = `/videos/${published}`;
+      console.log(`videos/${published}: ${((await stat(file)).size / 1e3).toFixed(0)} KB`);
+    }
+  }
+  return result;
 }
 if (!media.hero.length) missing.push("hero-1");
 

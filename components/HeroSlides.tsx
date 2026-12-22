@@ -2,26 +2,33 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { HeroSlide } from "@/lib/home";
+import type { HeroSlide, HeroSource } from "@/lib/home";
 
 type Props = { slides: HeroSlide[]; alt: string; labels: { pauseSlides: string; playSlides: string } };
 
 const HOLD = 6000;
+const DESKTOP = "(min-width: 48rem)";
 
 /**
  * The first slide's picture is in the server HTML and stays the largest paint.
  * The other slides, the zoom and any video start once the page has loaded, and
- * never with reduced motion.
+ * never with reduced motion or data saver.
  */
 export function HeroSlides({ slides, alt, labels }: Props) {
-  const [moving, setMoving] = useState(false);
+  // Null until motion is allowed, then whether the desktop files are the ones to load.
+  const [motion, setMotion] = useState<{ wide: boolean } | null>(null);
+  const moving = motion !== null;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const shown = moving ? active : 0;
 
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setMoving(!still.matches && document.readyState === "complete");
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const update = () => {
+      const allowed = !still.matches && !saveData && document.readyState === "complete";
+      setMotion(allowed ? { wide: window.matchMedia(DESKTOP).matches } : null);
+    };
     if (document.readyState === "complete") queueMicrotask(update);
     else window.addEventListener("load", update);
     still.addEventListener("change", update);
@@ -41,7 +48,17 @@ export function HeroSlides({ slides, alt, labels }: Props) {
     <>
       {slides.map((slide, i) =>
         i === 0 || moving ? (
-          <Slide key={slide.src} slide={slide} alt={i === shown ? alt : ""} first={i === 0} active={i === shown} moving={moving} paused={paused} alone={slides.length === 1} />
+          <Slide
+            key={slide.type === "video" ? slide.desktop.mp4 : slide.src}
+            slide={slide}
+            source={slide.type === "video" && motion ? (motion.wide ? slide.desktop : slide.mobile) : null}
+            alt={i === shown ? alt : ""}
+            first={i === 0}
+            active={i === shown}
+            moving={moving}
+            paused={paused}
+            alone={slides.length === 1}
+          />
         ) : null,
       )}
       {moving && (
@@ -49,7 +66,7 @@ export function HeroSlides({ slides, alt, labels }: Props) {
           type="button"
           aria-label={paused ? labels.playSlides : labels.pauseSlides}
           onClick={() => setPaused(!paused)}
-          className="absolute end-4 bottom-28 z-10 grid size-11 place-items-center rounded-full bg-black/60 text-white md:end-10 md:bottom-24"
+          className="absolute end-3 bottom-3 z-10 grid size-11 place-items-center rounded-full bg-black/60 text-white md:end-10 md:bottom-6"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
             <path d={paused ? "M7 4l13 8-13 8z" : "M6 4h4v16H6zM14 4h4v16h-4z"} />
@@ -60,14 +77,16 @@ export function HeroSlides({ slides, alt, labels }: Props) {
   );
 }
 
-type SlideProps = { slide: HeroSlide; alt: string; first: boolean; active: boolean; moving: boolean; paused: boolean; alone: boolean };
+type SlideProps = { slide: HeroSlide; source: HeroSource | null; alt: string; first: boolean; active: boolean; moving: boolean; paused: boolean; alone: boolean };
 
-function Slide({ slide, alt, first, active, moving, paused, alone }: SlideProps) {
+function Slide({ slide, source, alt, first, active, moving, paused, alone }: SlideProps) {
   const image = useRef<HTMLImageElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const zoom = useRef<Animation>(null);
   const [playing, setPlaying] = useState(false);
   const isVideo = slide.type === "video";
+  // Only the English desktop layout has its headline on the left.
+  const mirror = slide.type === "video" && slide.mirror ? "md:ltr:-scale-x-100" : "";
 
   // A new zoom each time the slide comes up. The old one holds while it fades out.
   useEffect(() => {
@@ -90,34 +109,54 @@ function Slide({ slide, alt, first, active, moving, paused, alone }: SlideProps)
     else if (zoom.current?.playState === "paused") zoom.current.play();
     if (active && !paused) video.current?.play().catch(() => {});
     else video.current?.pause();
-  }, [active, paused, moving]);
+  }, [active, paused, source]);
 
   return (
     <div className={`absolute inset-0 -z-20 transition-opacity duration-1000 motion-reduce:transition-none ${active ? "opacity-100" : "opacity-0"}`}>
-      <Image
-        ref={image}
-        src={slide.type === "video" ? slide.poster : slide.src}
-        alt={alt}
-        fill
-        // A landscape picture in the tall phone frame is drawn wider than the screen.
-        sizes="(min-width: 48rem) 100vw, 220vw"
-        loading="eager"
-        fetchPriority={first ? "high" : "low"}
-        className="object-cover"
-      />
-      {slide.type === "video" && moving && (
-        <video
-          ref={video}
+      {slide.type === "photo" ? (
+        <Image
+          ref={image}
           src={slide.src}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          tabIndex={-1}
-          onPlaying={() => setPlaying(true)}
-          className={`absolute inset-0 size-full object-cover ${playing ? "" : "opacity-0"}`}
+          alt={alt}
+          fill
+          // A landscape picture in the phone frame is drawn wider than the screen.
+          sizes="(min-width: 48rem) 62vw, 130vw"
+          loading="eager"
+          fetchPriority={first ? "high" : "low"}
+          className="object-cover"
         />
+      ) : (
+        <>
+          {/* Plain files: already sized WebP, cached for a year under their hashed names. */}
+          <picture>
+            <source media={DESKTOP} srcSet={slide.desktop.poster} width={slide.desktop.width} height={slide.desktop.height} />
+            <img
+              src={slide.mobile.poster}
+              width={slide.mobile.width}
+              height={slide.mobile.height}
+              alt={alt}
+              loading="eager"
+              fetchPriority={first ? "high" : "low"}
+              className={`absolute inset-0 size-full object-cover ${mirror}`}
+            />
+          </picture>
+          {source && (
+            <video
+              ref={video}
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              tabIndex={-1}
+              onPlaying={() => setPlaying(true)}
+              className={`absolute inset-0 size-full object-cover ${mirror} ${playing ? "" : "opacity-0"}`}
+            >
+              <source src={source.webm} type="video/webm" />
+              <source src={source.mp4} type="video/mp4" />
+            </video>
+          )}
+        </>
       )}
     </div>
   );

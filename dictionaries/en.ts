@@ -20,8 +20,7 @@ export const en: Dictionary = {
     title: "Graphic kits designed, printed and installed in Israel",
     text: "For side-by-sides, ATVs, jet skis, motorcycles, kids’ vehicles and commercial vehicles. Over 90 vehicle models.",
     cta: "Find your kit",
-    imageAlt: "A side-by-side jumping in the desert",
-    slideAlt: "A vehicle wearing an AKRISH graphic kit",
+    slideAlt: "An off-road side-by-side, up close",
   },
   why: {
     title: "Why us",

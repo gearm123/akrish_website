@@ -24,12 +24,6 @@ export type RealInstall = {
   title: Localized;
 };
 
-/** The hero's still picture until media-source/home/hero-1.* exists. */
-export const heroStill = {
-  desktop: { src: "/images/home/hero-desktop.webp", width: 1600, height: 900 },
-  mobile: { src: "/images/home/hero-mobile.webp", width: 720, height: 900 },
-};
-
 export const installVideos: InstallVideo[] = [];
 
 // TikTok's oEmbed returns no cover for these videos, so they show a plain brand card.

@@ -15,7 +15,10 @@ type HomeMedia = {
   hero: HeroSlide[];
 };
 
-export type HeroSlide = { type: "photo"; src: string } | { type: "video"; src: string; poster: string };
+export type HeroSource = { mp4: string; webm: string; poster: string; width: number; height: number };
+export type HeroSlide =
+  | { type: "photo"; src: string }
+  | { type: "video"; mirror: boolean; desktop: HeroSource; mobile: HeroSource };
 
 export const homeMedia = media as HomeMedia;
 
