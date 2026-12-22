@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import type { NavCategory, NavGroup } from "@/lib/view";
 
 type Labels = { main: string };
@@ -16,10 +17,46 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
   const [open, setOpen] = useState<string | null>(null);
   // Set while the panel was opened by hovering, so the click that follows keeps it open.
   const hovered = useRef<string | null>(null);
+  // The item the mouse has reached through its button. Further movement there does nothing,
+  // so a panel closed by a click or Escape stays closed until the mouse leaves.
+  const reached = useRef<string | null>(null);
+  const nav = useRef<HTMLElement>(null);
   const close = () => {
     hovered.current = null;
     setOpen(null);
   };
+
+  const pathname = usePathname();
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setOpen(null);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = () => {
+      hovered.current = null;
+      setOpen(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (nav.current?.contains(document.activeElement)) nav.current.querySelector<HTMLButtonElement>(`[aria-controls="menu-${open}"]`)?.focus();
+      dismiss();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!nav.current?.contains(e.target as Node)) dismiss();
+    };
+    // Only the page: scrolling inside the panel does not reach the window.
+    window.addEventListener("scroll", dismiss, { passive: true });
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("scroll", dismiss);
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
 
   function column(category: NavCategory) {
     return (
@@ -49,29 +86,23 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
 
   return (
     <nav
+      ref={nav}
       aria-label={labels.main}
       className="hidden min-w-0 flex-1 self-stretch [--track:0.2em] [&:lang(he)]:[--track:0.12em] xl:block"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          e.currentTarget.querySelector<HTMLButtonElement>(`[aria-controls="menu-${open}"]`)?.focus();
-          close();
-        }
-      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) close();
       }}
-      onMouseLeave={close}
     >
       <ul className="flex h-full gap-8">
         {groups.map((group) => (
           <li
             key={group.id}
             className={`flex items-center border-b-2 ${open === group.id ? "border-paper" : "border-transparent"}`}
-            onPointerEnter={(e) => {
-              if (e.pointerType !== "mouse" || open === group.id) return;
-              if (!hasPanel(group)) return close();
-              hovered.current = group.id;
-              setOpen(group.id);
+            // The panel is inside the item, so moving from the button into it is not leaving.
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "mouse") return;
+              reached.current = null;
+              close();
             }}
           >
             {hasPanel(group) ? (
@@ -80,6 +111,14 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
                 aria-expanded={open === group.id}
                 aria-controls={`menu-${group.id}`}
                 className={top}
+                // Movement, not enter: a button scrolled under a resting mouse must not open.
+                onPointerMove={(e) => {
+                  if (e.pointerType !== "mouse" || reached.current === group.id) return;
+                  reached.current = group.id;
+                  if (open === group.id) return;
+                  hovered.current = group.id;
+                  setOpen(group.id);
+                }}
                 onClick={() => {
                   if (hovered.current === group.id && open === group.id) hovered.current = null;
                   else setOpen(open === group.id ? null : group.id);
@@ -95,7 +134,7 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
             )}
             {/* Inside the item, so Tab moves from the trigger straight into its panel. */}
             {hasPanel(group) && (
-              <div id={`menu-${group.id}`} hidden={open !== group.id} className="light absolute inset-x-0 top-full max-h-[70dvh] overflow-y-auto border-b border-line shadow-xl">
+              <div id={`menu-${group.id}`} hidden={open !== group.id} className="light absolute inset-x-0 top-full max-h-[70dvh] overflow-y-auto overscroll-contain border-b border-line shadow-xl">
                 {open === group.id && (
                   <div className="wrap flex gap-10 py-9">
                     <ul className="grid min-w-0 flex-1 grid-cols-3 content-start gap-10">{group.categories.map(column)}</ul>

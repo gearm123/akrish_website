@@ -37,6 +37,8 @@ export type CheckoutFormProps = {
   closed: boolean;
   whatsapp: string;
   newTab: string;
+  /** The version of /terms the checkbox refers to. */
+  termsVersion: string;
 };
 
 type Photo = { file: File; preview: string; uploadId?: string };
@@ -59,7 +61,7 @@ const invalidFields = (schema: Schema<unknown>, value: unknown) => {
 // randomUUID is missing on plain http, such as a phone testing over the local network.
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
-export function CheckoutForm({ lang, labels, cartLabels, items, details, closed, whatsapp, newTab }: CheckoutFormProps) {
+export function CheckoutForm({ lang, labels, cartLabels, items, details, closed, whatsapp, newTab, termsVersion }: CheckoutFormProps) {
   const [fields, setFields] = useState({ name: "", phone: "", email: "", street: "", city: "", postalCode: "", notes: "" });
   const [method, setMethod] = useState<DeliveryMethod>("pickup");
   const [slotId, setSlotId] = useState("");
@@ -163,6 +165,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
         photos: uploaded,
         notes: fields.notes,
         termsAccepted: terms,
+        termsVersion,
         referrer: readReferrer(),
       };
       // The same order sent again keeps its key, so it cannot be placed twice.
@@ -210,7 +213,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
   );
 
   return (
-    <form ref={form} noValidate onSubmit={submit} className="mt-4 space-y-8 border-t border-line pt-6">
+    <form ref={form} noValidate onSubmit={submit} className="mt-4 space-y-8 border-t border-line pt-6 lg:mt-0 lg:border-t-0 lg:pt-0">
       <fieldset className="space-y-4">
         <legend className={`${heading} mb-3`}>{labels.contact}</legend>
         {field("name", { autoComplete: "name", maxLength: 80, required: true })}
@@ -312,6 +315,10 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
           />
           {labels.terms}
         </label>
+        {/* Outside the label, and in a new tab so the form is not lost. */}
+        <a href={localePath(lang, "/terms")} target="_blank" className="inline-block py-2 underline">
+          {labels.termsLink} <span className="sr-only">({newTab})</span>
+        </a>
         {errors.terms && <p id="terms-error" className={error}>{errors.terms}</p>}
       </div>
 

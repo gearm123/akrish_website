@@ -5,9 +5,12 @@ import { CrmError } from "./crm/client";
 import { getCrm } from "./crm";
 import type { Checkout, Order, OrderItem, Vehicle } from "./crm/types";
 import { tr } from "./i18n";
+import { termsVersion } from "./terms";
 
 export async function buildOrder(checkout: Checkout): Promise<Order> {
   const { language } = checkout;
+  // Accepting an older text is not accepting this one.
+  if (checkout.termsVersion !== termsVersion) throw new CrmError("conflict", "The terms have changed", 409);
   const quote = await getCrm().getPriceQuote(checkout.items);
   const named = (choice?: { id: string; name: { he: string; en?: string } }) => choice && { id: choice.id, name: tr(choice.name, language) };
 

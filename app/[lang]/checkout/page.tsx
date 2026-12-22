@@ -6,6 +6,7 @@ import { whatsappNumber } from "@/data/site-media";
 import { writesClosed } from "@/lib/crm";
 import { fill, getDictionary, isLang } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
+import { termsVersion } from "@/lib/terms";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/checkout">): Promise<Metadata> {
   const { lang } = await params;
@@ -24,7 +25,7 @@ export default async function Page({ params }: PageProps<"/[lang]/checkout">) {
   return (
     <div className="light">
       <div className="wrap py-10 md:py-14">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl lg:max-w-6xl">
           <h1 className="mb-4 text-3xl md:text-5xl">{t.checkout.title}</h1>
           <CheckoutSummary
             lang={lang}
@@ -33,6 +34,7 @@ export default async function Page({ params }: PageProps<"/[lang]/checkout">) {
             closed={writesClosed()}
             whatsapp={whatsappNumber}
             newTab={t.media.newTab}
+            termsVersion={termsVersion}
           />
         </div>
       </div>

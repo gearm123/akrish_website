@@ -3,6 +3,7 @@ import { POST as postOrder } from "@/app/api/orders/route";
 import { kits } from "@/data/kits";
 import { buildOrder } from "../order";
 import { toReferrer } from "../referral";
+import { termsVersion } from "../terms";
 import { createHttpCrm } from "./http";
 import { createMockCrm } from "./mock";
 import { parse, ValidationError } from "./schema";
@@ -18,6 +19,7 @@ const checkout: Checkout = {
   delivery: { method: "pickup" },
   photos: [photo("front"), photo("rear")],
   termsAccepted: true,
+  termsVersion,
 };
 
 const issues = (run: () => unknown) => {
@@ -81,6 +83,11 @@ describe("mock CRM", () => {
     expect(again.orderId).toBe(first.orderId);
     expect(await crm.getOrderStatus(first.orderId)).toEqual(first);
     await expect(crm.getOrderStatus("nope")).rejects.toMatchObject({ code: "not-found" });
+  });
+
+  it("saves the accepted terms version, and refuses an outdated one", async () => {
+    expect((await buildOrder(checkout)).termsVersion).toBe(termsVersion);
+    await expect(buildOrder({ ...checkout, termsVersion: "old" })).rejects.toMatchObject({ code: "conflict" });
   });
 
   it("refuses to order something the catalog does not offer", async () => {

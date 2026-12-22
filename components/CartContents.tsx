@@ -35,13 +35,15 @@ type Props = {
   labels: CartLabels;
   /** Without controls the lines are a read-only order summary. */
   editable?: boolean;
+  /** Puts `children` beside the lines on wide screens, with the lines as a sticky summary. */
+  split?: boolean;
   /** Closes the drawer when a link in it is followed. */
   onNavigate?: () => void;
   /** Shown under the subtotal. */
   children?: (items: CartItem[], details: Record<string, CartDetails>) => ReactNode;
 };
 
-export function CartContents({ lang, labels, editable = true, onNavigate, children }: Props) {
+export function CartContents({ lang, labels, editable = true, split = false, onNavigate, children }: Props) {
   const items = useCart();
   const { details, ready, failed, retry } = useCartDetails(items ?? [], lang);
   const list = useRef<HTMLDivElement>(null);
@@ -75,7 +77,9 @@ export function CartContents({ lang, labels, editable = true, onNavigate, childr
   }
 
   return (
-    <div ref={list} tabIndex={-1}>
+    <div ref={list} tabIndex={-1} className={split ? "grid items-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem]" : undefined}>
+      {/* First in the document, so it leads on phones; on wide screens it sits beside the form. */}
+      <div className={split ? "lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:overflow-y-auto lg:bg-panel lg:px-5" : undefined}>
       <ul className="divide-y divide-line border-b border-line">
         {items.map((item) => {
           const key = itemKey(item);
@@ -129,7 +133,8 @@ export function CartContents({ lang, labels, editable = true, onNavigate, childr
         )}
         {unpriced > 0 && <p className="mt-1 text-sm text-muted">{labels.unpricedNote}</p>}
       </div>
-      {children?.(items, details)}
+      </div>
+      <div className={split ? "min-w-0 lg:col-start-1 lg:row-start-1" : undefined}>{children?.(items, details)}</div>
     </div>
   );
 }

@@ -154,6 +154,8 @@ const orderCommon = {
   photos: orderPhotos,
   notes: optional(text({ max: 1000 })),
   termsAccepted: literal(true),
+  /** Which text of /terms was accepted. */
+  termsVersion: text({ max: 40 }),
   referrer: optional(referrerSchema),
 };
 

@@ -174,6 +174,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
 | `photos[]` | 2 to 6, each a different `angle` (`front` `rear` `left` `right` `top` `detail`): `{ uploadId, angle, fileName, contentType, size }` |
 | `notes?` | Up to 1000 characters. Plain text: escape it wherever it is shown. |
 | `termsAccepted` | Always `true`. |
+| `termsVersion` | Which text of the website's `/terms` page was accepted. Store it with the order, and keep a copy of each version's text. |
 | `referrer?` | `{ code }`, from a `?ref=CODE` link (letters, digits, `_`, `-`, up to 40). Unverified. |
 
 ```json
@@ -200,6 +201,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
   ],
   "notes": "",
   "termsAccepted": true,
+  "termsVersion": "3f9a1c0b7d2e",
   "referrer": { "code": "DANA10" }
 }
 ```

@@ -7,7 +7,7 @@ type Props = Omit<CheckoutFormProps, "items" | "details" | "cartLabels"> & { car
 
 export function CheckoutSummary({ lang, cartLabels, ...form }: Props) {
   return (
-    <CartContents lang={lang} labels={cartLabels} editable={false}>
+    <CartContents lang={lang} labels={cartLabels} editable={false} split>
       {(items, details) => <CheckoutForm {...form} lang={lang} cartLabels={cartLabels} items={items} details={details} />}
     </CartContents>
   );

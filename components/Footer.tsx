@@ -22,7 +22,7 @@ export async function Footer({ lang }: { lang: Lang }) {
           <p dir="ltr" className="rtl:text-right">
             <Logo name={t.brand} className="text-3xl" imageClassName="inline-block h-14" />
           </p>
-          <SocialLinks items={socialItems()} labels={t.media} className="mt-4" />
+          <SocialLinks items={socialItems().filter((item) => item.href)} labels={t.media} className="mt-4" />
         </div>
         <div>
           <h2 className={title}>{f.contact}</h2>
@@ -70,6 +70,8 @@ export async function Footer({ lang }: { lang: Lang }) {
       </div>
       <p className="label-caps border-t border-line px-4 py-5 text-center text-[0.6875rem] text-muted">
         {fill(f.rights, { year: String(new Date().getFullYear()) })}
+        {" · "}
+        <Link href={localePath(lang, "/terms")} className="underline">{t.terms.title}</Link>
       </p>
     </footer>
   );

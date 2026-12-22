@@ -220,11 +220,12 @@ export const en: Dictionary = {
     "photoSame": "This photo is already added. Choose a different angle.",
     "notes": "Notes",
     "terms": "I have read and accept the order terms",
+    "termsLink": "Read the terms",
     "supply": "Delivery within 1-4 business days, not including shipping time",
     "submit": "Place the order",
     "sending": "Sending…",
     "failed": "The order was not sent. Try again, or send it on WhatsApp.",
-    "changed": "Something in your cart has changed in the catalog. Reload the page and check your cart.",
+    "changed": "Your cart or the order terms have changed. Reload the page and check them.",
     "photosByChat": "Vehicle photos: I will send them in this chat.",
     "errors": {
       "name": "Enter your full name.",
@@ -254,6 +255,13 @@ export const en: Dictionary = {
       "installed": "Installed",
       "cancelled": "Cancelled"
     }
+  },
+  terms: {
+    title: "Order terms",
+    description: "The AKRISH order terms.",
+    draft: "Draft - not yet approved",
+    translation: "Draft translation. The Hebrew version prevails",
+    version: "Version",
   },
   search: {
     title: "Search",
