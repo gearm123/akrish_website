@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fill } from "@/lib/i18n";
 import type { VideoCard } from "@/lib/media";
 
 type Labels = { play: string; close: string; previous: string; next: string; loading: string; watchOnTikTok: string; newTab: string };
-type Props = { cards: VideoCard[]; layout: "grid" | "strip"; labelledBy: string; labels: Labels };
+/** `heading` and `action` share the strip's row of arrows. */
+type Props = { cards: VideoCard[]; layout: "grid" | "strip"; labelledBy: string; labels: Labels; heading?: ReactNode; action?: ReactNode };
 
 // The size TikTok's embed page is laid out for.
 const TIKTOK = { width: 325, height: 740 };
@@ -50,7 +51,7 @@ function TikTokPlayer({ src, title, loading }: { src: string; title: string; loa
 
 const arrow = "grid size-11 place-items-center rounded-full border-2 border-paper hover:bg-paper hover:text-ink";
 
-export function VideoCards({ cards, layout, labelledBy, labels }: Props) {
+export function VideoCards({ cards, layout, labelledBy, labels, heading, action }: Props) {
   const strip = layout === "strip";
   const list = useRef<HTMLUListElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -64,16 +65,39 @@ export function VideoCards({ cards, layout, labelledBy, labels }: Props) {
     el.scrollBy({ left: step * forward * el.clientWidth * 0.8 });
   }
 
+  const playBadge = (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+      <path d="M7 4l13 8-13 8z" />
+    </svg>
+  );
+
   function face(card: VideoCard) {
+    if (strip) {
+      return (
+        <span className="relative block aspect-[9/16] overflow-hidden rounded-[4px] bg-[#111] text-white">
+          {card.thumbnail && <Image src={card.thumbnail} alt="" fill sizes="(min-width: 1024px) 14vw, (min-width: 640px) 25vw, 45vw" className="object-cover" />}
+          <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10" />
+          <span aria-hidden="true" className="absolute top-1/2 left-1/2 grid size-11 -translate-1/2 place-items-center rounded-full bg-white text-black">
+            {playBadge}
+          </span>
+          <span className="absolute inset-x-0 bottom-0 p-3">
+            {card.label && <span dir="ltr" className="label-caps block text-[0.625rem] text-white/75 rtl:text-right">{card.label}</span>}
+            <span className="mt-1 block text-[0.8125rem] leading-tight font-bold">
+              <bdi>{card.title}</bdi>
+            </span>
+          </span>
+        </span>
+      );
+    }
     return (
       <>
-        <span className={`notch relative block overflow-hidden ${strip ? "aspect-[9/16]" : "aspect-video"}`}>
+        <span className="notch relative block aspect-video overflow-hidden">
           {card.thumbnail ? (
             <Image
               src={card.thumbnail}
               alt=""
               fill
-              sizes={strip ? "(min-width: 768px) 240px, 60vw" : "(min-width: 1440px) 446px, (min-width: 768px) 33vw, 100vw"}
+              sizes="(min-width: 1520px) 462px, (min-width: 768px) 33vw, 100vw"
               className="object-cover"
             />
           ) : (
@@ -82,9 +106,7 @@ export function VideoCards({ cards, layout, labelledBy, labels }: Props) {
             </span>
           )}
           <span aria-hidden="true" className="absolute start-3 bottom-6 grid size-11 place-items-center rounded-full bg-white text-black">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M7 4l13 8-13 8z" />
-            </svg>
+            {playBadge}
           </span>
         </span>
         {card.label && <span className="label-caps mt-3 block text-[0.6875rem] text-muted">{card.label}</span>}
@@ -98,21 +120,25 @@ export function VideoCards({ cards, layout, labelledBy, labels }: Props) {
   return (
     <>
       {strip && (
-        <div className="mb-4 flex justify-end gap-2">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          {heading}
+          <div className="ms-auto flex items-center gap-2">
+            {action}
           {([[-1, labels.previous], [1, labels.next]] as const).map(([step, label]) => (
             <button key={step} type="button" aria-label={label} className={arrow} onClick={() => scroll(step)}>
               <span aria-hidden="true" className={`size-2.5 border-t-2 border-r-2 border-current ${step === 1 ? "rotate-45 rtl:-rotate-[135deg]" : "-rotate-[135deg] rtl:rotate-45"}`} />
             </button>
           ))}
+          </div>
         </div>
       )}
       <ul
         ref={list}
         aria-labelledby={labelledBy}
-        className={strip ? "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 motion-safe:scroll-smooth" : "grid gap-4 md:grid-cols-3"}
+        className={strip ? "no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto motion-safe:scroll-smooth" : "no-scrollbar flex snap-x gap-4 overflow-x-auto md:grid md:grid-cols-3"}
       >
         {cards.map((card, i) => (
-          <li key={i} className={strip ? "w-[60%] shrink-0 snap-start sm:w-60" : "min-w-0"}>
+          <li key={i} className={strip ? "w-[45%] shrink-0 snap-start sm:w-[calc((100%-2.25rem)/4)] lg:w-[calc((100%-4.5rem)/7)]" : "w-[78%] min-w-0 shrink-0 snap-start md:w-auto"}>
             {card.embed ? (
               <button
                 type="button"

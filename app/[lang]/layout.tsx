@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heebo, Jost } from "next/font/google";
+import { Archivo_Black, Heebo, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -8,6 +8,7 @@ import { dirOf, getDictionary, isLang, langs } from "@/lib/i18n";
 import { siteLive, siteUrl } from "@/lib/seo";
 import "../globals.css";
 
+const archivo = Archivo_Black({ variable: "--font-archivo", subsets: ["latin"], weight: "400" });
 const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"] });
 // Jost has no Hebrew; its fallback is declared in globals.css so Heebo gets those glyphs.
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"], adjustFontFallback: false });
@@ -27,7 +28,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = getDictionary(lang);
 
   return (
-    <html lang={lang} dir={dirOf(lang)} className={`${heebo.variable} ${jost.variable} antialiased`}>
+    <html lang={lang} dir={dirOf(lang)} className={`${heebo.variable} ${jost.variable} ${archivo.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col font-sans max-md:pb-16">
         <a href="#main" className="sr-only z-40 bg-paper p-3 font-bold text-ink focus:not-sr-only focus:absolute focus:start-2 focus:top-2">
           {t.skipToContent}

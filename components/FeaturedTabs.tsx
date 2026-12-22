@@ -34,7 +34,7 @@ export function FeaturedTabs({ tabs, label, labels }: { tabs: Tab[]; label: stri
             aria-controls={`panel-${tab.id}`}
             tabIndex={tab.id === active ? 0 : -1}
             onClick={() => setActive(tab.id)}
-            className="label-caps px-4 py-3 text-muted hover:text-paper focus-visible:-outline-offset-3 aria-selected:bg-paper aria-selected:text-ink"
+            className="label-caps px-4 py-3 text-muted hover:text-paper focus-visible:-outline-offset-3 aria-selected:bg-paper aria-selected:text-ink aria-selected:[clip-path:polygon(0_0,calc(100%-0.6rem)_0,100%_0.6rem,100%_100%,0_100%)]"
           >
             {tab.name}
           </button>
@@ -43,7 +43,7 @@ export function FeaturedTabs({ tabs, label, labels }: { tabs: Tab[]; label: stri
       {/* All panels are server-rendered so every kit link is in the HTML. */}
       {tabs.map((tab) => (
         <div key={tab.id} id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={tab.id !== active}>
-          <KitGrid kits={tab.kits} labels={labels} />
+          <KitGrid kits={tab.kits} labels={labels} row />
         </div>
       ))}
     </>

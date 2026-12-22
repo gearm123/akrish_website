@@ -14,7 +14,7 @@ export async function Footer({ lang }: { lang: Lang }) {
   const categories = await getCategories();
 
   return (
-    <footer id="contact" className="border-t-2 border-accent bg-ink">
+    <footer id="contact" className="dark-texture border-t-2 border-accent bg-ink">
       <div className="wrap grid gap-10 py-12 md:grid-cols-4">
         <div>
           <p dir="ltr" className="rtl:text-right">

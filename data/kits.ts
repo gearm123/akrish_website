@@ -74,6 +74,14 @@ const productSamples: ProductSample[] = [
   ["boat-mats", "שטיח למשטח הרחצה", "Swim platform mat", "blue", 890, true, false],
   ["accessories", "ערכת כלים להתקנה", "Fitting tool set", "yellow", 120, false, false],
   ["accessories", "תרסיס ניקוי למדבקות", "Decal cleaning spray", "blue", 60, false, false],
+  // Added at the end so earlier design codes and URLs stay the same.
+  ["scooters", "ערכת רחוב לקטנוע", "Street scooter kit", "red", 650, false, true],
+  ["scooters", "ערכת פסים לקטנוע", "Stripe scooter kit", "green", 590, false, true],
+  ["e-scooters", "ערכת פחמן לקורקינט", "Carbon e-scooter kit", "orange", 340, false, true],
+  ["e-scooters", "ערכת גרפיטי לקורקינט", "Graffiti e-scooter kit", "yellow", 310, false, true],
+  ["kids", "ערכת מרוץ לקארט ילדים", "Race kit for a kids go-kart", "red", 380, false, true],
+  ["kids", "ערכת חלל לטרקטורון ילדים", "Space kit for a kids ATV", "blue", 390, false, true],
+  ["jet-skis", "ערכת אדוה לאופנוע ים", "Ripple jet ski kit", "green", 990, false, true],
 ];
 
 type Draft = Omit<Kit, "id" | "slug" | "isFeatured" | "createdAt"> & { createdAt?: string };

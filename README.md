@@ -19,6 +19,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
   and mirroring are in `CLIPS` in that script. Commit `data/home-media.json`, `public/images/home/` and `public/videos/`.
   A missing photo never hides a section: a placeholder shows until the site is live, then a plain block.
 - Videos and social links: `data/site-media.ts`, empty entries are hidden once the site is live.
+- Home page vehicle tiles: `data/home-tiles.ts` (four tiles; other categories are listed in a line under them).
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
 - Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No database, cart or admin yet.
 - `AGENTS.md`: read the bundled Next.js docs before changing code.

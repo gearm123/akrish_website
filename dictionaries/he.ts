@@ -74,7 +74,9 @@ export const he = {
     },
   },
   work: { eyebrow: "מהסדנה", title: "עבודות אחרונות", alt: "ערכת גרפיקה על {vehicle}" },
-  follow: { cta: "לעמוד שלנו בטיקטוק" },
+  follow: { title: "עקבו אחרינו בטיקטוק", cta: "לעמוד שלנו בטיקטוק" },
+  otherTypes: "עוד סוגים",
+  kitCount: "{count} ערכות",
   footer: {
     contact: "צרו קשר",
     phoneLabel: "טלפון",

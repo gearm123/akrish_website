@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { recentWork } from "@/data/recent-work";
 import { models } from "@/data/vehicles";
-import { getRecentWork } from "./home";
+import { getFeaturedKits, getRecentWork } from "./home";
+
+describe("featured kits", () => {
+  it("fills every tab with four and counts no samples", async () => {
+    const { kits, realCount } = await getFeaturedKits();
+    const perTab = new Map<string, number>();
+    for (const kit of kits) perTab.set(kit.categoryId, (perTab.get(kit.categoryId) ?? 0) + 1);
+    expect(perTab.size).toBeGreaterThan(0);
+    expect([...perTab.values()].every((n) => n === 4)).toBe(true);
+    expect(realCount).toEqual({});
+  });
+});
 
 describe("recent work", () => {
   it("shows every entry, with a placeholder for a missing photo, linked to the model or else the category", () => {

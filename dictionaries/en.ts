@@ -76,7 +76,9 @@ export const en: Dictionary = {
     },
   },
   work: { eyebrow: "From the workshop", title: "Recent work", alt: "Graphic kit on a {vehicle}" },
-  follow: { cta: "Our TikTok" },
+  follow: { title: "Follow us on TikTok", cta: "Our TikTok" },
+  otherTypes: "More types",
+  kitCount: "{count} kits",
   footer: {
     contact: "Contact",
     phoneLabel: "Phone",
