@@ -11,14 +11,11 @@ const icons = {
   cart: "M5 8h14v13H5zM9 8V6a3 3 0 0 1 6 0v2",
 };
 
-function IconButton({ label, path }: { label: string; path: string }) {
-  // Visual only for now.
+function Icon({ path }: { path: string }) {
   return (
-    <button type="button" aria-label={label} aria-disabled="true" className="p-2">
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <path d={path} />
-      </svg>
-    </button>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+      <path d={path} />
+    </svg>
   );
 }
 
@@ -48,9 +45,14 @@ export async function Header({ lang }: { lang: Lang }) {
             promo={{ title: t.custom.title, text: t.custom.text, cta: t.custom.cta, href: `${localePath(lang, "/")}#contact` }}
           />
           <div className="ms-auto flex items-center">
-            <IconButton label={t.nav.search} path={icons.search} />
+            <Link href={localePath(lang, "/search")} aria-label={t.nav.search} className="p-2">
+              <Icon path={icons.search} />
+            </Link>
             <MobileMenu tree={tree} labels={t.nav} language={t.language} />
-            <IconButton label={t.nav.cart} path={icons.cart} />
+            {/* Visual only for now. */}
+            <button type="button" aria-label={t.nav.cart} aria-disabled="true" className="p-2">
+              <Icon path={icons.cart} />
+            </button>
           </div>
         </div>
       </header>

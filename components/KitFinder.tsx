@@ -31,7 +31,7 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
       className="grid items-end gap-4 md:grid-cols-4 [&_option]:bg-white [&_option]:text-[#111]"
       onSubmit={(e) => {
         e.preventDefault();
-        if (model && year) router.push(model.href);
+        if (model && year) router.push(`${model.href}?year=${year}`);
       }}
     >
       <label>

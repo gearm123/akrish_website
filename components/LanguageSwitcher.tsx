@@ -9,7 +9,11 @@ export function LanguageSwitcher({ label, lang }: { label: string; lang: string 
 
   // A plain link: the document's lang and dir change, so load the page fresh.
   return (
-    <a href={href} lang={lang} hrefLang={lang} className="rounded py-2 font-bold hover:underline">
+    <a
+      href={href}
+      // Keep filters and the search query when switching language.
+      onClick={(e) => { e.currentTarget.href = href + window.location.search; }}
+      lang={lang} hrefLang={lang} className="rounded py-2 font-bold hover:underline">
       {label}
     </a>
   );

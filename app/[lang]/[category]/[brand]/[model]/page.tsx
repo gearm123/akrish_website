@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
+import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
@@ -41,20 +42,22 @@ export async function generateStaticParams() {
   return all.flat();
 }
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/[category]/[brand]/[model]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">): Promise<Metadata> {
   const { lang, category, brand, model, t, path, title, description, kits } = await load(params);
+  const query = await parseQuery(searchParams as SearchParams);
+  const page = query.page > 1 ? ` (${getDictionary(lang).listing.page.replace("{page}", String(query.page))})` : "";
   return buildMetadata({
     lang,
-    path,
-    title: fill(t.listing.metaTitle, { name: title }),
+    path: canonicalPath(path, query),
+    title: fill(t.listing.metaTitle, { name: title }) + page,
     description,
     english: hasEnglish(category.name, brand.name, model.name, model.description),
     noindex: kits.length === 0,
   });
 }
 
-export default async function ModelPage({ params }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
-  const { lang, category, brand, model, t, path, title, description, kits } = await load(params);
+export default async function ModelPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
+  const { lang, category, brand, model, t, path, title, description } = await load(params);
   const years = `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
 
   return (
@@ -68,7 +71,9 @@ export default async function ModelPage({ params }: PageProps<"/[lang]/[category
         { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
         { name: tr(model.name, lang), path },
       ]}
-      kits={kits}
+      path={path}
+      scope={{ modelId: model.id, categoryId: category.id, brandId: brand.id }}
+      query={await parseQuery(searchParams)}
     />
   );
 }

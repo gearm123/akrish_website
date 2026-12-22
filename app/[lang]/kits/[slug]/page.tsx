@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
-import { getKitDetails, getKits } from "@/lib/catalog";
-import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
+import { KitConfigurator } from "@/components/KitConfigurator";
+import { KitGrid } from "@/components/KitGrid";
+import { getKitDetails, getKits, getRelatedKits } from "@/lib/catalog";
+import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList } from "@/lib/jsonld";
 import { defaultCurrency, formatPrice } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
-import { kitImage } from "@/lib/view";
+import { kitImage, toKitCards } from "@/lib/view";
 
 async function load(params: PageProps<"/[lang]/kits/[slug]">["params"]) {
   const { lang, slug } = await params;
@@ -44,11 +46,9 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
     { name: tr(model.name, lang), path: modelPath },
     { name, path },
   ];
-  const lists = [
-    { title: t.kit.colors, items: colors },
-    { title: t.kit.materials, items: materials },
-    { title: t.kit.finishes, items: finishes },
-  ];
+  const related = await toKitCards(await getRelatedKits(kit.slug), lang);
+  const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
+  const years = `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
 
   return (
     <div className="light">
@@ -68,40 +68,48 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
           }}
         />
         <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
-        <div className="mt-6 grid gap-8 md:grid-cols-2">
-          <div className="notch relative aspect-[4/3] self-start overflow-hidden bg-panel">
-            <Image
-              src={kitImage(colors[0].id)}
-              alt={fill(t.kit.imageAlt, { name, color: tr(colors[0].name, lang) })}
-              fill
-              loading="eager"
-              sizes="(min-width: 1440px) 664px, (min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-3xl md:text-5xl">{name}</h1>
-            {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
-            <p className="mt-5 border-t border-line pt-5 text-3xl font-bold">
-              <span className="sr-only">{t.kit.price}: </span>
-              {formatPrice(kit.price, lang)}
+        <KitConfigurator
+          name={name}
+          colors={colors.map((c) => ({ id: c.id, name: tr(c.name, lang), hex: c.hex, image: kitImage(c.id) }))}
+          materials={choices(materials)}
+          finishes={choices(finishes)}
+          extraImages={[
+            { src: "/images/vehicle.jpg", alt: fill(t.product.onVehicle, { name }) },
+            { src: "/images/banner.jpg", alt: fill(t.product.detail, { name }) },
+          ]}
+          labels={{ ...t.product, imageAlt: t.kit.imageAlt }}
+          intro={
+            <>
+              <h1 className="text-3xl md:text-5xl">{name}</h1>
+              {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
+              <p className="mt-5 border-t border-line pt-5 text-3xl font-bold">
+                <span className="sr-only">{t.kit.price}: </span>
+                {formatPrice(kit.price, lang)}
+              </p>
+              <p className="mt-1 text-sm text-muted">{t.product.priceNote}</p>
+              <p className="mt-4 text-muted">{tr(kit.description, lang)}</p>
+            </>
+          }
+        >
+          <p className="mt-3 text-sm font-bold">{t.product.supply}</p>
+          <section className="mt-8 border-t border-line pt-5">
+            <h2 className="label-caps font-sans">{t.product.fits}</h2>
+            <p className="mt-2">
+              <Link href={localePath(lang, modelPath)} className="font-bold underline">
+                <bdi>{`${tr(brand.name, lang)} ${tr(model.name, lang)}`}</bdi>
+              </Link>
+              {` · ${t.kit.years}: `}
+              <bdi>{years}</bdi>
             </p>
-            <p className="mt-4 text-muted">{tr(kit.description, lang)}</p>
-            <p className="mt-4">
-              {t.kit.years}: <bdi>{`${model.yearFrom}–${model.yearTo ?? t.kit.present}`}</bdi>
-            </p>
-            {lists.map((list) => (
-              <section key={list.title} className="mt-6">
-                <h2 className="label-caps font-sans">{list.title}</h2>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {list.items.map((item) => (
-                    <li key={item.id} className="rounded-[3px] border border-field px-3 py-1">{tr(item.name, lang)}</li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </div>
+          </section>
+        </KitConfigurator>
+
+        {related.length > 0 && (
+          <section className="mt-16">
+            <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.product.related}</h2>
+            <KitGrid kits={related} labels={t.kit} />
+          </section>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 /** Turns catalog records into the plain, localized props that components render. */
-import { getBrands, getCategories, getKitDetails, getModels } from "./catalog";
+import { getBrands, getCategories, getKitDetails, getModels, modelYears } from "./catalog";
 import { getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
 import type { Kit, Lang } from "./types";
@@ -9,7 +9,6 @@ export type NavBrand = { name: string; href: string; models: NavModel[] };
 export type NavCategory = { id: string; name: string; href: string; brands: NavBrand[] };
 
 export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
-  const currentYear = new Date().getFullYear();
   return Promise.all(
     (await getCategories()).map(async (category) => ({
       id: category.id,
@@ -22,10 +21,7 @@ export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
           models: (await getModels({ categoryId: category.id, brandId: brand.id })).map((model) => ({
             name: tr(model.name, lang),
             href: localePath(lang, `/${category.slug}/${brand.slug}/${model.slug}`),
-            years: Array.from(
-              { length: (model.yearTo ?? currentYear) - model.yearFrom + 1 },
-              (_, i) => (model.yearTo ?? currentYear) - i,
-            ),
+            years: modelYears(model),
           })),
         })),
       ),

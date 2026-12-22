@@ -42,6 +42,8 @@ export type Kit = {
   price: number;
   isCustomMade: boolean;
   isFeatured: boolean;
+  /** ISO date, for "newest" sorting. */
+  createdAt: string;
   materialIds: string[];
   finishIds: string[];
   colorIds: string[];

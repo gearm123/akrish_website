@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { getBrands, getCategories, getCategory, getKits } from "@/lib/catalog";
 import { getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
 
 async function load(params: PageProps<"/[lang]/[category]">["params"]) {
@@ -16,20 +17,22 @@ export async function generateStaticParams() {
   return (await getCategories()).map((c) => ({ category: c.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/[category]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]">): Promise<Metadata> {
   const { lang, category, kits } = await load(params);
+  const query = await parseQuery(searchParams as SearchParams);
+  const page = query.page > 1 ? ` (${getDictionary(lang).listing.page.replace("{page}", String(query.page))})` : "";
   return buildMetadata({
     lang,
-    path: `/${category.slug}`,
-    title: tr(category.seoTitle, lang),
+    path: canonicalPath(`/${category.slug}`, query),
+    title: tr(category.seoTitle, lang) + page,
     description: tr(category.seoDescription, lang),
     english: hasEnglish(category.name, category.description, category.seoTitle, category.seoDescription),
     noindex: kits.length === 0,
   });
 }
 
-export default async function CategoryPage({ params }: PageProps<"/[lang]/[category]">) {
-  const { lang, category, kits } = await load(params);
+export default async function CategoryPage({ params, searchParams }: PageProps<"/[lang]/[category]">) {
+  const { lang, category } = await load(params);
   const t = getDictionary(lang);
   const brands = await getBrands(category.id);
 
@@ -46,7 +49,9 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
         title: t.listing.brands,
         items: brands.map((b) => ({ name: tr(b.name, lang), href: localePath(lang, `/${category.slug}/${b.slug}`) })),
       }}
-      kits={kits}
+      path={`/${category.slug}`}
+      scope={{ categoryId: category.id }}
+      query={await parseQuery(searchParams)}
     />
   );
 }

@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 // Hebrew has no URL prefix: unprefixed paths are served by app/[lang] with lang="he".
 const nextConfig: NextConfig = {
+  // Send metadata in <head> to everyone: filtered pages render per request, and a
+  // canonical streamed into <body> is ignored.
+  htmlLimitedBots: /.*/,
   async redirects() {
     return [
       { source: "/he", destination: "/", permanent: true },
@@ -26,4 +30,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  // Canonicals, hreflang and the sitemap would silently point at localhost.
+  if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_SITE_URL) {
+    throw new Error("NEXT_PUBLIC_SITE_URL is missing. Set it before running a production build (see .env.example).");
+  }
+  return nextConfig;
+}
