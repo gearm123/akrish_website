@@ -31,20 +31,19 @@ export const installVideos: InstallVideo[] = [];
 // TikTok's oEmbed returns no cover for these videos, so they show a plain brand card.
 // To add one, save a WebP under public/images/installs/ and set `thumbnail` to its path.
 export const realInstalls: RealInstall[] = [
-  "7662074785580518663",
-  "7643475822489242898",
-  "7428671640147414279",
-  "7683610277367008519",
-  "7676182089011858695",
-  "7548483530804841735",
-  "7402257729407945991",
-  "7646054985859403015",
-].map((id, i) => ({
+  ["7662074785580518663", "מהפך ל-Sea-Doo RXT 2006", "Sea-Doo RXT 2006 makeover"],
+  ["7643475822489242898", "סט הולוגרמה ל-Sea-Doo", "Holographic Sea-Doo kit"],
+  ["7428671640147414279", "טרקטורון ימאהה בהולוגרמה", "Holographic Yamaha ATV"],
+  ["7683610277367008519", "ימאהה YFZ מחליף צבע", "Colour-shifting Yamaha YFZ"],
+  ["7676182089011858695", "עיצוב אישי לאופנוע ים", "Custom jet ski design"],
+  ["7548483530804841735", "סט בגימור כרום כחול", "Blue chrome kit"],
+  ["7402257729407945991", "עיצוב חופשי לפי הזמנה", "Free-hand custom design"],
+  ["7646054985859403015", "אופנוע ים בהולוגרמה", "Holographic jet ski"],
+].map(([id, he, en]) => ({
   url: `https://www.tiktok.com/@akrish.1/video/${id}`,
   thumbnail: "",
   handle: "@akrish.1",
-  // Numbered until someone who can watch the videos names them.
-  title: { he: `התקנה מהשטח ${i + 1}`, en: `Real install ${i + 1}` },
+  title: { he, en },
 }));
 
 /** Full https:// URLs. For WhatsApp use https://wa.me/<number>. */
