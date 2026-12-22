@@ -18,6 +18,9 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
   `scripts/home-media.mjs`; hero videos need ffmpeg). A video's crop, loop point
   and mirroring are in `CLIPS` in that script. Commit `data/home-media.json`, `public/images/home/` and `public/videos/`.
   A missing photo never hides a section: a placeholder shows until the site is live, then a plain block.
+- Temporary photos until then: set `PEXELS_API_KEY` in `.env.local`, run `npm run temp-images -- search`, choose
+  from the contact sheets in `media-source/pexels/` into `data/temp-picks.json`, then `npm run temp-images -- save`.
+  Photos in `media-source/home/` take their place. The live build fails while a temporary one is in use.
 - Videos and social links: `data/site-media.ts`, empty entries are hidden once the site is live.
 - Home page vehicle tiles: `data/home-tiles.ts` (four tiles; other categories are listed in a line under them).
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.

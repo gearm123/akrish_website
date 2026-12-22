@@ -16,10 +16,16 @@ describe("featured kits", () => {
 
 describe("recent work", () => {
   it("shows every entry, with a placeholder for a missing photo, linked to the model or else the category", () => {
-    const work = getRecentWork("en", { 3: "/a.webp" });
+    const work = getRecentWork("en", { 3: "/a.webp" }, () => undefined);
     expect(work).toHaveLength(recentWork.length);
     expect(work[2]).toMatchObject({ src: "/a.webp", isPlaceholder: false, href: "/en/jet-skis/yamaha/fx" });
     expect(work[3]).toMatchObject({ src: "/images/vehicle.jpg", isPlaceholder: true, href: "/en/motorcycles" });
+  });
+
+  it("captions a stock photo with the vehicle type, not a model", () => {
+    const work = getRecentWork("en", { 3: "/a.webp" }, () => "/stock.webp");
+    expect(work[2]).toMatchObject({ src: "/a.webp", isStock: false, vehicle: "Yamaha FX" });
+    expect(work[0]).toMatchObject({ src: "/stock.webp", isStock: true, vehicle: "Off-road vehicles", href: "/en/off-road" });
   });
 
   it("only names models that exist in that category", () => {

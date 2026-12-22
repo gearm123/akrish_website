@@ -1,7 +1,7 @@
 // Turns media-source/home/ into the home page's files. Run it again after adding files:
 //   logo.(svg|png)            header and footer logo
 //   category-<slug>.jpg       vehicle type tiles, e.g. category-atv.jpg
-//   work-1.jpg ... work-8.jpg "Recent work" (work-7 also illustrates hologram)
+//   work-1.jpg ... work-8.jpg "Recent work" 
 //   custom.jpg, 3d.jpg        "Custom design" and "Design in 3D" tiles
 //   hero-1.* ... hero-4.*     hero slides, photo or video (video needs ffmpeg):
 //                             one vehicle, large and close, filling the frame

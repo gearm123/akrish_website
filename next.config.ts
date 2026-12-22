@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import homeMedia from "./data/home-media.json";
+import tempImages from "./data/temp-images.json";
 
 // Hebrew has no URL prefix: unprefixed paths are served by app/[lang] with lang="he".
 const nextConfig: NextConfig = {
@@ -35,10 +37,25 @@ const nextConfig: NextConfig = {
   },
 };
 
+/** Temporary stock photos the site would show: those not yet replaced from media-source/home. */
+function tempImagesInUse() {
+  const own = [
+    ...Object.keys(homeMedia.categories).map((slug) => `category-${slug}`),
+    ...Object.keys(homeMedia.work).map((n) => `work-${n}`),
+    ...(homeMedia.custom ? ["custom"] : []),
+    ...(homeMedia.threeD ? ["3d"] : []),
+  ];
+  return Object.keys(tempImages).filter((slot) => !own.includes(slot));
+}
+
 export default function config(phase: string): NextConfig {
   // Canonicals, hreflang and the sitemap would silently point at localhost.
   if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_SITE_URL) {
     throw new Error("NEXT_PUBLIC_SITE_URL is missing. Set it before running a production build (see .env.example).");
+  }
+  const temp = tempImagesInUse();
+  if (phase === PHASE_PRODUCTION_BUILD && process.env.NEXT_PUBLIC_SITE_LIVE === "true" && temp.length > 0) {
+    throw new Error(`The site is live but still uses ${temp.length} temporary images (${temp.slice(0, 5).join(", ")}…). See TEMP_IMAGES.md.`);
   }
   return nextConfig;
 }

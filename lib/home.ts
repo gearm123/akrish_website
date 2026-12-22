@@ -1,10 +1,12 @@
 /** Home page photos, as written by scripts/home-media.mjs. A missing photo never hides its section. */
 import media from "@/data/home-media.json";
+import { categories } from "@/data/categories";
 import { recentWork } from "@/data/recent-work";
 import { brands, models } from "@/data/vehicles";
 import { getKits } from "./catalog";
-import { localePath } from "./i18n";
+import { localePath, tr } from "./i18n";
 import { placeholderFor, siteLive } from "./seo";
+import { tempImage } from "./temp";
 import type { Lang } from "./types";
 
 type HomeMedia = {
@@ -23,13 +25,22 @@ export type HeroSlide =
 
 export const homeMedia = media as HomeMedia;
 
-export function getRecentWork(lang: Lang, photos: HomeMedia["work"] = homeMedia.work) {
+/** A temporary stock photo is captioned with its vehicle type only: it is not that model, nor our work. */
+export function getRecentWork(lang: Lang, photos: HomeMedia["work"] = homeMedia.work, temp = tempImage) {
   return recentWork.map(({ n, vehicle, category, model: slug }) => {
-    const model = models.find((m) => m.slug === slug);
+    const photo: string | undefined = photos[n];
+    const stock = photo ? undefined : temp(`work-${n}`);
+    const model = stock ? undefined : models.find((m) => m.slug === slug);
     const brand = brands.find((b) => b.id === model?.brandId);
     const path = model && brand ? `/${category}/${brand.slug}/${model.slug}` : `/${category}`;
-    const photo: string | undefined = photos[n];
-    return { src: photo ?? placeholderFor("/images/vehicle.jpg"), isPlaceholder: !photo, vehicle, href: localePath(lang, path) };
+    return {
+      n,
+      src: photo ?? stock ?? placeholderFor("/images/vehicle.jpg"),
+      isStock: !!stock,
+      isPlaceholder: !photo && !stock,
+      vehicle: stock ? tr(categories.find((c) => c.id === category)!.name, lang) : vehicle,
+      href: localePath(lang, path),
+    };
   });
 }
 

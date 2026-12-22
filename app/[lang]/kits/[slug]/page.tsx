@@ -123,6 +123,19 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
               <p className="mt-2">{section.text}</p>
             </section>
           ))}
+          {materials.length > 0 && (
+            <section className="mt-8 border-t border-line pt-5">
+              <h2 className="label-caps font-sans">{t.materials.title}</h2>
+              <dl className="mt-2 space-y-2">
+                {materials.map((material) => (
+                  <div key={material.id}>
+                    <dt className="font-bold">{tr(material.name, lang)}</dt>
+                    <dd className="text-muted">{t.materials.text[material.id as keyof typeof t.materials.text]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
           {vehicle && (
             <section className="mt-8 border-t border-line pt-5">
               <h2 className="label-caps font-sans">{t.product.fits}</h2>

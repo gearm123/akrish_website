@@ -3,6 +3,7 @@ import { installVideos, realInstalls, social } from "@/data/site-media";
 import { getCategory } from "./catalog";
 import { toEmbed, type Embed } from "./embed";
 import { getDictionary, tr } from "./i18n";
+import { tempImage } from "./temp";
 import { placeholderFor, siteLive } from "./seo";
 import type { Lang } from "./types";
 
@@ -24,21 +25,21 @@ export const sameAs = () => (Object.keys(names) as SocialId[]).map(socialUrl).fi
 /** Until there are videos, placeholder cards stand in; once live, an empty list hides the section. */
 export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
   const cards: VideoCard[] = [];
-  for (const video of installVideos) {
+  for (const [i, video] of installVideos.entries()) {
     const embed = toEmbed(video.url);
     if (!embed) continue;
     const category = await getCategory(video.category);
-    cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || placeholderFor("/images/guide.jpg"), embed });
+    cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || (tempImage(`guide-${i + 1}`) ?? placeholderFor("/images/guide.jpg")), embed });
   }
   if (cards.length || siteLive) return cards;
   const t = getDictionary(lang);
-  return t.guides.items.map((title) => ({ title, label: t.media.placeholder, thumbnail: "/images/guide.jpg" }));
+  return t.guides.items.map((title, i) => ({ title, label: t.media.placeholder, thumbnail: tempImage(`guide-${i + 1}`) ?? "/images/guide.jpg" }));
 }
 
 export function getRealInstallCards(lang: Lang): VideoCard[] {
-  const cards = realInstalls.flatMap((video) => {
+  const cards = realInstalls.flatMap((video, i) => {
     const embed = toEmbed(video.url);
-    return embed ? [{ title: tr(video.title, lang), label: video.handle, thumbnail: video.thumbnail || placeholderFor("/images/vehicle.jpg"), embed }] : [];
+    return embed ? [{ title: tr(video.title, lang), label: video.handle, thumbnail: video.thumbnail || (tempImage(`install-${i + 1}`) ?? placeholderFor("/images/vehicle.jpg")), embed }] : [];
   });
   if (cards.length || siteLive) return cards;
   const { placeholder } = getDictionary(lang).media;

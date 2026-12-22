@@ -66,17 +66,15 @@ export const en: Dictionary = {
   featured: { title: "Featured kits", tabs: "Filter by vehicle type", all: "All kits" },
   guides: { title: "Installation guides", items: ["Preparing the surface", "Wet application", "Heating and finishing corners"] },
   materials: {
-    eyebrow: "What we print on",
-    title: "Three materials",
-    hologramAlt: "A holographic graphic kit",
+    title: "Materials",
     text: {
       white: "A white base for the artwork.",
       chrome: "A chrome base: white areas of the design look metallic.",
       holographic: "A hologram base: white areas of the design take on a metallic look.",
     },
   },
-  work: { eyebrow: "From the workshop", title: "Recent work", alt: "Graphic kit on a {vehicle}" },
-  follow: { title: "Follow us on TikTok", cta: "Our TikTok" },
+  work: { eyebrow: "From the workshop", title: "Recent work", alt: "Graphic kit on a {vehicle}", stockEyebrow: "Ideas for your ride", stockTitle: "Inspiration" },
+  follow: { cta: "Our TikTok" },
   otherTypes: "More types",
   kitCount: "{count} kits",
   footer: {

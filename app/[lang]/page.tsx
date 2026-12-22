@@ -9,10 +9,10 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { VideoCards } from "@/components/VideoCards";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories } from "@/lib/catalog";
-import { finishes, materials } from "@/data/options";
 import { social } from "@/data/site-media";
 import { homeTiles } from "@/data/home-tiles";
 import { getFeaturedKits, getRecentWork, homeMedia } from "@/lib/home";
+import { tempImage } from "@/lib/temp";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
 import { getInstallCards, getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, placeholderFor, siteUrl } from "@/lib/seo";
@@ -29,11 +29,6 @@ const section = "py-12 md:py-16";
 const dark = `dark-texture bg-ink ${section}`;
 const tile = "relative isolate flex min-h-[24rem] items-end bg-[#111] text-white md:h-[600px]";
 const shade = "absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/10";
-const swatches: Record<string, string> = {
-  white: "bg-linear-to-br from-white to-slate-300",
-  chrome: "bg-linear-to-br from-slate-600 via-white to-slate-500",
-  holographic: "bg-linear-to-br from-cyan-300 via-fuchsia-400 to-yellow-300",
-};
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -41,18 +36,24 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const t = getDictionary(lang);
   const categories = await getCategories();
   const { kits, realCount } = await getFeaturedKits();
-  const featured = await toKitCards(kits, lang);
+  // Before launch, sample kits show a temporary photo in place of their flat colour.
+  const perType: Record<string, number> = {};
+  const featured = (await toKitCards(kits, lang)).map((card, i) => {
+    const n = (perType[card.categoryId] = (perType[card.categoryId] ?? 0) + 1);
+    const src = kits[i].isSample && tempImage(`kit-${card.categoryId}-${n}`);
+    return src ? { ...card, image: { src, alt: "" } } : card;
+  });
   const tabs = categories
     .map((c) => ({ id: c.id, name: tr(c.name, lang), kits: featured.filter((k) => k.categoryId === c.id) }))
     .filter((tab) => tab.kits.length > 0);
 
   const linked = new Set(homeTiles.map((item) => item.link));
   const others = categories.filter((c) => !linked.has(c.slug));
-  const still = homeMedia.hero[0];
 
   const work = getRecentWork(lang);
-  const customPhoto = homeMedia.custom ?? placeholderFor("/images/banner.jpg");
-  const threeDPhoto = homeMedia.threeD ?? placeholderFor("/images/guide.jpg");
+  const inspiration = work.some((item) => item.isStock);
+  const customPhoto = homeMedia.custom ?? tempImage("custom") ?? placeholderFor("/images/banner.jpg");
+  const threeDPhoto = homeMedia.threeD ?? tempImage("3d") ?? placeholderFor("/images/guide.jpg");
   const installs = await getInstallCards(lang);
   const realInstalls = getRealInstallCards(lang);
   const profiles = sameAs();
@@ -107,7 +108,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <SectionHeading id="types" eyebrow={t.eyebrows.types} title={t.shopByType} />
           <ul className="no-scrollbar flex snap-x gap-4 overflow-x-auto md:grid md:grid-cols-4 md:overflow-visible">
             {homeTiles.map((item) => {
-              const photo = homeMedia.categories[item.link] ?? placeholderFor("/images/vehicle.jpg");
+              const photo = homeMedia.categories[item.link] ?? tempImage(`category-${item.link}`) ?? placeholderFor("/images/vehicle.jpg");
               const count = item.categories.reduce((sum, id) => sum + (realCount[id] ?? 0), 0);
               return (
                 <li key={item.link} className="w-[68%] min-w-0 shrink-0 snap-start md:w-auto">
@@ -186,45 +187,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </section>
       )}
 
-      <section className={`cut-corner ${dark}`} aria-labelledby="materials">
-        <div className="wrap">
-          <SectionHeading id="materials" eyebrow={t.materials.eyebrow} title={t.materials.title} />
-          <ul className="grid gap-4 md:grid-cols-3">
-            {materials.map((material) => (
-              <li key={material.id} className="notch flex flex-col bg-panel">
-                {/* The material's own look; a photo of a kit covers it once there is one. */}
-                <span className={`relative block aspect-[3/1] md:aspect-[16/9] ${swatches[material.id]}`}>
-                  {material.id === "holographic" && homeMedia.work[7] && (
-                    <Image src={homeMedia.work[7]} alt={t.materials.hologramAlt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
-                  )}
-                </span>
-                <div className="p-4 pb-6 md:p-6 md:pb-9">
-                  <h3 className="text-2xl lg:text-3xl">{tr(material.name, lang)}</h3>
-                  <p className="mt-3 text-muted">{t.materials.text[material.id as keyof typeof t.materials.text]}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <h3 className="label-caps font-sans">{t.kit.finishes}</h3>
-            <ul className="flex flex-wrap gap-2">
-              {finishes.map((finish) => (
-                <li key={finish.id} className="border border-field px-3 py-1.5 text-sm">{tr(finish.name, lang)}</li>
-              ))}
-            </ul>
-            <p className="font-bold lg:ms-auto">{t.product.supply}</p>
-          </div>
-        </div>
-      </section>
-
       <section className={`light ${section}`} aria-labelledby="work">
         <div className="wrap">
-          <SectionHeading id="work" eyebrow={t.work.eyebrow} title={t.work.title} />
+          <SectionHeading id="work" eyebrow={inspiration ? t.work.stockEyebrow : t.work.eyebrow} title={inspiration ? t.work.stockTitle : t.work.title} />
           <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             {work.map((item) => (
-              <li key={item.vehicle}>
+              <li key={item.n}>
                 <Link href={item.href} className="notch group relative block aspect-[4/3] overflow-hidden bg-[#111] text-white focus-visible:-outline-offset-4">
-                  {item.src && <Image src={item.src} alt={item.isPlaceholder ? "" : fill(t.work.alt, { vehicle: item.vehicle })} fill sizes="(min-width: 1520px) 343px, (min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
+                  {item.src && <Image src={item.src} alt={item.isStock || item.isPlaceholder ? "" : fill(t.work.alt, { vehicle: item.vehicle })} fill sizes="(min-width: 1520px) 343px, (min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 pt-12 pb-6 font-heading text-sm font-black md:p-4 md:pb-6 md:text-lg">
                     <bdi>{item.vehicle}</bdi>
                   </span>
@@ -272,27 +242,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </section>
         )}
       </div>
-
-      <section className="relative isolate flex h-[22rem] items-end bg-[#111] text-white md:h-[26rem]" aria-labelledby="follow">
-        {still && (
-          <picture>
-            {still.type === "video" && <source media="(min-width: 48rem)" srcSet={still.desktop.poster} />}
-            <img src={still.type === "video" ? still.mobile.poster : still.src} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
-          </picture>
-        )}
-        <div className="wrap pb-6 md:pb-10">
-          <div className="notch max-w-sm bg-ink/90 p-6 pb-8">
-            <h2 id="follow" className="text-2xl">{t.follow.title}</h2>
-            <p className="mt-2 text-muted">
-              <bdi dir="ltr">@akrish.1</bdi>
-            </p>
-            <a href={social.tiktok} target="_blank" rel="noopener noreferrer" className="btn mt-4">
-              {t.follow.cta}
-              <span className="sr-only"> ({t.media.newTab})</span>
-            </a>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

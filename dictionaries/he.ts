@@ -64,17 +64,15 @@ export const he = {
   featured: { title: "ערכות נבחרות", tabs: "סינון לפי סוג כלי", all: "לכל הערכות" },
   guides: { title: "מדריכי התקנה", items: ["הכנת המשטח", "התקנה רטובה", "חימום ועיבוד פינות"] },
   materials: {
-    eyebrow: "על מה מדפיסים",
-    title: "שלושה חומרים",
-    hologramAlt: "ערכת גרפיקה בהולוגרמה",
+    title: "חומרים",
     text: {
       white: "בסיס לבן לגרפיקה.",
       chrome: "בסיס כרום: אזורים לבנים בעיצוב נראים מתכתיים.",
       holographic: "בסיס הולוגרמה: אזורים לבנים בעיצוב מקבלים מראה מתכתי.",
     },
   },
-  work: { eyebrow: "מהסדנה", title: "עבודות אחרונות", alt: "ערכת גרפיקה על {vehicle}" },
-  follow: { title: "עקבו אחרינו בטיקטוק", cta: "לעמוד שלנו בטיקטוק" },
+  work: { eyebrow: "מהסדנה", title: "עבודות אחרונות", alt: "ערכת גרפיקה על {vehicle}", stockEyebrow: "רעיונות לכלי שלך", stockTitle: "השראה" },
+  follow: { cta: "לעמוד שלנו בטיקטוק" },
   otherTypes: "עוד סוגים",
   kitCount: "{count} ערכות",
   footer: {
