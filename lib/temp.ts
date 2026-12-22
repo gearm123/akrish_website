@@ -8,3 +8,5 @@ export const tempImage = (slot: string): string | undefined => tempEntry(slot)?.
 /** `shows` is the vehicle model actually in the photo, when it is one we name. */
 export const tempEntry = (slot: string): { src: string; shows?: string } | undefined =>
   siteLive ? undefined : (images as Record<string, { src: string; shows?: string }>)[slot];
+
+export const tempEntries = (): { src: string; shows?: string }[] => (siteLive ? [] : Object.values(images as Record<string, { src: string; shows?: string }>));

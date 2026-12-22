@@ -24,51 +24,108 @@ export const brands: Brand[] = [
   brand("honda", "הונדה", "Honda"),
   brand("vespa", "וספה", "Vespa"),
   brand("sea-doo", "סי-דו", "Sea-Doo"),
+  brand("tgb", "TGB", "TGB"),
+  brand("access", "Access", "Access"),
+  brand("kymco", "קימקו", "Kymco"),
+  brand("segway", "Segway", "Segway"),
+  brand("kidow", "Kidow", "Kidow"),
+  brand("tiger", "Tiger", "Tiger"),
+  brand("bmw", "BMW", "BMW"),
+  brand("husaberg", "Husaberg", "Husaberg"),
+  brand("sherco", "Sherco", "Sherco"),
+  brand("beta", "Beta", "Beta"),
+  brand("tm", "TM", "TM"),
+  brand("ycf", "YCF", "YCF"),
 ];
 
-/** Model names per category and brand, as [slug, name]. Years are added only when known. */
-const lineup: [categoryId: string, brandId: string, models: [slug: string, name: string][]][] = [
-  ["off-road", "can-am", [["maverick-x3", "Maverick X3"], ["maverick-r", "Maverick R"], ["maverick-1000", "Maverick 1000"], ["traxter", "Traxter"]]],
-  ["off-road", "polaris", [["rzr-pro", "RZR PRO"], ["rzr-1000-xp-turbo", "RZR 1000 XP Turbo"], ["rzr-900-xp", "RZR 900 XP"], ["rzr-800-s", "RZR 800 S"], ["general", "General"]]],
-  ["off-road", "arctic-cat", [["wildcat-x", "Wildcat X"], ["wildcat-xx", "Wildcat XX"]]],
+/** A name, or [Hebrew, English] where they differ. */
+type Name = string | [he: string, en: string];
+/** Model years as ranges, only where the business gave them. An open end means still sold. */
+type Years = [from: number, to?: number][];
+
+const seats = (name: string): Name => [`${name} 4 מושבים`, `${name} 4-seat`];
+
+/** Model names per category and brand, as [slug, name, years]. Slugs are page addresses: never change one. */
+const lineup: [categoryId: string, brandId: string, models: [slug: string, name: Name, years?: Years][]][] = [
+  ["off-road", "can-am", [
+    ["maverick-x3", "Maverick X3"], ["maverick-x3-4-seat", seats("Maverick X3")], ["maverick-r", "Maverick R"],
+    ["maverick-1000", "Maverick 1000"], ["maverick-1000-4-seat", seats("Maverick 1000")], ["maverick-1000-sport", "Maverick 1000 Sport"], ["traxter", "Traxter"],
+  ]],
+  ["off-road", "polaris", [
+    ["rzr-pro", "RZR PRO"], ["rzr-1000-xp-turbo", "RZR 1000 XP Turbo"], ["rzr-1000-4-seat", seats("RZR 1000")],
+    ["rzr-900-xp", "RZR 900 XP"], ["rzr-900-xp-4-seat", seats("RZR 900 XP")], ["rzr-900-s", "RZR 900 S"], ["rzr-800-s", "RZR 800 S"],
+    ["rzr-570", "RZR 570"], ["rzr-200", "RZR 200"], ["rzr-170", "RZR 170"], ["general", "General"], ["ranger", "Ranger"],
+  ]],
+  ["off-road", "arctic-cat", [["wildcat-x", "Wildcat X"], ["wildcat-xx", "Wildcat XX"], ["wildcat-1000", "Wildcat 1000"]]],
   ["off-road", "cfmoto", [["zforce-1000", "ZForce 1000"]]],
   ["off-road", "yamaha", [["yxz", "YXZ"]]],
   ["off-road", "kawasaki", [["krx-1000", "KRX 1000"]]],
   ["atv", "yamaha", [["yfz-450r", "YFZ 450R"], ["yfz-450b", "YFZ 450B"], ["raptor-700", "Raptor 700"], ["raptor-350", "Raptor 350"]]],
-  ["atv", "polaris", [["scrambler", "Scrambler"], ["sportsman-850", "Sportsman 850"], ["outlaw", "Outlaw"]]],
+  ["atv", "can-am", [["renegade-1000", "Renegade 1000"], ["outlander-1000", "Outlander 1000"]]],
+  ["atv", "polaris", [["scrambler", "Scrambler 850/1000"], ["sportsman-850", "Sportsman 850"], ["outlaw", "Outlaw 450-525"]]],
   ["atv", "suzuki", [["ltr", "LTR"]]],
-  ["atv", "tom-ride", [["tr300", "TR300"], ["tr400", "TR400"], ["tr500", "TR500"]]],
+  ["atv", "arctic-cat", [["dvx-400", "DVX 400"], ["alterra-700", "Alterra 700"]]],
+  ["atv", "tgb", [["tgb-500-600", "500-600"]]],
+  ["atv", "access", [["access-300-400", "300-400"], ["access-650", "650"]]],
+  ["atv", "kymco", [["maxxer-250-300", "Maxxer 250-300"]]],
+  ["electric-atvs", "tom-ride", [["tr240", "TR-240"], ["tr300", "TR-300"], ["tr400", "TR-400"], ["tr500", "TR-500"]]],
+  ["electric-atvs", "kidow", [["kidow-tiger", "Tiger"]]],
+  ["electric-atvs", "tiger", [["tiger-2", "Tiger 2"], ["tiger-12", "Tiger 12"], ["tiger-13", "Tiger 13"], ["tiger-15", "Tiger 15"]]],
   ["motorcycles", "kawasaki", [["zx-10", "ZX-10"], ["z900", "Z900"], ["z650", "Z650"], ["z500", "Z500"], ["kx", "KX"]]],
-  ["motorcycles", "yamaha", [["mt-07", "MT-07"], ["mt-10", "MT-10"], ["r6", "R6"], ["r7", "R7"], ["tracer", "Tracer"], ["tenere-700", "Tenere 700"], ["yz", "YZ"], ["wr", "WR"]]],
-  ["motorcycles", "ktm", [["rc-200-390", "RC 200-390"], ["1290", "1290"]]],
+  ["motorcycles", "yamaha", [["r3", "R3"], ["r6", "R6"], ["r7", "R7"], ["mt-07", "MT-07"], ["mt-10", "MT-10"], ["tracer", "Tracer"], ["tenere-700", "Tenere 700"], ["yz", "YZ"], ["wr", "WR"], ["ttr110", "TTR110"]]],
+  ["motorcycles", "ktm", [["rc-200-390", "RC 200-390"], ["1290", "1290"], ["525", "525"]]],
+  ["motorcycles", "honda", [["cb650r", "CB650R"], ["crf", "CRF"]]],
+  ["motorcycles", "bmw", [["s1000rr", "S1000RR"]]],
   ["motorcycles", "suzuki", [["gsx-r-1000", "GSX-R 1000"], ["rmz", "RMZ"]]],
+  ["motorcycles", "tm", [["tm-250", "TM 250"]]],
+  ["motorcycles", "talaria", [["komodo", "Komodo"]]],
+  ["motorcycles", "can-am", [["ryker", "Ryker"]]],
   ["scooters", "yamaha", [["xmax", "XMAX"], ["tmax", "TMAX"]]],
   ["scooters", "honda", [["x-adv", "X-ADV"]]],
-  ["scooters", "vespa", [["sprint", "Sprint"]]],
-  ["jet-skis", "sea-doo", [["spark", "Spark"], ["rxp", "RXP"], ["gtx-rxt", "GTX/RXT"], ["gtr-230", "GTR 230"], ["gti-gtr", "GTI/GTR"]]],
-  ["jet-skis", "yamaha", [["vx", "VX"], ["gp", "GP"], ["fx", "FX"], ["ex-deluxe", "EX Deluxe"], ["superjet", "SuperJet"]]],
+  ["scooters", "vespa", [["sprint", "Sprint 125"]]],
+  ["jet-skis", "sea-doo", [
+    ["spark", "Spark"],
+    ["rxp", "RXP", [[2021, 2024]]],
+    ["gtx-rxt", "RXT/GTX", [[2005, 2009], [2011, 2017], [2018, 2024]]],
+    ["gti-gtr", "GTI/GTR", [[2006, 2009], [2010, 2016], [2017, 2024]]],
+    ["gtr-230", "GTR 230"],
+  ]],
+  ["jet-skis", "yamaha", [
+    ["fx", "FX", [[2008, 2011], [2012, 2016], [2019, 2021]]],
+    ["vx", "VX", [[2021, 2024]]],
+    ["vxr-vxs", "VXR/VXS", [[2018, 2018]]],
+    ["gp", "GP"], ["ex-deluxe", "EX Deluxe"], ["superjet", "SuperJet"], ["xlt", "XLT"], ["fzr", "FZR"],
+  ]],
   ["jet-skis", "kawasaki", [["ultra", "Ultra"]]],
 ];
 
 /** Brands listed without model names. */
 const brandOnly: [categoryId: string, brandId: string][] = [
+  ["atv", "segway"],
   ["motorcycles", "husqvarna"],
+  ["motorcycles", "husaberg"],
   ["motorcycles", "gasgas"],
+  ["motorcycles", "sherco"],
+  ["motorcycles", "beta"],
+  ["motorcycles", "ycf"],
   ["motorcycles", "surron"],
-  ["motorcycles", "talaria"],
 ];
 
-const model = (slug: string, brandId: string, categoryId: string, name: string): Model => ({
-  id: slug,
-  slug,
-  brandId,
-  categoryId,
-  name: { he: name, en: name },
-  description: { he: `ערכות גרפיקה בהתאמה ל-${name}.`, en: `Graphic kits designed for the ${name}.` },
-});
+const model = (slug: string, brandId: string, categoryId: string, name: Name, years?: Years): Model => {
+  const [he, en] = typeof name === "string" ? [name, name] : name;
+  return {
+    id: slug,
+    slug,
+    brandId,
+    categoryId,
+    name: { he, en },
+    description: { he: `ערכות גרפיקה בהתאמה ל-${he}.`, en: `Graphic kits designed for the ${en}.` },
+    years,
+  };
+};
 
 export const models: Model[] = [
-  ...lineup.flatMap(([categoryId, brandId, list]) => list.map(([slug, name]) => model(slug, brandId, categoryId, name))),
+  ...lineup.flatMap(([categoryId, brandId, list]) => list.map(([slug, name, years]) => model(slug, brandId, categoryId, name, years))),
   ...brandOnly.map(([categoryId, brandId]) => ({
     ...model(brandId, brandId, categoryId, brands.find((b) => b.id === brandId)!.name.en!),
     wholeBrand: true,

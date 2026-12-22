@@ -84,6 +84,14 @@ const productSamples: ProductSample[] = [
   ["jet-skis", "ערכת אדוה לאופנוע ים", "Ripple jet ski kit", "green", 990, false, true],
 ];
 
+/** Products the business sells. No price or photo yet: price on request, and a plain box for the picture. */
+const realProducts: [designCode: string, categoryId: string, he: string, en: string][] = [
+  ["MAT-JETSKI", "boat-mats", "שטיחים לאופנוע ים", "Jet ski mats"],
+  ["ACC-X3-ROOF", "accessories", "גג ל-Maverick X3", "Maverick X3 roof"],
+  ["ACC-SEADOO-COOLER", "accessories", "ערכת צידנית ל-Sea-Doo", "Sea-Doo cooler kit"],
+  ["ACC-TROLLEY", "accessories", "ערכת עגלה", "Trolley kit"],
+];
+
 type Draft = Omit<Kit, "id" | "slug" | "isFeatured" | "createdAt"> & { createdAt?: string };
 
 const placeholderImage = (colorGroup: string) =>
@@ -162,7 +170,23 @@ const fromImport: Draft[] = importedKits.map((entry) => {
 /** Sample kits shown on the home page. */
 const featured = new Set([1, 4, 8, 14, 16, 18, 20, 23, 25].map((n) => sample(n).designCode));
 
-export const kits: Kit[] = [...fromVehicles, ...fromProducts, ...fromImport].map((kit, index) => ({
+const fromReal: Draft[] = realProducts.map(([designCode, categoryId, he, en]) => ({
+  designCode,
+  isSample: false,
+  categoryId,
+  name: { he, en },
+  description: { he: `${he}. לפרטים ולמחיר דברו איתנו.`, en: `${en}. Contact us for details and a price.` },
+  seoTitle: { he: `${he} | AKRISH`, en: `${en} | AKRISH` },
+  seoDescription: { he: `${he} של AKRISH. לפרטים ולמחיר דברו איתנו.`, en: `${en} by AKRISH. Contact us for details and a price.` },
+  flatImage: "",
+  installedPhotos: [],
+  isCustomMade: false,
+  materialIds: [],
+  finishIds: [],
+  createdAt: "2026-12-22",
+}));
+
+export const kits: Kit[] = [...fromVehicles, ...fromProducts, ...fromImport, ...fromReal].map((kit, index) => ({
   ...kit,
   id: kitSlug(kit.designCode),
   slug: kitSlug(kit.designCode),

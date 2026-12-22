@@ -27,12 +27,16 @@ export type KitFilter = {
   sort?: Sort;
 };
 
-/** Newest first; a model that is still sold runs to the current year. Empty while unknown. */
+/** Newest first; a range without an end runs to the current year. Empty while unknown. */
 export function modelYears(model: Model): number[] {
-  if (model.yearFrom === undefined) return [];
-  const last = model.yearTo ?? new Date().getFullYear();
-  return Array.from({ length: last - model.yearFrom + 1 }, (_, i) => last - i);
+  const years = (model.years ?? []).flatMap(([from, to = new Date().getFullYear()]) => Array.from({ length: to - from + 1 }, (_, i) => from + i));
+  return [...new Set(years)].sort((a, b) => b - a);
 }
+/** "2005–2009, 2011–2017", or nothing while unknown. */
+export const formatYears = (model: Model, present: string) =>
+  model.years?.map(([from, to]) => (from === to ? `${from}` : `${from}–${to ?? present}`)).join(", ");
+/** A model named only by a number ("650") is read together with its brand. */
+export const modelTitle = (brand: string, model: string) => (/^\d/.test(model) ? `${brand} ${model}` : model);
 export async function getColors() {
   return colors;
 }

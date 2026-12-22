@@ -16,7 +16,7 @@
   "kit-off-road-1": {"id": 13252308, "zoom": 1.8, "focus": [0.47, 0.53], "shows": "maverick-x3"},
   "kit-off-road-2": {"id": 13039739, "shows": "maverick-x3"},
   "kit-off-road-3": {"id": 4340825, "shows": "maverick-x3"},
-  "kit-off-road-4": {"id": 19133798, "shows": "rzr-pro"},
+  "kit-off-road-4": {"id": 19133798},
   "kit-atv-1": {"id": 20340288},
   "kit-atv-2": {"id": 20340293},
   "kit-atv-3": {"id": 5098033},
@@ -56,7 +56,6 @@
   "kit-off-road-6": {"id": 12608565},
   "kit-off-road-7": {"id": 13252306, "zoom": 2.1, "focus": [0.36, 0.5]},
   "kit-atv-5": {"id": 20510655, "position": "bottom"},
-  "kit-atv-6": {"id": 16959272},
   "kit-vehicle-branding-1": {"id": 12471177},
   "kit-vehicle-branding-2": {"id": 4391469},
   "kit-boat-mats-1": {"id": 32800977},
@@ -82,7 +81,6 @@
   "brand-atv-yamaha": {"id": 20340297},
   "brand-atv-polaris": {"id": 19133792},
   "brand-atv-suzuki": {"id": 15920488},
-  "brand-atv-tom-ride": {"id": 12915513},
   "brand-motorcycles-kawasaki": {"id": 30180723},
   "brand-motorcycles-yamaha": {"id": 35154222},
   "brand-motorcycles-ktm": {"id": 27240738},
@@ -96,5 +94,7 @@
   "brand-scooters-vespa": {"id": 39554975},
   "brand-jet-skis-sea-doo": {"id": 10931934},
   "brand-jet-skis-yamaha": {"id": 39402608},
-  "brand-jet-skis-kawasaki": {"id": 12913174, "position": "bottom"}
+  "brand-jet-skis-kawasaki": {"id": 12913174, "position": "bottom"},
+  "kit-electric-atvs-1": {"id": 16959272},
+  "brand-electric-atvs-tom-ride": {"id": 12915513}
 }

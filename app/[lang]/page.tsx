@@ -53,12 +53,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const stockInstalls = realInstalls.some((card) => card.isStock);
   const profiles = sameAs();
 
-  // One entry per brand, with its models from every vehicle type.
+  // One entry per brand, with its models grouped by vehicle type.
   const finder = new Map<string, FinderBrand>();
-  for (const brand of (await getNavTree(lang)).flatMap((c) => c.brands).filter((b) => b.models.length > 0)) {
-    const entry = finder.get(brand.name) ?? { name: brand.name, models: [] };
-    entry.models.push(...brand.models);
-    finder.set(brand.name, entry);
+  for (const category of await getNavTree(lang)) {
+    for (const brand of category.brands) {
+      const entry = finder.get(brand.name) ?? { name: brand.name, groups: [] };
+      // A brand without listed models is chosen as a whole.
+      const models = brand.models.length ? brand.models : [{ name: fill(t.listing.allModels, { name: brand.name }), href: brand.href, years: [] }];
+      entry.groups.push({ name: category.name, models });
+      finder.set(brand.name, entry);
+    }
   }
 
   return (

@@ -58,28 +58,35 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
     };
   }, [open]);
 
+  /** Longer lists get more columns, up to three, so a panel stays short enough to read. */
+  const columnsOf = (category: NavCategory) =>
+    Math.min(3, Math.max(1, Math.ceil(category.brands.reduce((sum, b) => sum + b.models.length + 2, 0) / 18)));
+
   function column(category: NavCategory) {
+    const columns = columnsOf(category);
     return (
-      <li key={category.id}>
+      <li key={category.id} className="min-w-0" style={{ flex: `${columns} 1 0` }}>
         <Link href={category.href} onClick={close} className="label-caps block border-b-2 border-paper pb-3 text-sm hover:underline">
           {category.name}
         </Link>
-        {category.brands.map((brand) => (
-          <div key={brand.href} className="mt-4">
-            <Link href={brand.href} onClick={close} className="text-lg font-bold hover:underline">
-              {brand.name}
-            </Link>
-            <ul className="mt-1 space-y-1">
-              {brand.models.map((model) => (
-                <li key={model.href}>
-                  <Link href={model.href} onClick={close} className="hover:underline">
-                    {model.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div className="gap-6" style={{ columnCount: columns }}>
+          {category.brands.map((brand) => (
+            <div key={brand.href} className="break-inside-avoid pt-4">
+              <Link href={brand.href} onClick={close} className="font-bold hover:underline">
+                {brand.name}
+              </Link>
+              <ul className="mt-1">
+                {brand.models.map((model) => (
+                  <li key={model.href}>
+                    <Link href={model.href} onClick={close} className="block py-0.5 text-sm text-muted hover:text-paper hover:underline">
+                      {model.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </li>
     );
   }
@@ -134,11 +141,11 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
             )}
             {/* Inside the item, so Tab moves from the trigger straight into its panel. */}
             {hasPanel(group) && (
-              <div id={`menu-${group.id}`} hidden={open !== group.id} className="light absolute inset-x-0 top-full max-h-[70dvh] overflow-y-auto overscroll-contain border-b border-line shadow-xl">
+              <div id={`menu-${group.id}`} hidden={open !== group.id} className="light absolute inset-x-0 top-full max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain border-b border-line shadow-xl">
                 {open === group.id && (
-                  <div className="wrap flex gap-10 py-9">
-                    <ul className="grid min-w-0 flex-1 grid-cols-3 content-start gap-10">{group.categories.map(column)}</ul>
-                    <div className="w-80 shrink-0 self-start bg-[#111] p-6 text-white">
+                  <div className="wrap flex gap-8 py-7">
+                    <ul className="flex min-w-0 flex-1 items-start gap-6">{group.categories.map(column)}</ul>
+                    <div className="hidden w-72 shrink-0 self-start bg-[#111] p-6 text-white 2xl:block">
                       <p className="label-caps text-sm">{promo.title}</p>
                       <p className="mt-2 text-white/75">{promo.text}</p>
                       <a href={promo.href} onClick={close} className="label-caps mt-4 inline-block border-b-2 border-white pb-1">

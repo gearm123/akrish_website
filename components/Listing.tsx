@@ -1,16 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
-import { fill, getDictionary, kitCount, localePath, tr } from "@/lib/i18n";
+import { fill, getDictionary, localePath, realKitCount, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
 import type { Lang } from "@/lib/types";
 import { toKitCards } from "@/lib/view";
+import { whatsappHref } from "@/lib/cart-message";
+import { whatsappNumber } from "@/data/site-media";
 import { Filters } from "./Filters";
 import { JsonLd } from "./JsonLd";
 import { KitGrid } from "./KitGrid";
 import { PageBanner } from "./PageBanner";
+import { PhotoTiles, type Tile } from "./PhotoTiles";
 import { Pagination } from "./Pagination";
 
 type Props = {
@@ -19,9 +21,10 @@ type Props = {
   description: string;
   crumbs: Crumb[];
   banner?: string;
-  links?: { title: string; items: { name: string; href: string }[] };
-  /** Large photo links, on the category page. */
-  tiles?: { title: string; items: { name: string; href: string; image?: string; count?: string }[] };
+  /** Large links: brands on a category page, models on a brand page. */
+  tiles?: { title: string; items: Tile[]; compact?: boolean };
+  /** The vehicle this page is about, for a design request. Set `isModel` on a model page. */
+  subject: { name: string; isModel?: boolean };
   /** Unlocalized path of this page. */
   path: string;
   scope: Pick<KitFilter, "categoryId" | "brandId" | "modelId">;
@@ -29,7 +32,7 @@ type Props = {
 };
 
 /** Shared layout of the category, brand and model pages. */
-export async function Listing({ lang, title, description, crumbs, banner, links, tiles, path, scope, query }: Props) {
+export async function Listing({ lang, title, description, crumbs, banner, tiles, subject, path, scope, query }: Props) {
   const t = getDictionary(lang);
   const action = localePath(lang, path);
 
@@ -61,7 +64,8 @@ export async function Listing({ lang, title, description, crumbs, banner, links,
   });
   const pages = pageCount(kits.length);
   if (applied.page > pages) notFound();
-  const hasStock = isFiltered(applied) || kits.length > 0;
+  const found = realKitCount(kits, lang) && kits.filter((kit) => !kit.isSample).length;
+  const message = fill(t.listing.requestMessage, { name: [subject.name, query.year].filter(Boolean).join(" ") });
 
   return (
     <>
@@ -71,59 +75,25 @@ export async function Listing({ lang, title, description, crumbs, banner, links,
         crumbs={crumbs}
         breadcrumbsLabel={t.breadcrumbs}
         title={title}
-        badge={stock.length > 0 ? kitCount(stock.length, lang) : undefined}
+        badge={realKitCount(stock, lang)}
         text={description}
         image={banner}
       />
       <div className="light">
       <div className="wrap py-10 md:py-14">
-        {tiles && tiles.items.length > 0 && (
-          <section className="mb-12">
-            <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{tiles.title}</h2>
-            <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3">
-              {tiles.items.map((tile) => (
-                <li key={tile.href}>
-                  <Link href={tile.href} className="notch dark-texture group relative isolate flex aspect-[4/3] items-end overflow-hidden bg-[#101014] text-white">
-                    {tile.image && (
-                      <Image
-                        src={tile.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1520px) 462px, (min-width: 1024px) 33vw, 50vw"
-                        className="-z-20 object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-                      />
-                    )}
-                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/25 to-transparent" />
-                    <span className="block min-w-0 p-3 md:p-5">
-                      {tile.count && <span className="label-caps mb-1 block text-[0.625rem] text-white/80">{tile.count}</span>}
-                      <span className="font-heading block text-xl font-black uppercase leading-tight md:text-3xl">{tile.name}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {tiles && <PhotoTiles {...tiles} />}
 
-        {links && links.items.length > 0 && (
-          <section className="mb-10">
-            <h2 className="label-caps font-sans">{links.title}</h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {links.items.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="btn border-paper px-4 py-2">
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section>
-          <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.listing.kits}</h2>
-          {hasStock ? (
-            <>
+        {stock.length === 0 ? (
+          <div className="notch bg-panel p-6 md:p-8">
+            <p className="max-w-2xl text-lg">{subject.isModel ? fill(t.listing.emptyModel, { name: subject.name }) : t.listing.empty}</p>
+            <a href={whatsappHref(whatsappNumber, message)} target="_blank" rel="noopener noreferrer" className="btn mt-5">
+              {subject.isModel ? t.listing.requestModel : t.listing.request}
+              <span className="sr-only"> ({t.media.newTab})</span>
+            </a>
+          </div>
+        ) : (
+          <section>
+            <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.listing.kits}</h2>
               <Filters
                 // Back and forward navigation must reset the selects.
                 key={queryString(applied, 1)}
@@ -153,27 +123,21 @@ export async function Listing({ lang, title, description, crumbs, banner, links,
                 close={t.nav.close}
               />
               <div className="my-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="text-muted">{fill(t.listing.count, { count: String(kits.length) })}</p>
+                {Boolean(found) && <p className="text-muted">{fill(t.listing.count, { count: String(found) })}</p>}
                 {isFiltered(applied) && (
                   <Link href={action} className="font-bold underline">{t.listing.clear}</Link>
                 )}
               </div>
               {kits.length > 0 ? (
                 <>
-                  <KitGrid kits={await toKitCards(pageOf(kits, applied.page), lang)} labels={t.kit} />
+                  <KitGrid kits={await toKitCards(pageOf(kits, applied.page), lang, { exact: subject.isModel })} labels={t.kit} />
                   <Pagination page={applied.page} pages={pages} href={(page) => action + queryString(applied, page)} labels={t.listing} />
                 </>
               ) : (
                 <p className="notch bg-panel p-6">{t.listing.noMatch}</p>
               )}
-            </>
-          ) : (
-            <p className="notch bg-panel p-6">
-              {t.listing.empty}{" "}
-              <Link href={`${localePath(lang, "/")}#contact`} className="font-bold underline">{t.custom.cta}</Link>
-            </p>
-          )}
-        </section>
+          </section>
+        )}
       </div>
       </div>
     </>

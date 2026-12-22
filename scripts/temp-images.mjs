@@ -41,14 +41,16 @@ const kits = {
   accessories: ["heat gun car wrapping tools"],
 };
 // One slot per sample kit of the type, in design code order.
-const kitCount = { "off-road": 7, atv: 6, "vehicle-branding": 2, "boat-mats": 2, accessories: 2 };
+const kitCount = { "off-road": 7, atv: 5, "vehicle-branding": 2, "boat-mats": 2, accessories: 2 };
 for (const [type, queries] of Object.entries(kits)) for (let n = 1; n <= (kitCount[type] ?? 4); n++) add(`kit-${type}-${n}`, 800, 600, ...queries);
+add("kit-electric-atvs-1", 800, 600, "atv quad");
 // Page banners of the category pages.
 for (const [type, queries] of Object.entries(kits)) add(`banner-${type}`, 1920, 640, ...queries);
 // Brand tiles of the category pages, also the banners of brand and model pages.
 const brands = {
   "off-road": ["can-am", "polaris", "arctic-cat", "cfmoto", "yamaha", "kawasaki"],
-  atv: ["yamaha", "polaris", "suzuki", "tom-ride"],
+  atv: ["yamaha", "polaris", "suzuki"],
+  "electric-atvs": ["tom-ride"],
   motorcycles: ["kawasaki", "yamaha", "ktm", "suzuki", "husqvarna", "gasgas", "surron", "talaria"],
   scooters: ["yamaha", "honda", "vespa"],
   "jet-skis": ["sea-doo", "yamaha", "kawasaki"],
@@ -121,7 +123,8 @@ async function save() {
     const from = pick.id ?? `${pick.screen} ${pick.box}`;
     if (used.has(from)) throw new Error(`${slot} repeats the photo of ${used.get(from)}`);
     used.set(from, slot);
-    const [, width, height] = slots[slot];
+    // A photo of a named model also heads that model's page, so it is kept larger.
+    const [, width, height] = pick.shows ? [null, 1600, 1200] : slots[slot];
     let input, source, photographer, licence;
     if (pick.screen) {
       const [left, top, w, h] = pick.box;

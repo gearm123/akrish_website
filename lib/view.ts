@@ -10,17 +10,14 @@ export type NavModel = { name: string; href: string; years: number[] };
 export type NavBrand = { name: string; href: string; models: NavModel[] };
 export type NavCategory = { id: string; name: string; href: string; brands: NavBrand[] };
 
-/** Only what has kits: empty categories, brands and models stay out of the menu and the finder. */
+/** Every brand and model the business works on, whether or not it has kits yet. */
 export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
   const kits = await getKits();
-  const stocked = new Set(kits.map((kit) => kit.modelId));
   const tree: NavCategory[] = [];
   for (const category of await getCategories()) {
-    if (!kits.some((kit) => kit.categoryId === category.id)) continue;
     const brands: NavBrand[] = [];
     for (const brand of await getBrands(category.id)) {
-      if ((await getKits({ categoryId: category.id, brandId: brand.id })).length === 0) continue;
-      const models = (await getModels({ categoryId: category.id, brandId: brand.id })).filter((m) => stocked.has(m.id));
+      const models = await getModels({ categoryId: category.id, brandId: brand.id });
       brands.push({
         name: tr(brand.name, lang),
         href: localePath(lang, `/${category.slug}/${brand.slug}`),
@@ -31,6 +28,7 @@ export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
         })),
       });
     }
+    if (brands.length === 0 && !kits.some((kit) => kit.categoryId === category.id)) continue;
     tree.push({ id: category.id, name: tr(category.name, lang), href: localePath(lang, `/${category.slug}`), brands });
   }
   return tree;
@@ -85,7 +83,7 @@ export async function getSiblings(kit: Kit, lang: Lang, limit = 6): Promise<Sibl
         href: localePath(lang, `/kits/${k.slug}`),
         current: k.id === kit.id,
         // Sample artwork is a flat placeholder; the colour itself says more.
-        image: k.isSample ? undefined : k.flatImage,
+        image: k.isSample ? undefined : k.flatImage || undefined,
       },
     ];
   });
@@ -103,7 +101,8 @@ export function withStockPhoto(card: KitCardData, kit: Kit, photo: StockPhoto | 
   return { ...shown, name: card.name.replace(/ ל-.*$/, "").replace(/ kit for .*$/, " kit"), vehicle: undefined };
 }
 
-export async function toKitCards(kits: Kit[], lang: Lang): Promise<KitCardData[]> {
+/** `exact`: the model is named around the cards, so only photos of it will do. */
+export async function toKitCards(kits: Kit[], lang: Lang, { exact = false } = {}): Promise<KitCardData[]> {
   const t = getDictionary(lang);
   return Promise.all(
     kits.map(async (kit) => {
@@ -122,7 +121,7 @@ export async function toKitCards(kits: Kit[], lang: Lang): Promise<KitCardData[]
         colors: await getSiblings(kit, lang),
         image: { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
       };
-      return withStockPhoto(card, kit, await kitPhoto(kit));
+      return withStockPhoto(card, kit, await kitPhoto(kit, { exact }));
     }),
   );
 }

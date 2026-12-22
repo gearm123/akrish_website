@@ -17,9 +17,7 @@ type Props = {
   years: number[];
   /** The kit first, then installed photos. `cover` marks a photo; flat artwork is shown whole. */
   images: { src: string; alt: string; cover?: boolean }[];
-  labels: { year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; illustration: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string };
-  /** A temporary photo that is not of this vehicle. */
-  isIllustration?: boolean;
+  labels: { year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string };
   /** Server-rendered text above and below the selectors. */
   intro: ReactNode;
   children: ReactNode;
@@ -28,7 +26,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, materials, finishes, years, images, labels, isIllustration, intro, children }: Props) {
+export function KitConfigurator({ kit, materials, finishes, years, images, labels, intro, children }: Props) {
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
   const [view, setView] = useState(0);
@@ -74,16 +72,20 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
       <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+1rem)]">
         {/* The box keeps its shape, so switching pictures moves nothing. */}
         <div className="relative aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] w-full overflow-hidden border border-line bg-white">
-          <Image
-            key={view}
-            src={images[view].src}
-            alt={images[view].alt}
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 768px) 60vw, 100vw"
-            className={fit(view)}
-          />
+          {images[view].src ? (
+            <Image
+              key={view}
+              src={images[view].src}
+              alt={images[view].alt}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes="(min-width: 768px) 60vw, 100vw"
+              className={fit(view)}
+            />
+          ) : (
+            <span role="img" aria-label={images[view].alt} className="dark-texture absolute inset-0 bg-[#101014]" />
+          )}
         </div>
         {images.length > 1 && (
           <ul aria-label={labels.gallery} className="mt-3 grid grid-cols-5 gap-3">
@@ -103,7 +105,6 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
           </ul>
         )}
         <p className="mt-3 text-sm text-muted">
-          {isIllustration && <strong className="me-1">{labels.illustration}.</strong>}
           {labels.preview}
         </p>
       </div>

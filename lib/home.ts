@@ -54,9 +54,11 @@ export async function getFeaturedKits() {
   const realCount: Record<string, number> = {};
   for (const kit of real) realCount[kit.categoryId] = (realCount[kit.categoryId] ?? 0) + 1;
 
-  const useReal = real.length > 0 || siteLive;
+  // A product without a picture does not replace the sample cards.
+  const pictured = real.filter((kit) => kit.flatImage);
+  const useReal = pictured.length > 0 || siteLive;
   // Featured first, newest within each group.
-  const pool = useReal ? real : [...all].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+  const pool = useReal ? pictured : all.filter((kit) => kit.isSample).sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
   const types = new Set(pool.filter((kit) => useReal || kit.isFeatured).map((kit) => kit.categoryId));
   const kits = [...types].flatMap((id) => pool.filter((kit) => kit.categoryId === id).slice(0, 4));
   return { kits, realCount };

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { homeMedia } from "@/lib/home";
-import { getDictionary, hasEnglish, isLang, kitCount, localePath, tr } from "@/lib/i18n";
+import { getDictionary, hasEnglish, isLang, realKitCount, localePath, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
 import { tempImage } from "@/lib/temp";
@@ -51,16 +51,14 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
       banner={homeMedia.categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
       tiles={{
         title: t.listing.brands,
-        items: brands.map((b) => {
-          const count = kits.filter((kit) => modelBrand.get(kit.modelId ?? "") === b.id).length;
-          return {
-            name: tr(b.name, lang),
-            href: localePath(lang, `/${category.slug}/${b.slug}`),
-            image: tempImage(`brand-${category.slug}-${b.slug}`),
-            count: count > 0 ? kitCount(count, lang) : undefined,
-          };
-        }),
+        items: brands.map((b) => ({
+          name: tr(b.name, lang),
+          href: localePath(lang, `/${category.slug}/${b.slug}`),
+          image: tempImage(`brand-${category.slug}-${b.slug}`),
+          count: realKitCount(kits.filter((kit) => modelBrand.get(kit.modelId ?? "") === b.id), lang),
+        })),
       }}
+      subject={{ name: tr(category.name, lang) }}
       path={`/${category.slug}`}
       scope={{ categoryId: category.id }}
       query={await parseQuery(searchParams)}

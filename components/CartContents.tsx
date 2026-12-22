@@ -87,7 +87,11 @@ export function CartContents({ lang, labels, editable = true, split = false, onN
           return (
             <li key={key} className="flex gap-3 py-4">
               <div className="relative size-20 shrink-0 bg-panel">
-                <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className="object-contain" />
+                {line.image.src ? (
+                  <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className="object-contain" />
+                ) : (
+                  <span className="dark-texture absolute inset-0 bg-[#101014]" />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <Link href={line.href} onClick={onNavigate} className="font-bold underline-offset-2 hover:underline">

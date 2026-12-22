@@ -61,7 +61,6 @@ To be replaced by the business's own photos. The live build fails while any is i
 | kit-off-road-6 | https://www.pexels.com/photo/12608565/ | Pexels License (https://www.pexels.com/license/) |
 | kit-off-road-7 | https://www.pexels.com/photo/13252306/ | Pexels License (https://www.pexels.com/license/) |
 | kit-atv-5 | https://www.pexels.com/photo/20510655/ | Pexels License (https://www.pexels.com/license/) |
-| kit-atv-6 | https://www.pexels.com/photo/16959272/ | Pexels License (https://www.pexels.com/license/) |
 | kit-vehicle-branding-1 | https://www.pexels.com/photo/12471177/ | Pexels License (https://www.pexels.com/license/) |
 | kit-vehicle-branding-2 | https://www.pexels.com/photo/4391469/ | Pexels License (https://www.pexels.com/license/) |
 | kit-boat-mats-1 | https://www.pexels.com/photo/32800977/ | Pexels License (https://www.pexels.com/license/) |
@@ -87,7 +86,6 @@ To be replaced by the business's own photos. The live build fails while any is i
 | brand-atv-yamaha | https://www.pexels.com/photo/20340297/ | Pexels License (https://www.pexels.com/license/) |
 | brand-atv-polaris | https://www.pexels.com/photo/19133792/ | Pexels License (https://www.pexels.com/license/) |
 | brand-atv-suzuki | https://www.pexels.com/photo/15920488/ | Pexels License (https://www.pexels.com/license/) |
-| brand-atv-tom-ride | https://www.pexels.com/photo/12915513/ | Pexels License (https://www.pexels.com/license/) |
 | brand-motorcycles-kawasaki | https://www.pexels.com/photo/30180723/ | Pexels License (https://www.pexels.com/license/) |
 | brand-motorcycles-yamaha | https://www.pexels.com/photo/35154222/ | Pexels License (https://www.pexels.com/license/) |
 | brand-motorcycles-ktm | https://www.pexels.com/photo/27240738/ | Pexels License (https://www.pexels.com/license/) |
@@ -102,3 +100,5 @@ To be replaced by the business's own photos. The live build fails while any is i
 | brand-jet-skis-sea-doo | https://www.pexels.com/photo/10931934/ | Pexels License (https://www.pexels.com/license/) |
 | brand-jet-skis-yamaha | https://www.pexels.com/photo/39402608/ | Pexels License (https://www.pexels.com/license/) |
 | brand-jet-skis-kawasaki | https://www.pexels.com/photo/12913174/ | Pexels License (https://www.pexels.com/license/) |
+| kit-electric-atvs-1 | https://www.pexels.com/photo/16959272/ | Pexels License (https://www.pexels.com/license/) |
+| brand-electric-atvs-tom-ride | https://www.pexels.com/photo/12915513/ | Pexels License (https://www.pexels.com/license/) |

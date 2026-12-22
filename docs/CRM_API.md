@@ -59,7 +59,7 @@ All kits on sale. The site caches the answer for 5 minutes. Categories, vehicle 
 | `designCode` | string | Unique. |
 | `colorGroup?` | string | Colour id. |
 | `style?` | `regular` `oem` `carbon` `special` `partial` | |
-| `flatImage`, `installedPhotos` | string, string[] | Paths on the website (`/images/...`). Images hosted elsewhere need a website change first. |
+| `flatImage`, `installedPhotos` | string, string[] | Paths on the website (`/images/...`); `flatImage` is `""` while there is no picture. Images hosted elsewhere need a website change first. |
 | `price?` | number | Leave out for "price on request". |
 | `isSample`, `isCustomMade`, `isFeatured` | boolean | |
 | `createdAt` | string | ISO date, for "newest". |

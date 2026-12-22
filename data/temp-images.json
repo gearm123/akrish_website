@@ -90,8 +90,7 @@
   "kit-off-road-4": {
     "src": "/images/temp/kit-off-road-4.webp",
     "source": "https://www.pexels.com/photo/19133798/",
-    "licence": "Pexels License (https://www.pexels.com/license/)",
-    "shows": "rzr-pro"
+    "licence": "Pexels License (https://www.pexels.com/license/)"
   },
   "kit-atv-1": {
     "src": "/images/temp/kit-atv-1.webp",
@@ -294,11 +293,6 @@
     "source": "https://www.pexels.com/photo/20510655/",
     "licence": "Pexels License (https://www.pexels.com/license/)"
   },
-  "kit-atv-6": {
-    "src": "/images/temp/kit-atv-6.webp",
-    "source": "https://www.pexels.com/photo/16959272/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
-  },
   "kit-vehicle-branding-1": {
     "src": "/images/temp/kit-vehicle-branding-1.webp",
     "source": "https://www.pexels.com/photo/12471177/",
@@ -424,11 +418,6 @@
     "source": "https://www.pexels.com/photo/15920488/",
     "licence": "Pexels License (https://www.pexels.com/license/)"
   },
-  "brand-atv-tom-ride": {
-    "src": "/images/temp/brand-atv-tom-ride.webp",
-    "source": "https://www.pexels.com/photo/12915513/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
-  },
   "brand-motorcycles-kawasaki": {
     "src": "/images/temp/brand-motorcycles-kawasaki.webp",
     "source": "https://www.pexels.com/photo/30180723/",
@@ -497,6 +486,16 @@
   "brand-jet-skis-kawasaki": {
     "src": "/images/temp/brand-jet-skis-kawasaki.webp",
     "source": "https://www.pexels.com/photo/12913174/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-electric-atvs-1": {
+    "src": "/images/temp/kit-electric-atvs-1.webp",
+    "source": "https://www.pexels.com/photo/16959272/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-electric-atvs-tom-ride": {
+    "src": "/images/temp/brand-electric-atvs-tom-ride.webp",
+    "source": "https://www.pexels.com/photo/12915513/",
     "licence": "Pexels License (https://www.pexels.com/license/)"
   }
 }

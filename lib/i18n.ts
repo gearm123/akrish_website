@@ -2,6 +2,12 @@ import { en } from "@/dictionaries/en";
 import { he, type Dictionary } from "@/dictionaries/he";
 import type { Lang, Localized } from "./types";
 
+/** The count shown to visitors: real products only, and nothing at all for none. */
+export const realKitCount = (kits: { isSample: boolean }[], lang: Lang) => {
+  const count = kits.filter((kit) => !kit.isSample).length;
+  return count > 0 ? kitCount(count, lang) : undefined;
+};
+
 /** "3 kits", with its own wording for one. */
 export const kitCount = (count: number, lang: Lang) => {
   const t = getDictionary(lang);

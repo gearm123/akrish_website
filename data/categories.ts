@@ -31,6 +31,13 @@ export const categories: Category[] = [
     description: text("מדבקות וערכות גרפיקה לטרקטורונים, לפי יצרן, דגם ושנה.", "Decals and graphics kits for ATVs, by brand, model and year."),
   }),
   make({
+    slug: "electric-atvs",
+    name: text("טרקטורונים חשמליים", "Electric ATVs"),
+    heading: text("מדבקות לטרקטורונים חשמליים", "Electric ATV decals"),
+    kind: text("לטרקטורונים חשמליים", "electric ATV"),
+    description: text("מדבקות וערכות גרפיקה לטרקטורונים חשמליים, לפי יצרן ודגם.", "Decals and graphics kits for electric ATVs, by brand and model."),
+  }),
+  make({
     slug: "motorcycles",
     name: text("אופנועים", "Motorcycles"),
     heading: text("מדבקות לאופנועים", "Motorcycle decals"),
@@ -60,6 +67,7 @@ export const categories: Category[] = [
     slug: "jet-skis",
     name: text("אופנועי ים", "Jet skis"),
     heading: text("מדבקות לאופנועי ים", "Jet ski decals"),
+    kind: text("לאופנועי ים", "jet ski"),
     description: text("מדבקות וערכות גרפיקה לאופנועי ים בעיצוב אישי.", "Decals and graphics kits for jet skis, in your own style."),
   }),
   make({

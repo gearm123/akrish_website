@@ -35,7 +35,12 @@ export function MobileMenu({ social, socialLabels, groups, labels }: Props) {
         <Link href={category.href} onClick={close} className="block py-2 underline">
           {fill(labels.allIn, { name: category.name })}
         </Link>
-        {category.brands.map((brand) => (
+        {category.brands.map((brand) =>
+          brand.models.length === 0 ? (
+            <Link key={brand.href} href={brand.href} onClick={close} className="block py-2 font-bold">
+              {brand.name}
+            </Link>
+          ) : (
           <details key={brand.href} className="group/brand">
             <summary className="flex cursor-pointer items-center justify-between py-2 font-bold">
               {brand.name}
@@ -56,7 +61,8 @@ export function MobileMenu({ social, socialLabels, groups, labels }: Props) {
               ))}
             </ul>
           </details>
-        ))}
+          ),
+        )}
       </>
     );
   }

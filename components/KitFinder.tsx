@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { NavModel } from "@/lib/view";
 
-export type FinderBrand = { name: string; models: NavModel[] };
+export type FinderBrand = { name: string; groups: { name: string; models: NavModel[] }[] };
 type Labels = { brand: string; model: string; year: string; choose: string; submit: string };
 
 const field = "mt-3 block h-14 w-full rounded-[3px] border border-field bg-white px-4 text-base text-[#111] disabled:border-transparent disabled:bg-white/10 disabled:text-white/60";
@@ -24,7 +24,7 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
   const [href, setModel] = useState("");
   const [year, setYear] = useState("");
   const brand = brands.find((b) => b.name === brandName);
-  const model = brand?.models.find((m) => m.href === href);
+  const model = brand?.groups.flatMap((g) => g.models).find((m) => m.href === href);
 
   // The year step only exists for a model whose years are known.
   const needsYear = Boolean(model?.years.length);
@@ -48,7 +48,11 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
         <Step n={2}>{labels.model}</Step>
         <select required disabled={!brand} value={href} className={field} onChange={(e) => { setModel(e.target.value); setYear(""); }}>
           <option value="">{labels.choose}</option>
-          {brand?.models.map((m) => <option key={m.href} value={m.href}>{m.name}</option>)}
+          {brand?.groups.map((group) => (
+            <optgroup key={group.name} label={group.name}>
+              {group.models.map((m) => <option key={m.href} value={m.href}>{m.name}</option>)}
+            </optgroup>
+          ))}
         </select>
       </label>
       {needsYear && (

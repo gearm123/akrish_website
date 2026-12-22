@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { kits } from "@/data/kits";
 import { models } from "@/data/vehicles";
-import { getKits, searchCatalog } from "./catalog";
+import { formatYears, getKits, modelYears, searchCatalog } from "./catalog";
 import { getNavTree } from "./view";
 
 describe("catalog", () => {
@@ -24,12 +24,20 @@ describe("catalog", () => {
     expect(found.every((k) => k.style === "carbon")).toBe(true);
   });
 
-  it("keeps models without kits out of the menu and the sitemap", async () => {
+  it("lists every model in the menu, and only models with kits in the sitemap", async () => {
     const menu = (await getNavTree("he")).flatMap((c) => c.brands.flatMap((b) => b.models.map((m) => m.href)));
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(menu).toContain("/atv/yamaha/yfz-450r");
-    expect(menu).not.toContain("/atv/yamaha/yfz-450b");
+    expect(menu).toContain("/atv/yamaha/yfz-450b");
+    expect(menu).toContain("/electric-atvs/tiger/tiger-12");
     expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450r"))).toBe(true);
     expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450b"))).toBe(false);
+  });
+
+  it("knows years only as ranges, gaps included", () => {
+    const rxt = models.find((m) => m.slug === "gtx-rxt")!;
+    expect(modelYears(rxt)).toHaveLength(5 + 7 + 7);
+    expect(modelYears(rxt)).not.toContain(2010);
+    expect(formatYears(rxt, "now")).toBe("2005–2009, 2011–2017, 2018–2024");
+    expect(modelYears(models.find((m) => m.slug === "spark")!)).toEqual([]);
   });
 });

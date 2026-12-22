@@ -6,12 +6,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
 import { Swatches } from "@/components/Swatches";
-import { getKitDetails, getKits, getRelatedKits, modelYears } from "@/lib/catalog";
+import { formatYears, getKitDetails, getKits, getRelatedKits, modelYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList } from "@/lib/jsonld";
 import { defaultCurrency, formatPrice } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
-import { kitPhoto, showsModel } from "@/lib/stock";
+import { kitPhoto } from "@/lib/stock";
 import { getSiblings, toKitCards } from "@/lib/view";
 
 const textures = ["white", "chrome", "holographic"];
@@ -49,7 +49,7 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
     ...(model.wholeBrand ? [] : [{ name: tr(model.name, lang), path: `/${category.slug}/${brand.slug}/${model.slug}` }]),
   ];
   const vehicle = trail && { name: trail.map((c) => c.name).join(" "), path: trail[trail.length - 1].path };
-  const years = model?.yearFrom && `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
+  const years = model && formatYears(model, t.kit.present);
   const own = [
     { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
     ...kit.installedPhotos.map((src, i) => ({
@@ -59,8 +59,9 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
     })),
   ];
   // Before launch one temporary photo stands in for a sample kit's placeholder pictures.
-  const photo = await kitPhoto(kit);
-  const images = photo ? [{ src: photo.src, alt: fill(t.kit.sampleAlt, { name }), cover: true }] : own;
+  // Only a photo of this very model: the page is headed by its name.
+  const photo = await kitPhoto(kit, { exact: true });
+  const images = photo ? [{ src: photo.src, alt: fill(t.kit.sampleAlt, { name }), cover: true }] : kit.isSample ? own.slice(0, 1) : own;
   const colors = await getSiblings(kit, lang);
   const facts = [
     { label: t.product.designCode, value: kit.designCode },
@@ -73,7 +74,7 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
     ...(trail ?? []),
     { name, path },
   ];
-  const related = await toKitCards(await getRelatedKits(kit.slug, 3), lang);
+  const related = await toKitCards(await getRelatedKits(kit.slug, 3), lang, { exact: true });
   const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
 
   return (
@@ -89,7 +90,7 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
             description: tr(kit.description, lang),
             sku: kit.designCode,
             inLanguage: lang,
-            image: own.map((image) => `${siteUrl}${image.src}`),
+            image: own.flatMap((image) => (image.src ? [`${siteUrl}${image.src}`] : [])),
             brand: { "@type": "Brand", name: t.brand },
             // No offer without a real price.
             ...(kit.price === undefined ? {} : { offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) } }),
@@ -104,7 +105,6 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
           finishes={choices(finishes)}
           images={images}
           years={model ? modelYears(model) : []}
-          isIllustration={photo && !showsModel(kit, photo)}
           labels={{ ...t.product, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease }}
           intro={
             <>

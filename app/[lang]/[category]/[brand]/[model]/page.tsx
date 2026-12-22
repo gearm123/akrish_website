@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
-import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
+import { formatYears, getBrands, getCategories, getCategory, getKits, getModels, modelTitle } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
-import { tempImage } from "@/lib/temp";
+import { modelPhoto } from "@/lib/stock";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
   const { lang, category: categorySlug, brand: brandSlug, model: modelSlug } = await params;
@@ -16,7 +16,8 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
 
   const t = getDictionary(lang);
   const names = { brand: tr(brand.name, lang), model: tr(model.name, lang) };
-  const title = fill(t.listing.modelHeading, names);
+  const vehicle = `${names.brand} ${names.model}`;
+  const title = fill(t.listing.modelHeading, { model: modelTitle(names.brand, names.model) });
   return {
     lang,
     category,
@@ -25,6 +26,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
     t,
     path: `/${category.slug}/${brand.slug}/${model.slug}`,
     title,
+    vehicle,
     description: fill(t.listing.modelDescription, names),
     kits: await getKits({ modelId: model.id }),
   };
@@ -59,8 +61,9 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 }
 
 export default async function ModelPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
-  const { lang, category, brand, model, t, path, title, description } = await load(params);
-  const years = model.yearFrom && `${t.kit.years}: ${model.yearFrom}–${model.yearTo ?? t.kit.present}.`;
+  const { lang, category, brand, model, t, path, title, vehicle, description } = await load(params);
+  const ranges = formatYears(model, t.kit.present);
+  const years = ranges && `${t.kit.years}: ${ranges}.`;
 
   return (
     <Listing
@@ -73,7 +76,8 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
         { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
         { name: tr(model.name, lang), path },
       ]}
-      banner={tempImage(`brand-${category.slug}-${brand.slug}`)}
+      banner={modelPhoto(model.id)}
+      subject={{ name: vehicle, isModel: true }}
       path={path}
       scope={{ modelId: model.id, categoryId: category.id, brandId: brand.id }}
       query={await parseQuery(searchParams)}

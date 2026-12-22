@@ -7,13 +7,13 @@ import { kitPhoto } from "./stock";
 import { toKitCards, withStockPhoto } from "./view";
 
 describe("featured kits", () => {
-  it("fills every tab with four and counts no samples", async () => {
+  it("fills every tab with four and counts real products only", async () => {
     const { kits, realCount } = await getFeaturedKits();
     const perTab = new Map<string, number>();
     for (const kit of kits) perTab.set(kit.categoryId, (perTab.get(kit.categoryId) ?? 0) + 1);
     expect(perTab.size).toBeGreaterThan(0);
     expect([...perTab.values()].every((n) => n === 4)).toBe(true);
-    expect(realCount).toEqual({});
+    expect(realCount).toEqual({ "boat-mats": 1, accessories: 3 });
   });
 });
 

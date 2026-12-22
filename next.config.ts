@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/he", destination: "/", permanent: true },
       { source: "/he/:path*", destination: "/:path*", permanent: true },
+      // Tom Ride is electric and moved out of ATVs.
+      { source: "/atv/tom-ride/:path*", destination: "/electric-atvs/tom-ride/:path*", permanent: true },
+      { source: "/en/atv/tom-ride/:path*", destination: "/en/electric-atvs/tom-ride/:path*", permanent: true },
     ];
   },
   async rewrites() {

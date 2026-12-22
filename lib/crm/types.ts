@@ -23,7 +23,8 @@ export const catalogKitSchema = object({
   designCode: id,
   colorGroup: optional(id),
   style: optional(oneOf(styleIds)),
-  flatImage: text({ max: 500 }),
+  /** "" while there is no picture yet. */
+  flatImage: text({ min: 0, max: 500 }),
   installedPhotos: list(text({ max: 500 }), { max: 50 }),
   isSample: bool,
   price: optional(money),

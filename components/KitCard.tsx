@@ -18,13 +18,17 @@ export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; lab
         <div className={`relative aspect-[4/3] overflow-hidden ${framed ? "bg-white" : ""}`}>
           {/* The name link covers this for keyboards and screen readers. */}
           <Link href={kit.href} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
-            <Image
-              src={kit.image.src}
-              alt={kit.image.alt}
-              fill
-              sizes={framed ? "(min-width: 1520px) 343px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" : "(min-width: 1520px) 462px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
-              className={kit.image.cover && !framed ? "object-cover" : "object-contain"}
-            />
+            {kit.image.src ? (
+              <Image
+                src={kit.image.src}
+                alt={kit.image.alt}
+                fill
+                sizes={framed ? "(min-width: 1520px) 343px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" : "(min-width: 1520px) 462px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                className={kit.image.cover && !framed ? "object-cover" : "object-contain"}
+              />
+            ) : (
+              <span className="dark-texture block size-full bg-[#101014]" />
+            )}
           </Link>
         </div>
         {kit.badges.length > 0 && (

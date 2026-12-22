@@ -43,7 +43,7 @@ export async function quoteCart(items: CartItem[], lang: Lang): Promise<CartDeta
       if (!found || !quoted) return;
       const { kit, color, chosenMaterial, chosenFinish } = found;
       const name = tr(kit.name, lang);
-      const photo = await kitPhoto(kit);
+      const photo = await kitPhoto(kit, { exact: true });
       return {
         key,
         name,

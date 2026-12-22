@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
-import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
+import { modelPhoto } from "@/lib/stock";
 import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
@@ -50,7 +51,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 }
 
 export default async function BrandPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]">) {
-  const { lang, category, brand, t, path, title, description } = await load(params);
+  const { lang, category, brand, t, path, title, description, kits } = await load(params);
   const models = await getModels({ categoryId: category.id, brandId: brand.id });
 
   return (
@@ -64,10 +65,17 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/[l
         { name: tr(brand.name, lang), path },
       ]}
       banner={tempImage(`brand-${category.slug}-${brand.slug}`)}
-      links={{
+      tiles={{
         title: t.listing.models,
-        items: models.map((m) => ({ name: tr(m.name, lang), href: localePath(lang, `${path}/${m.slug}`) })),
+        compact: true,
+        items: models.map((m) => ({
+          name: tr(m.name, lang),
+          href: localePath(lang, `${path}/${m.slug}`),
+          image: modelPhoto(m.id),
+          count: realKitCount(kits.filter((kit) => kit.modelId === m.id), lang),
+        })),
       }}
+      subject={{ name: tr(brand.name, lang) }}
       path={path}
       scope={{ categoryId: category.id, brandId: brand.id }}
       query={await parseQuery(searchParams)}

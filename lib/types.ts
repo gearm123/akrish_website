@@ -25,10 +25,8 @@ export type Model = {
   categoryId: string;
   name: Localized;
   description: Localized;
-  /** Omitted while unknown. Never guess: without it the site hides the year step. */
-  yearFrom?: number;
-  /** Omitted while the model is still sold. */
-  yearTo?: number;
+  /** Ranges, only where known. Never guess: without them the site hides the year step. */
+  years?: [from: number, to?: number][];
   /** Stands for a brand whose models are not listed yet. It has no page of its own. */
   wholeBrand?: boolean;
 };
