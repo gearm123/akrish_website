@@ -26,11 +26,13 @@ const IMAGE = /\.(svg|png|jpe?g|webp|tiff?|avif)$/i;
 const VIDEO = /\.(mp4|mov|m4v|webm)$/i;
 const find = (name, type = IMAGE) => names.find((f) => f.slice(0, -extname(f).length).toLowerCase() === name && type.test(f));
 const missing = [];
-// Per video: where the loop and poster start (seconds), the desktop and phone (4:5) crops
+// Per video: where the loop and poster start (seconds), or `bounce: [from, to]` to play that
+// stretch forwards and backwards (the poster is its first frame); the desktop and phone (4:5) crops
 // as [width, height, x, y] of the source, and whether English desktop mirrors the picture.
 // Never mirror a clip with readable text.
 const CLIPS = {
-  "hero-1": { start: 4.5, mobile: [1152, 1440, 1000, 0] },
+  // Only 0.6-3.8s shows both headlights; played there and back.
+  "hero-1": { bounce: [0.6, 3.8], desktop: [2560, 1080, 0, 330], mobile: [1040, 1300, 460, 140] },
 };
 
 await mkdir(out, { recursive: true });
@@ -81,7 +83,8 @@ async function video(name, input) {
   const length = Math.min(Number(probe("format=duration")), 10 + fade);
   // Short clips run at half speed.
   const slow = length < 5 ? 2 : 1;
-  const total = length * slow;
+  const { bounce } = settings;
+  const total = bounce ? 2 * (bounce[1] - bounce[0]) : length * slow;
   // The loop starts (and the poster is taken) here; the end of the clip fades into its beginning.
   const start = Math.max(settings.start ?? 0, fade);
   const result = { type: "video", mirror: settings.mirror ?? false };
@@ -97,14 +100,18 @@ async function video(name, input) {
     const size = [even(Math.min(widest, crop[0]))];
     size.push(even((size[0] * crop[1]) / crop[0]));
     const temp = (ext) => join(tmpdir(), `${name}-${device}.${ext}`);
-    ffmpeg([
-      "-i", input, "-an", "-filter_complex",
-      `[0:v]trim=end=${length},setpts=${slow}*(PTS-STARTPTS),fps=30,crop=${crop.join(":")},scale=${size.join(":")}:flags=lanczos,setsar=1,format=yuv420p,split[a][b];` +
+    const frame = `fps=30,crop=${crop.join(":")},scale=${size.join(":")}:flags=lanczos,setsar=1,format=yuv420p`;
+    const filter = bounce
+      ? `[0:v]trim=start=${bounce[0]}:end=${bounce[1]},setpts=PTS-STARTPTS,${frame},split[there][b];` +
+        `[b]reverse,trim=start_frame=1,setpts=PTS-STARTPTS[back];[there][back]concat=n=2[v]`
+      : `[0:v]trim=end=${length},setpts=${slow}*(PTS-STARTPTS),${frame},split[a][b];` +
         `[a]trim=start=${start},setpts=PTS-STARTPTS[main];[b]trim=end=${start},setpts=PTS-STARTPTS[head];` +
-        `[main][head]xfade=transition=fade:duration=${fade}:offset=${(total - start - fade - 0.02).toFixed(3)}[v]`,
+        `[main][head]xfade=transition=fade:duration=${fade}:offset=${(total - start - fade - 0.02).toFixed(3)}[v]`;
+    ffmpeg([
+      "-i", input, "-an", "-filter_complex", filter,
       "-map", "[v]", "-c:v", "ffv1", temp("mkv"),
     ]);
-    const bitrate = Math.floor((limit * 8 * 0.92) / (total - fade));
+    const bitrate = Math.floor((limit * 8 * 0.92) / (bounce ? total : total - fade));
     const files = {};
     for (const [ext, codec] of [["mp4", ["-c:v", "libx264", "-preset", "veryslow", "-movflags", "+faststart"]], ["webm", ["-c:v", "libvpx-vp9", "-row-mt", "1"]]]) {
       const common = ["-i", temp("mkv"), "-an", "-map_metadata", "-1", ...codec, "-pix_fmt", "yuv420p", "-b:v", String(bitrate), "-passlogfile", temp(`${ext}-log`)];

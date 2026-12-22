@@ -41,7 +41,7 @@ export function LanguageSwitcher({ current, label, short = false }: Props) {
         aria-expanded={open}
         aria-controls={`language-${form}`}
         aria-label={`${label}: ${names[current].full}`}
-        className={`flex h-10 items-center justify-center gap-1.5 text-[0.6875rem] font-normal tracking-(--track) normal-case ${short ? "w-[4.25rem]" : "w-28"}`}
+        className={`flex h-10 items-center gap-1.5 text-[0.6875rem] font-normal tracking-(--track) normal-case ${short ? "w-[4.25rem] justify-center" : "justify-end"}`}
         onClick={(e) => {
           // Safari does not focus clicked buttons, and blur is what closes the menu.
           e.currentTarget.focus();

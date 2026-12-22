@@ -80,9 +80,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <Hero t={t} />
 
-      <section className={`cut-corner ${dark}`} aria-labelledby="why">
+      <section className={`cut-corner ${dark} pt-8 md:pt-8`} aria-labelledby="why">
         <div className="wrap">
-          <div className="mb-10 flex items-center gap-5">
+          <div className="mb-8 flex items-center gap-5">
             <h2 id="why" className="label-caps font-sans">{t.why.title}</h2>
             <span aria-hidden="true" className="h-px flex-1 bg-line" />
           </div>

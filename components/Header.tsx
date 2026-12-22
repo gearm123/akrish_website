@@ -36,10 +36,9 @@ export async function Header({ lang }: { lang: Lang }) {
           <div className="flex h-10 items-center justify-between border-b border-line text-muted [--track:0.2em]">
             <a href="#contact" lang={lang} className="label-caps text-[0.6875rem] hover:text-paper">{t.footer.contact}</a>
             <div className="flex items-center gap-4">
-              <SocialLinks items={social} labels={t.media} className="flex-nowrap [&_li>*]:size-8" />
+              {/* Only real links up here; the menu and footer also show what is still missing. */}
+              <SocialLinks items={social.filter((item) => item.href)} labels={t.media} className="flex-nowrap [&_li>*]:size-8" />
               <LanguageSwitcher current={lang} label={t.languageMenu} />
-              {/* Room for a currency selector. */}
-              <span aria-hidden="true" className="w-24" />
             </div>
           </div>
         </div>

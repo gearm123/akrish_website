@@ -137,7 +137,7 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
               alt={alt}
               loading="eager"
               fetchPriority={first ? "high" : "low"}
-              className={`absolute inset-0 size-full object-cover md:object-[50%_25%] ${mirror}`}
+              className={`absolute inset-0 size-full object-cover ${mirror}`}
             />
           </picture>
           {source && (
@@ -150,7 +150,7 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
               aria-hidden="true"
               tabIndex={-1}
               onPlaying={() => setPlaying(true)}
-              className={`absolute inset-0 size-full object-cover md:object-[50%_25%] ${mirror} ${playing ? "" : "opacity-0"}`}
+              className={`absolute inset-0 size-full object-cover ${mirror} ${playing ? "" : "opacity-0"}`}
             >
               <source src={source.webm} type="video/webm" />
               <source src={source.mp4} type="video/mp4" />
