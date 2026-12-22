@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { NavCategory, NavGroup } from "@/lib/view";
@@ -101,10 +100,7 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
                   <div className="wrap flex gap-10 py-9">
                     <ul className="grid min-w-0 flex-1 grid-cols-3 content-start gap-10">{group.categories.map(column)}</ul>
                     <div className="w-80 shrink-0 self-start bg-[#111] p-6 text-white">
-                      <div className="notch relative aspect-[16/10]">
-                        <Image src="/images/banner.jpg" alt="" fill sizes="272px" className="object-cover" />
-                      </div>
-                      <p className="label-caps mt-4 text-sm">{promo.title}</p>
+                      <p className="label-caps text-sm">{promo.title}</p>
                       <p className="mt-2 text-white/75">{promo.text}</p>
                       <a href={promo.href} onClick={close} className="label-caps mt-4 inline-block border-b-2 border-white pb-1">
                         {promo.cta}

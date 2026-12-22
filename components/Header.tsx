@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/types";
 import { getNavGroups } from "@/lib/view";
 import { DesktopNav } from "./DesktopNav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { SocialLinks } from "./SocialLinks";
 
@@ -45,8 +46,8 @@ export async function Header({ lang }: { lang: Lang }) {
       </div>
       <header className="site-header sticky top-0 z-30 h-(--header-h) border-b border-line bg-ink">
         <div className="wrap flex h-full items-center gap-1 xl:gap-6">
-          <Link href={localePath(lang, "/")} dir="ltr" className="font-heading text-2xl font-black italic tracking-wider">
-            {t.brand}
+          <Link href={localePath(lang, "/")} dir="ltr" className="shrink-0">
+            <Logo name={t.brand} className="text-2xl" imageClassName="h-9 xl:h-11" />
           </Link>
           <DesktopNav
             groups={groups}

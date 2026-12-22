@@ -17,17 +17,17 @@ export const en: Dictionary = {
   },
   languageMenu: "Choose language",
   hero: {
-    title: "Graphics kits designed for your model",
-    text: "Pick your brand, model and year, and get a new look without paint.",
+    title: "Graphic kits designed, printed and installed in Israel",
+    text: "For side-by-sides, ATVs, jet skis, motorcycles, kids’ vehicles and commercial vehicles. Over 90 vehicle models.",
     cta: "Find your kit",
-    imageAlt: "Placeholder mood image of a graphic kit",
+    imageAlt: "A side-by-side jumping in the desert",
   },
   why: {
     title: "Why us",
     items: [
-      { title: "Designed by model", text: "Each kit is designed for the model. Small differences in fit are possible." },
-      { title: "Vinyl and lamination", text: "Kits are printed on vinyl with a lamination layer." },
-      { title: "Personal design", text: "Your name, number or business logo built into the artwork." },
+      { title: "Over 90 models", text: "Side-by-sides, ATVs, jet skis, motorcycles and kids’ vehicles, plus commercial vehicle branding and mats for jet skis." },
+      { title: "Design, print, install", text: "Your graphic kit is designed, printed and installed in Israel." },
+      { title: "Supply in 1-4 days", text: "Supply in 1-4 business days, not including shipping time." },
     ],
   },
   shopByType: "Shop by vehicle type",
@@ -43,9 +43,7 @@ export const en: Dictionary = {
     title: "Custom design",
     text: "Send us an idea, colours and a logo, and we will sketch it on your vehicle.",
     cta: "Talk to us",
-    imageAlt: "Placeholder image of design work",
   },
-  threeD: { title: "Design in 3D", text: "Placeholder text: soon you will colour your kit on a 3D model.", soon: "Coming soon" },
   media: {
     realTitle: "Real installs",
     realEyebrow: "From our customers",
@@ -64,17 +62,23 @@ export const en: Dictionary = {
   },
   eyebrows: { types: "Pick your ride", finder: "Fitment", featured: "New and popular", guides: "Support" },
   featured: { title: "Featured kits", tabs: "Filter by vehicle type", all: "All kits" },
-  guides: {
-    title: "Installation guides",
-    imageAlt: "Placeholder image: {name}",
-    items: ["Preparing the surface", "Wet application", "Heating and finishing corners"],
+  guides: { title: "Installation guides" },
+  materials: {
+    eyebrow: "What we print on",
+    title: "Three materials",
+    hologramAlt: "A holographic graphic kit",
+    text: {
+      white: "A white base for the artwork.",
+      chrome: "A chrome base: white areas of the design look metallic.",
+      holographic: "A hologram base: white areas of the design take on a metallic look.",
+    },
   },
+  work: { eyebrow: "From the workshop", title: "Recent work", alt: "Graphic kit on a {vehicle}" },
+  follow: { title: "Follow us on TikTok", cta: "Open our TikTok" },
   footer: {
     contact: "Contact",
     phoneLabel: "Phone",
     phone: "052-396-5752",
-    emailLabel: "Email",
-    email: "info@example.com",
     links: "Categories",
     newsletter: "Newsletter",
     newsletterText: "New models and offers, straight to your inbox.",
@@ -161,6 +165,6 @@ export const en: Dictionary = {
   notFound: { title: "Page not found", text: "The address you asked for does not exist.", back: "Back to home", search: "Search" },
   meta: {
     homeTitle: "AKRISH | Graphic kits for off-road vehicles, motorcycles and more",
-    homeDescription: "Graphic kits and decals matched by brand, model and year: off-road vehicles, ATVs, motorcycles and scooters.",
+    homeDescription: "Graphic kits designed, printed and installed in Israel for side-by-sides, ATVs, jet skis, motorcycles, kids’ vehicles and commercial vehicles.",
   },
 };

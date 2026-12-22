@@ -3,6 +3,7 @@ import { getCategories } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
 import { socialItems } from "@/lib/media";
 import type { Lang } from "@/lib/types";
+import { Logo } from "./Logo";
 import { SocialLinks } from "./SocialLinks";
 
 const title = "label-caps font-sans text-[0.8125rem]";
@@ -16,7 +17,9 @@ export async function Footer({ lang }: { lang: Lang }) {
     <footer id="contact" className="border-t-2 border-accent bg-ink">
       <div className="wrap grid gap-10 py-12 md:grid-cols-4">
         <div>
-          <p dir="ltr" className="font-heading text-3xl font-black italic tracking-wider rtl:text-right">{t.brand}</p>
+          <p dir="ltr" className="rtl:text-right">
+            <Logo name={t.brand} className="text-3xl" imageClassName="inline-block h-14" />
+          </p>
           <SocialLinks items={socialItems()} labels={t.media} className="mt-4" />
         </div>
         <div>
@@ -27,10 +30,6 @@ export async function Footer({ lang }: { lang: Lang }) {
               <dd dir="ltr">
                 <a href={`tel:+972${f.phone.replace(/\D/g, "").slice(1)}`} className="hover:underline">{f.phone}</a>
               </dd>
-            </div>
-            <div className="flex gap-2">
-              <dt>{f.emailLabel}:</dt>
-              <dd dir="ltr">{f.email}</dd>
             </div>
           </dl>
         </div>

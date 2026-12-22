@@ -1,5 +1,5 @@
 /** What the site shows from data/site-media.ts, following the live flag. */
-import { heroVideo, installVideos, realInstalls, social } from "@/data/site-media";
+import { installVideos, realInstalls, social } from "@/data/site-media";
 import { getCategory } from "./catalog";
 import { toEmbed, type Embed } from "./embed";
 import { getDictionary, tr } from "./i18n";
@@ -21,12 +21,7 @@ export const socialItems = (): SocialItem[] =>
 
 export const sameAs = () => (Object.keys(names) as SocialId[]).map(socialUrl).filter((url) => url !== undefined);
 
-export function getHeroVideo() {
-  const { mp4, webm, poster } = heroVideo;
-  return mp4 || webm ? { mp4, webm, poster } : undefined;
-}
-
-/** Cards without an `embed` are placeholders. An empty list hides the section. */
+/** An empty list hides the section. */
 export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
   const cards: VideoCard[] = [];
   for (const video of installVideos) {
@@ -35,9 +30,7 @@ export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
     const category = await getCategory(video.category);
     cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || "/images/guide.jpg", embed });
   }
-  if (cards.length || siteLive) return cards;
-  const t = getDictionary(lang);
-  return t.guides.items.map((title) => ({ title, label: t.media.placeholder, thumbnail: "/images/guide.jpg" }));
+  return cards;
 }
 
 export function getRealInstallCards(lang: Lang): VideoCard[] {

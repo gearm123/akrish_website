@@ -24,7 +24,11 @@ export type RealInstall = {
   title: Localized;
 };
 
-export const heroVideo = { mp4: "", webm: "", poster: "" };
+/** Written by scripts/home-media.mjs from media-source/home/hero.mp4. */
+export const heroVideo = {
+  desktop: { mp4: "/videos/hero-desktop.mp4", webm: "/videos/hero-desktop.webm", poster: "/images/home/hero-desktop.webp", width: 1600, height: 900 },
+  mobile: { mp4: "/videos/hero-mobile.mp4", webm: "/videos/hero-mobile.webm", poster: "/images/home/hero-mobile.webp", width: 720, height: 900 },
+};
 
 export const installVideos: InstallVideo[] = [];
 
