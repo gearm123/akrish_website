@@ -1,0 +1,44 @@
+/** Builds the order snapshot on the server, from the catalog and the CRM's prices. */
+import { itemKey } from "./cart";
+import { resolveItem } from "./cart-quote";
+import { CrmError } from "./crm/client";
+import { getCrm } from "./crm";
+import type { Checkout, Order, OrderItem, Vehicle } from "./crm/types";
+import { tr } from "./i18n";
+
+export async function buildOrder(checkout: Checkout): Promise<Order> {
+  const { language } = checkout;
+  const quote = await getCrm().getPriceQuote(checkout.items);
+  const named = (choice?: { id: string; name: { he: string; en?: string } }) => choice && { id: choice.id, name: tr(choice.name, language) };
+
+  const items: OrderItem[] = await Promise.all(
+    checkout.items.map(async (item) => {
+      const found = await resolveItem(item);
+      const quoted = quote.lines.find((line) => line.key === itemKey(item));
+      // Never order something other than what the visitor saw.
+      if (!found || !quoted) throw new CrmError("conflict", `${item.designCode} is no longer offered`, 409);
+      const { kit, category, brand, model, color, chosenMaterial, chosenFinish } = found;
+      const vehicle: Vehicle | undefined = model && {
+        categoryId: category.id,
+        category: tr(category.name, language),
+        brandId: brand?.id,
+        brand: brand && tr(brand.name, language),
+        modelId: model.id,
+        model: model.wholeBrand ? undefined : tr(model.name, language),
+      };
+      return {
+        slug: kit.slug,
+        kitName: tr(kit.name, language),
+        designCode: kit.designCode,
+        vehicle,
+        color: named(color),
+        material: named(chosenMaterial),
+        finish: named(chosenFinish),
+        quantity: item.quantity,
+        price: quoted.price,
+      };
+    }),
+  );
+
+  return { ...checkout, items, price: { currency: quote.currency, subtotal: quote.subtotal, unpricedCount: quote.unpricedCount } };
+}

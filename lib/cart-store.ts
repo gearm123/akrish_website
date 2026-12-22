@@ -2,8 +2,9 @@
 
 /** The cart in this browser, kept between visits, languages and tabs. */
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { postJson } from "./api-client";
 import { itemKey, removeItem, toItems, type CartItem } from "./cart";
-import { quoteCart, type CartDetails } from "./cart-quote";
+import type { CartDetails } from "./cart-quote";
 import type { Lang } from "./types";
 
 const storageKey = "akrish-cart";
@@ -65,8 +66,8 @@ export function useCartDetails(items: CartItem[], lang: Lang) {
     const missing = toItems(JSON.parse(wanted));
     if (missing.length === 0 || failed) return;
     let stale = false;
-    quoteCart(missing, lang).then(
-      (found) => {
+    postJson<{ lines: CartDetails[] }>("/api/quote", { items: missing, language: lang }).then(
+      ({ lines: found }) => {
         if (stale) return;
         const known = new Set(found.map((line) => line.key));
         // Gone from the catalog: drop it, so the count matches what is shown.

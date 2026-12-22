@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { getCategories } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
+import { writesClosed } from "@/lib/crm";
 import { socialItems } from "@/lib/media";
 import type { Lang } from "@/lib/types";
 import { Logo } from "./Logo";
+import { NewsletterForm } from "./NewsletterForm";
 import { SocialLinks } from "./SocialLinks";
 
 const title = "label-caps font-sans text-[0.8125rem]";
@@ -48,7 +50,10 @@ export async function Footer({ lang }: { lang: Lang }) {
         <div>
           <h2 className={title}>{f.newsletter}</h2>
           <p className="mt-4 text-sm text-muted">{f.newsletterText}</p>
-          {/* Visual only: not a form, so nothing is submitted. */}
+          {!writesClosed() ? (
+            <NewsletterForm lang={lang} labels={f} />
+          ) : (
+          /* Visual only: not a form, so nothing is submitted. */
           <div className="mt-3 flex">
             <input
               type="email"
@@ -60,6 +65,7 @@ export async function Footer({ lang }: { lang: Lang }) {
               {f.subscribe}
             </button>
           </div>
+          )}
         </div>
       </div>
       <p className="label-caps border-t border-line px-4 py-5 text-center text-[0.6875rem] text-muted">

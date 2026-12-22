@@ -3,6 +3,7 @@ import { Archivo_Black, Heebo, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { ReferralCapture } from "@/components/ReferralCapture";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { dirOf, getDictionary, isLang, langs } from "@/lib/i18n";
 import { siteLive, siteUrl } from "@/lib/seo";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a href="#main" className="sr-only z-40 bg-paper p-3 font-bold text-ink focus:not-sr-only focus:absolute focus:start-2 focus:top-2">
           {t.skipToContent}
         </a>
+        <ReferralCapture />
         <Header lang={lang} />
         <main id="main" className="flex-1">{children}</main>
         <Footer lang={lang} />

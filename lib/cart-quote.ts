@@ -1,8 +1,8 @@
-"use server";
-
+/** Turns what a visitor chose into names, photos and CRM prices. Server only. */
 import { itemKey, toItems, type CartItem } from "./cart";
 import { getKitDetails } from "./catalog";
-import { fill, getDictionary, isLang, localePath, tr } from "./i18n";
+import { getCrm } from "./crm";
+import { fill, getDictionary, localePath, tr } from "./i18n";
 import type { Lang } from "./types";
 
 export type CartDetails = {
@@ -15,36 +15,43 @@ export type CartDetails = {
   price?: number;
 };
 
-/**
- * The one source of cart prices: the browser sends what was chosen, never what it costs.
- * Items the catalog no longer offers are left out of the answer.
- */
+/** The item with its catalog records, or nothing if the catalog no longer offers it so. */
+export async function resolveItem(item: CartItem) {
+  const details = await getKitDetails(item.slug);
+  if (!details || details.kit.designCode !== item.designCode || details.kit.colorGroup !== item.color) return;
+  const material = details.materials.find((m) => m.id === item.material);
+  const finish = details.finishes.find((f) => f.id === item.finish);
+  if (details.materials.length ? !material : item.material) return;
+  if (details.finishes.length ? !finish : item.finish) return;
+  return { ...details, chosenMaterial: material, chosenFinish: finish };
+}
+
+/** The browser sends what was chosen, never what it costs. */
 export async function quoteCart(items: CartItem[], lang: Lang): Promise<CartDetails[]> {
-  // Anyone can call a server function, so nothing about the arguments is assumed.
-  const language: Lang = isLang(lang) ? lang : "he";
-  const t = getDictionary(language);
+  const t = getDictionary(lang);
+  const chosen = toItems(items);
+  if (chosen.length === 0) return [];
+  const quote = await getCrm().getPriceQuote(chosen);
   const lines = await Promise.all(
-    toItems(items).map(async (item): Promise<CartDetails | undefined> => {
-      const details = await getKitDetails(item.slug);
-      if (!details || details.kit.designCode !== item.designCode || details.kit.colorGroup !== item.color) return;
-      const { kit, color, materials, finishes } = details;
-      const material = materials.find((m) => m.id === item.material);
-      const finish = finishes.find((f) => f.id === item.finish);
-      if ((materials.length > 0 && !material) || (finishes.length > 0 && !finish)) return;
-      if ((!materials.length && item.material) || (!finishes.length && item.finish)) return;
-      const name = tr(kit.name, language);
+    chosen.map(async (item): Promise<CartDetails | undefined> => {
+      const found = await resolveItem(item);
+      const key = itemKey(item);
+      const quoted = quote.lines.find((line) => line.key === key);
+      if (!found || !quoted) return;
+      const { kit, color, chosenMaterial, chosenFinish } = found;
+      const name = tr(kit.name, lang);
       return {
-        key: itemKey(item),
+        key,
         name,
-        href: localePath(language, `/kits/${kit.slug}`),
+        href: localePath(lang, `/kits/${kit.slug}`),
         image: { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
         options: [
           { label: t.product.designCode, value: kit.designCode },
-          { label: t.product.color, value: color && tr(color.name, language) },
-          { label: t.product.material, value: material && tr(material.name, language) },
-          { label: t.product.finish, value: finish && tr(finish.name, language) },
+          { label: t.product.color, value: color && tr(color.name, lang) },
+          { label: t.product.material, value: chosenMaterial && tr(chosenMaterial.name, lang) },
+          { label: t.product.finish, value: chosenFinish && tr(chosenFinish.name, lang) },
         ].flatMap(({ label, value }) => (value ? [{ label, value }] : [])),
-        price: kit.price,
+        price: quoted.price?.unitPrice,
       };
     }),
   );

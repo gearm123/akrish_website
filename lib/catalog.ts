@@ -3,10 +3,13 @@
  * /data can be replaced by Postgres queries without touching any page.
  */
 import { categories } from "@/data/categories";
-import { kits } from "@/data/kits";
 import { colors, finishes, materials, styles } from "@/data/options";
 import { brands, models } from "@/data/vehicles";
+import { getCrm } from "./crm";
 import type { Brand, Category, Kit, Model } from "./types";
+
+/** Kits and their prices come from the CRM; the rest is the site's own structure. */
+const allKits = (): Promise<Kit[]> => getCrm().getCatalog();
 
 const modelOf = (kit: Kit) => models.find((m) => m.id === kit.modelId);
 
@@ -57,7 +60,7 @@ export async function getBrands(categoryId: string): Promise<Brand[]> {
   return brands.filter((b) => models.some((m) => m.brandId === b.id && m.categoryId === categoryId));
 }
 export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
-  const found = kits.filter((kit) => {
+  const found = (await allKits()).filter((kit) => {
     const model = modelOf(kit);
     return (
       (!filter.categoryId || kit.categoryId === filter.categoryId) &&
@@ -80,7 +83,7 @@ export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
 }
 /** Other kits for the same model first, then the same vehicle type. */
 export async function getRelatedKits(slug: string, limit = 4): Promise<Kit[]> {
-  const kit = kits.find((k) => k.slug === slug);
+  const kit = (await allKits()).find((k) => k.slug === slug);
   if (!kit) return [];
   const inCategory = (await getKits({ categoryId: kit.categoryId, sort: "newest" })).filter((k) => k.id !== kit.id);
   return inCategory.sort((a, b) => Number(b.modelId === kit.modelId) - Number(a.modelId === kit.modelId)).slice(0, limit);
@@ -90,6 +93,7 @@ const normalize = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu
 
 /** Every word of the query must appear, in either language or a design code; "mt07" finds "MT-07". */
 export async function searchCatalog(query: string) {
+  const kits = await allKits();
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
   const matches = (...names: { he: string; en?: string }[]) => {
     const text = normalize(names.flatMap((n) => [n.he, n.en ?? ""]).join(" "));
@@ -114,7 +118,7 @@ export async function searchCatalog(query: string) {
 }
 /** A kit with everything it belongs to and offers. */
 export async function getKitDetails(slug: string) {
-  const kit = kits.find((k) => k.slug === slug);
+  const kit = (await allKits()).find((k) => k.slug === slug);
   if (!kit) return undefined;
   const model = modelOf(kit);
   return {
