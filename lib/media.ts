@@ -3,7 +3,7 @@ import { installVideos, realInstalls, social } from "@/data/site-media";
 import { getCategory } from "./catalog";
 import { toEmbed, type Embed } from "./embed";
 import { getDictionary, tr } from "./i18n";
-import { siteLive } from "./seo";
+import { placeholderFor, siteLive } from "./seo";
 import type { Lang } from "./types";
 
 /** An empty `thumbnail` renders a plain brand card. */
@@ -21,22 +21,24 @@ export const socialItems = (): SocialItem[] =>
 
 export const sameAs = () => (Object.keys(names) as SocialId[]).map(socialUrl).filter((url) => url !== undefined);
 
-/** An empty list hides the section. */
+/** Until there are videos, placeholder cards stand in; once live, an empty list hides the section. */
 export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
   const cards: VideoCard[] = [];
   for (const video of installVideos) {
     const embed = toEmbed(video.url);
     if (!embed) continue;
     const category = await getCategory(video.category);
-    cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || "/images/guide.jpg", embed });
+    cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || placeholderFor("/images/guide.jpg"), embed });
   }
-  return cards;
+  if (cards.length || siteLive) return cards;
+  const t = getDictionary(lang);
+  return t.guides.items.map((title) => ({ title, label: t.media.placeholder, thumbnail: "/images/guide.jpg" }));
 }
 
 export function getRealInstallCards(lang: Lang): VideoCard[] {
   const cards = realInstalls.flatMap((video) => {
     const embed = toEmbed(video.url);
-    return embed ? [{ title: tr(video.title, lang), label: video.handle, thumbnail: video.thumbnail, embed }] : [];
+    return embed ? [{ title: tr(video.title, lang), label: video.handle, thumbnail: video.thumbnail || placeholderFor("/images/vehicle.jpg"), embed }] : [];
   });
   if (cards.length || siteLive) return cards;
   const { placeholder } = getDictionary(lang).media;

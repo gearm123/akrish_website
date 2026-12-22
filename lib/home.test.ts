@@ -4,9 +4,11 @@ import { models } from "@/data/vehicles";
 import { getRecentWork } from "./home";
 
 describe("recent work", () => {
-  it("shows only entries with a photo, linked to the model or else the category", () => {
-    const work = getRecentWork("en", { 3: "/a.webp", 4: "/b.webp" });
-    expect(work.map((w) => w.href)).toEqual(["/en/jet-skis/yamaha/fx", "/en/motorcycles"]);
+  it("shows every entry, with a placeholder for a missing photo, linked to the model or else the category", () => {
+    const work = getRecentWork("en", { 3: "/a.webp" });
+    expect(work).toHaveLength(recentWork.length);
+    expect(work[2]).toMatchObject({ src: "/a.webp", isPlaceholder: false, href: "/en/jet-skis/yamaha/fx" });
+    expect(work[3]).toMatchObject({ src: "/images/vehicle.jpg", isPlaceholder: true, href: "/en/motorcycles" });
   });
 
   it("only names models that exist in that category", () => {

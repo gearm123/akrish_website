@@ -19,6 +19,7 @@ export const he = {
     text: "לרכבי שטח, טרקטורונים, אופנועי ים, אופנועים, כלים לילדים ורכבים מסחריים. יותר מ-90 דגמים.",
     cta: "מצאו את הערכה שלכם",
     imageAlt: "בוגי קופץ בשטח מדברי",
+    slideAlt: "ערכת גרפיקה של AKRISH על כלי",
   },
   why: {
     title: "למה אנחנו",
@@ -41,13 +42,15 @@ export const he = {
     title: "עיצוב אישי",
     text: "שלחו לנו רעיון, צבעים ולוגו, ונבנה סקיצה לכלי שלכם.",
     cta: "דברו איתנו",
+    imageAlt: "תמונה זמנית של עבודת עיצוב",
   },
+  threeD: { title: "מעצבים בתלת-ממד", text: "טקסט זמני: בקרוב תוכלו לצבוע את הערכה על דגם תלת-ממדי.", soon: "בקרוב" },
   media: {
     realTitle: "התקנות מהשטח",
     realEyebrow: "מהלקוחות",
     play: "ניגון הסרטון: {title}",
-    pauseVideo: "השהיית סרטון הרקע",
-    playVideo: "ניגון סרטון הרקע",
+    pauseSlides: "השהיית המצגת",
+    playSlides: "ניגון המצגת",
     close: "סגירה",
     previous: "הקודם",
     next: "הבא",
@@ -60,7 +63,7 @@ export const he = {
   },
   eyebrows: { types: "בוחרים כלי", finder: "התאמה לדגם", featured: "חדש ופופולרי", guides: "תמיכה" },
   featured: { title: "ערכות נבחרות", tabs: "סינון לפי סוג כלי", all: "לכל הערכות" },
-  guides: { title: "מדריכי התקנה" },
+  guides: { title: "מדריכי התקנה", items: ["הכנת המשטח", "התקנה רטובה", "חימום ועיבוד פינות"] },
   materials: {
     eyebrow: "על מה מדפיסים",
     title: "שלושה חומרים",
@@ -72,7 +75,7 @@ export const he = {
     },
   },
   work: { eyebrow: "מהסדנה", title: "עבודות אחרונות", alt: "ערכת גרפיקה על {vehicle}" },
-  follow: { title: "עקבו אחרינו בטיקטוק", cta: "לעמוד שלנו בטיקטוק" },
+  follow: { cta: "לעמוד שלנו בטיקטוק" },
   footer: {
     contact: "צרו קשר",
     phoneLabel: "טלפון",

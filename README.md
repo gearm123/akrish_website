@@ -15,8 +15,8 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
   An installed photo with a design code in its name shows on that design only, others on every kit of the model.
 - Listing filters (brand, model, year, colour, style), sort and page live in the URL (`lib/listing.ts`), 24 kits per page.
 - Home page media: put files in `media-source/home/` and run `npm run home-media` (names are listed at the top of
-  `scripts/home-media.mjs`; the hero needs ffmpeg). Commit `data/home-media.json`, `public/images/home/` and `public/videos/`.
-  Sections without their photos stay hidden.
+  `scripts/home-media.mjs`; hero videos need ffmpeg). Commit `data/home-media.json`, `public/images/home/` and `public/videos/`.
+  A missing photo never hides a section: a placeholder shows until the site is live, then a plain block.
 - Videos and social links: `data/site-media.ts`, empty entries are hidden once the site is live.
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
 - Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No database, cart or admin yet.

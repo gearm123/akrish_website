@@ -21,6 +21,7 @@ export const en: Dictionary = {
     text: "For side-by-sides, ATVs, jet skis, motorcycles, kids’ vehicles and commercial vehicles. Over 90 vehicle models.",
     cta: "Find your kit",
     imageAlt: "A side-by-side jumping in the desert",
+    slideAlt: "A vehicle wearing an AKRISH graphic kit",
   },
   why: {
     title: "Why us",
@@ -43,13 +44,15 @@ export const en: Dictionary = {
     title: "Custom design",
     text: "Send us an idea, colours and a logo, and we will sketch it on your vehicle.",
     cta: "Talk to us",
+    imageAlt: "Placeholder image of design work",
   },
+  threeD: { title: "Design in 3D", text: "Placeholder text: soon you will colour your kit on a 3D model.", soon: "Coming soon" },
   media: {
     realTitle: "Real installs",
     realEyebrow: "From our customers",
     play: "Play video: {title}",
-    pauseVideo: "Pause background video",
-    playVideo: "Play background video",
+    pauseSlides: "Pause slideshow",
+    playSlides: "Play slideshow",
     close: "Close",
     previous: "Previous",
     next: "Next",
@@ -62,7 +65,7 @@ export const en: Dictionary = {
   },
   eyebrows: { types: "Pick your ride", finder: "Fitment", featured: "New and popular", guides: "Support" },
   featured: { title: "Featured kits", tabs: "Filter by vehicle type", all: "All kits" },
-  guides: { title: "Installation guides" },
+  guides: { title: "Installation guides", items: ["Preparing the surface", "Wet application", "Heating and finishing corners"] },
   materials: {
     eyebrow: "What we print on",
     title: "Three materials",
@@ -74,7 +77,7 @@ export const en: Dictionary = {
     },
   },
   work: { eyebrow: "From the workshop", title: "Recent work", alt: "Graphic kit on a {vehicle}" },
-  follow: { title: "Follow us on TikTok", cta: "Open our TikTok" },
+  follow: { cta: "Our TikTok" },
   footer: {
     contact: "Contact",
     phoneLabel: "Phone",

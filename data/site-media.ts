@@ -2,7 +2,7 @@
  * Videos and social links. Empty entries show as placeholders until
  * NEXT_PUBLIC_SITE_LIVE is "true", and are hidden after that.
  *
- * Image and hero video paths are files under /public ("/videos/hero.mp4"), so
+ * Image paths are files under /public ("/images/installs/x.webp"), so
  * nothing is requested from another site before a visitor clicks.
  */
 import type { Localized } from "@/lib/types";
@@ -24,10 +24,10 @@ export type RealInstall = {
   title: Localized;
 };
 
-/** Written by scripts/home-media.mjs from media-source/home/hero.mp4. */
-export const heroVideo = {
-  desktop: { mp4: "/videos/hero-desktop.mp4", webm: "/videos/hero-desktop.webm", poster: "/images/home/hero-desktop.webp", width: 1600, height: 900 },
-  mobile: { mp4: "/videos/hero-mobile.mp4", webm: "/videos/hero-mobile.webm", poster: "/images/home/hero-mobile.webp", width: 720, height: 900 },
+/** The hero's still picture until media-source/home/hero-1.* exists. */
+export const heroStill = {
+  desktop: { src: "/images/home/hero-desktop.webp", width: 1600, height: 900 },
+  mobile: { src: "/images/home/hero-mobile.webp", width: 720, height: 900 },
 };
 
 export const installVideos: InstallVideo[] = [];

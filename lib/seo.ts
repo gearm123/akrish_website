@@ -5,6 +5,9 @@ import type { Lang } from "./types";
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 export const siteLive = process.env.NEXT_PUBLIC_SITE_LIVE === "true";
 
+/** Stands in for a missing photo until the site is live. After that the space stays, plain: "". */
+export const placeholderFor = (path: string) => (siteLive ? "" : path);
+
 export const absoluteUrl = (lang: Lang, path: string) => {
   const local = localePath(lang, path);
   return local === "/" ? siteUrl : `${siteUrl}${local}`;
