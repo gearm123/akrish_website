@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/test.mjs"
+    "test": "node scripts/test.mjs",
+    "import-kits": "node --no-warnings scripts/import-kits.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -22,6 +23,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^4.1.12"

@@ -59,13 +59,13 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 
 export default async function ModelPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
   const { lang, category, brand, model, t, path, title, description } = await load(params);
-  const years = `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
+  const years = model.yearFrom && `${t.kit.years}: ${model.yearFrom}–${model.yearTo ?? t.kit.present}.`;
 
   return (
     <Listing
       lang={lang}
       title={title}
-      description={`${description} ${t.kit.years}: ${years}.`}
+      description={years ? `${description} ${years}` : description}
       crumbs={[
         { name: t.home, path: "/" },
         { name: tr(category.name, lang), path: `/${category.slug}` },

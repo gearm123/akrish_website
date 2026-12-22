@@ -63,6 +63,13 @@ export const categories: Category[] = [
     description: text("מדבקות וערכות גרפיקה לאופנועי ים בעיצוב אישי.", "Decals and graphics kits for jet skis, in your own style."),
   }),
   make({
+    slug: "kids",
+    name: text("קיטים לילדים", "Kids kits"),
+    heading: text("קיטים לילדים", "Kids graphics kits"),
+    seoTitle: text("קיטים לילדים | AKRISH", "Kids graphics kits | AKRISH"),
+    description: text("מדבקות וערכות גרפיקה לכלים של ילדים.", "Decals and graphics kits for children's ride-ons."),
+  }),
+  make({
     slug: "boat-mats",
     name: text("שטיחים לסירות ויאכטות", "Boat and yacht mats"),
     heading: text("שטיחים לסירות ויאכטות", "Boat and yacht mats"),

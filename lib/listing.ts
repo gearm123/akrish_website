@@ -4,7 +4,7 @@ import { sorts, type Sort } from "./catalog";
 export const PAGE_SIZE = 24;
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-export type ListingQuery = { brand?: string; model?: string; year?: number; color?: string; sort: Sort; page: number };
+export type ListingQuery = { brand?: string; model?: string; year?: number; color?: string; style?: string; sort: Sort; page: number };
 
 export async function parseQuery(searchParams: SearchParams): Promise<ListingQuery> {
   const raw = await searchParams;
@@ -15,17 +15,18 @@ export async function parseQuery(searchParams: SearchParams): Promise<ListingQue
     model: one("model"),
     year: number("year"),
     color: one("color"),
+    style: one("style"),
     sort: sorts.find((s) => s === one("sort")) ?? "newest",
     page: number("page") ?? 1,
   };
 }
 
-export const isFiltered = (q: ListingQuery) => Boolean(q.brand || q.model || q.year || q.color);
+export const isFiltered = (q: ListingQuery) => Boolean(q.brand || q.model || q.year || q.color || q.style);
 
 /** The query string without defaults, "" or "?...". */
 export function queryString(q: ListingQuery, page = q.page) {
   const params = new URLSearchParams();
-  for (const key of ["brand", "model", "year", "color"] as const) if (q[key]) params.set(key, String(q[key]));
+  for (const key of ["brand", "model", "year", "color", "style"] as const) if (q[key]) params.set(key, String(q[key]));
   if (q.sort !== "newest") params.set("sort", q.sort);
   if (page > 1) params.set("page", String(page));
   return params.size ? `?${params}` : "";

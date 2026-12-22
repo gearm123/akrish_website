@@ -4,7 +4,7 @@
  */
 import { categories } from "@/data/categories";
 import { kits } from "@/data/kits";
-import { colors, finishes, materials } from "@/data/options";
+import { colors, finishes, materials, styles } from "@/data/options";
 import { brands, models } from "@/data/vehicles";
 import type { Brand, Category, Kit, Model } from "./types";
 
@@ -20,16 +20,21 @@ export type KitFilter = {
   /** A model year the kit has to fit. */
   year?: number;
   colorId?: string;
+  styleId?: string;
   sort?: Sort;
 };
 
-/** Newest first; a model that is still sold runs to the current year. */
+/** Newest first; a model that is still sold runs to the current year. Empty while unknown. */
 export function modelYears(model: Model): number[] {
+  if (model.yearFrom === undefined) return [];
   const last = model.yearTo ?? new Date().getFullYear();
   return Array.from({ length: last - model.yearFrom + 1 }, (_, i) => last - i);
 }
 export async function getColors() {
   return colors;
+}
+export async function getStyles() {
+  return styles;
 }
 
 export async function getCategories(): Promise<Category[]> {
@@ -38,9 +43,11 @@ export async function getCategories(): Promise<Category[]> {
 export async function getCategory(slug: string) {
   return categories.find((c) => c.slug === slug);
 }
+/** Models that have their own page. */
 export async function getModels(filter: { categoryId?: string; brandId?: string } = {}): Promise<Model[]> {
   return models.filter(
     (m) =>
+      !m.wholeBrand &&
       (!filter.categoryId || m.categoryId === filter.categoryId) &&
       (!filter.brandId || m.brandId === filter.brandId),
   );
@@ -58,13 +65,17 @@ export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
       (!filter.modelId || kit.modelId === filter.modelId) &&
       (!filter.featured || kit.isFeatured) &&
       (!filter.year || (model !== undefined && modelYears(model).includes(filter.year))) &&
-      (!filter.colorId || kit.colorIds.includes(filter.colorId))
+      (!filter.colorId || kit.colorGroup === filter.colorId) &&
+      (!filter.styleId || kit.style === filter.styleId)
     );
   });
   const { sort } = filter;
   if (!sort) return found;
+  // Kits without a price go last in both price orders.
+  const byPrice = (a: Kit, b: Kit, direction: 1 | -1) =>
+    Number(a.price === undefined) - Number(b.price === undefined) || direction * ((a.price ?? 0) - (b.price ?? 0));
   return found.sort((a, b) =>
-    sort === "price-asc" ? a.price - b.price : sort === "price-desc" ? b.price - a.price : b.createdAt.localeCompare(a.createdAt),
+    sort === "price-asc" ? byPrice(a, b, 1) : sort === "price-desc" ? byPrice(a, b, -1) : b.createdAt.localeCompare(a.createdAt),
   );
 }
 /** Other kits for the same model first, then the same vehicle type. */
@@ -77,7 +88,7 @@ export async function getRelatedKits(slug: string, limit = 4): Promise<Kit[]> {
 
 const normalize = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
-/** Every word of the query must appear, in either language; "mt07" finds "MT-07". */
+/** Every word of the query must appear, in either language or a design code; "mt07" finds "MT-07". */
 export async function searchCatalog(query: string) {
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
   const matches = (...names: { he: string; en?: string }[]) => {
@@ -93,11 +104,11 @@ export async function searchCatalog(query: string) {
         .map((brand) => ({ brand, category })),
     ),
     models: models
-      .filter((m) => matches(brandOf(m).name, m.name))
+      .filter((m) => !m.wholeBrand && matches(brandOf(m).name, m.name))
       .map((model) => ({ model, brand: brandOf(model), category: categoryOf(model) })),
     kits: kits.filter((kit) => {
       const model = modelOf(kit);
-      return matches(kit.name, ...(model ? [brandOf(model).name, model.name] : []));
+      return matches(kit.name, { he: kit.designCode }, ...(model ? [brandOf(model).name, model.name] : []));
     }),
   };
 }
@@ -113,6 +124,7 @@ export async function getKitDetails(slug: string) {
     category: categories.find((c) => c.id === kit.categoryId)!,
     materials: materials.filter((m) => kit.materialIds.includes(m.id)),
     finishes: finishes.filter((f) => kit.finishIds.includes(f.id)),
-    colors: kit.colorIds.map((id) => colors.find((c) => c.id === id)!),
+    color: colors.find((c) => c.id === kit.colorGroup),
+    style: styles.find((s) => s.id === kit.style),
   };
 }

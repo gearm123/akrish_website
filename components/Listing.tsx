@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBrands, getColors, getKits, getModels, modelYears, type KitFilter } from "@/lib/catalog";
+import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
@@ -36,9 +36,15 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
   const brands = scope.brandId ? undefined : await getBrands(scope.categoryId!);
   const brand = brands?.find((b) => b.slug === query.brand);
   const model = scope.modelId ? undefined : inScope.find((m) => m.slug === query.model && (!brand || m.brandId === brand.id));
-  const colors = await getColors();
+  // Colours and styles that some kit on this page actually has.
+  const stock = await getKits(scope);
+  const colors = (await getColors()).filter((c) => stock.some((kit) => kit.colorGroup === c.id));
+  const styles = (await getStyles()).filter((s) => stock.some((kit) => kit.style === s.id));
   const color = colors.find((c) => c.id === query.color);
-  const applied: ListingQuery = { ...query, brand: brand?.slug, model: model?.slug, color: color?.id };
+  const style = styles.find((s) => s.id === query.style);
+  const years = [...new Set(inScope.flatMap(modelYears))].sort((a, b) => b - a);
+  const year = query.year && years.includes(query.year) ? query.year : undefined;
+  const applied: ListingQuery = { ...query, brand: brand?.slug, model: model?.slug, year, color: color?.id, style: style?.id };
 
   const kits = await getKits({
     categoryId: scope.categoryId,
@@ -46,11 +52,11 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
     modelId: scope.modelId ?? model?.id,
     year: applied.year,
     colorId: applied.color,
+    styleId: applied.style,
     sort: applied.sort,
   });
   const pages = pageCount(kits.length);
   if (applied.page > pages) notFound();
-  const years = [...new Set(inScope.flatMap(modelYears))].sort((a, b) => b - a);
   const hasStock = isFiltered(applied) || kits.length > 0;
 
   return (
@@ -89,6 +95,7 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
                   model: applied.model ?? "",
                   year: applied.year ? String(applied.year) : "",
                   color: applied.color ?? "",
+                  style: applied.style ?? "",
                   sort: applied.sort,
                 }}
                 brands={brands?.length ? brands.map((b) => ({ value: b.slug, label: tr(b.name, lang) })) : undefined}
@@ -103,6 +110,7 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
                 }
                 years={years}
                 colors={colors.map((c) => ({ value: c.id, label: tr(c.name, lang) }))}
+                styles={styles.map((s) => ({ value: s.id, label: tr(s.name, lang) }))}
                 labels={t.filters}
                 close={t.nav.close}
               />

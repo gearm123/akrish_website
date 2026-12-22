@@ -25,14 +25,20 @@ export type Model = {
   categoryId: string;
   name: Localized;
   description: Localized;
-  yearFrom: number;
+  /** Omitted while unknown. Never guess: without it the site hides the year step. */
+  yearFrom?: number;
   /** Omitted while the model is still sold. */
   yearTo?: number;
+  /** Stands for a brand whose models are not listed yet. It has no page of its own. */
+  wholeBrand?: boolean;
 };
 
 export type Material = { id: string; name: Localized };
 export type Finish = { id: string; name: Localized };
 export type KitColor = { id: string; name: Localized; hex: string };
+
+export const styleIds = ["regular", "oem", "carbon", "special", "partial"] as const;
+export type KitStyle = (typeof styleIds)[number];
 
 export type Kit = {
   id: string;
@@ -44,13 +50,21 @@ export type Kit = {
   description: Localized;
   seoTitle: Localized;
   seoDescription: Localized;
-  /** Price in ILS. */
-  price: number;
+  /** Unique across the catalog, e.g. "YFZ450R-14-16300". */
+  designCode: string;
+  colorGroup?: string;
+  style?: KitStyle;
+  /** The flat artwork. Shown whole, never cropped. */
+  flatImage: string;
+  installedPhotos: string[];
+  /** A made-up entry that stands in until the real catalog is loaded. */
+  isSample: boolean;
+  /** Price in ILS. Omitted while unknown. */
+  price?: number;
   isCustomMade: boolean;
   isFeatured: boolean;
   /** ISO date, for "newest" sorting. */
   createdAt: string;
   materialIds: string[];
   finishIds: string[];
-  colorIds: string[];
 };

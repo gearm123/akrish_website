@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     // Outside Next.js the real package throws, so tests use its empty build.
     alias: {
+      "@": fileURLToPath(new URL(".", import.meta.url)).replace(/[\\/]$/, ""),
       "server-only": fileURLToPath(
         new URL("./node_modules/server-only/empty.js", import.meta.url),
       ),

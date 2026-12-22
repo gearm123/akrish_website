@@ -7,8 +7,13 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Checks: `npm run lint`, `npm test`, `npm run build`.
 - Builds fail without `NEXT_PUBLIC_SITE_URL` (canonicals and sitemap use it). Set it on Netlify too.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch.
-- Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Prices and images are placeholders.
-- Listing filters, sort and page live in the URL (`lib/listing.ts`), 24 kits per page.
+- Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` are made up.
+- Models and years: `data/vehicles.ts`. Leave years out while unknown. Models without kits are noindex and out of the menu and sitemap.
+- Real kits: put files in `media-source/kits/<model>/<color>/<designCode>.jpg` and `media-source/installed/<model>/`,
+  run `npm run import-kits` to see what would happen, then `npm run import-kits -- --write`. Commit `data/imported-kits.json`
+  and `public/images/`. New kits get style `regular` and no price; edit the style in the JSON file.
+  An installed photo with a design code in its name shows on that design only, others on every kit of the model.
+- Listing filters (brand, model, year, colour, style), sort and page live in the URL (`lib/listing.ts`), 24 kits per page.
 - Videos and social links: `data/site-media.ts`, empty entries are hidden once the site is live.
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
 - Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No database, cart or admin yet.

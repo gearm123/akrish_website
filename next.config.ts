@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   // Send metadata in <head> to everyone: filtered pages render per request, and a
   // canonical streamed into <body> is ignored.
   htmlLimitedBots: /.*/,
+  images: { formats: ["image/webp"] },
   async redirects() {
     return [
       { source: "/he", destination: "/", permanent: true },

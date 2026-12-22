@@ -10,7 +10,7 @@ import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i
 import { breadcrumbList } from "@/lib/jsonld";
 import { defaultCurrency, formatPrice } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
-import { kitImage, toKitCards } from "@/lib/view";
+import { toKitCards } from "@/lib/view";
 
 async function load(params: PageProps<"/[lang]/kits/[slug]">["params"]) {
   const { lang, slug } = await params;
@@ -35,22 +35,33 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/kits/[slug
 }
 
 export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]">) {
-  const { lang, path, kit, model, brand, category, materials, finishes, colors } = await load(params);
+  const { lang, path, kit, model, brand, category, materials, finishes, color, style } = await load(params);
   const t = getDictionary(lang);
   const name = tr(kit.name, lang);
-  // Products that are not made for a specific vehicle have no model or brand.
-  const vehicle = model && brand && {
-    name: `${tr(brand.name, lang)} ${tr(model.name, lang)}`,
-    path: `/${category.slug}/${brand.slug}/${model.slug}`,
-    crumbs: [
-      { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
-      { name: tr(model.name, lang), path: `/${category.slug}/${brand.slug}/${model.slug}` },
-    ],
-  };
+  // Products that are not made for a specific vehicle have no model or brand, and a
+  // brand without listed models has no model page.
+  const trail = brand && model && [
+    { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
+    ...(model.wholeBrand ? [] : [{ name: tr(model.name, lang), path: `/${category.slug}/${brand.slug}/${model.slug}` }]),
+  ];
+  const vehicle = trail && { name: trail.map((c) => c.name).join(" "), path: trail[trail.length - 1].path };
+  const years = model?.yearFrom && `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
+  const images = [
+    { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
+    ...kit.installedPhotos.map((src, i) => ({
+      src,
+      alt: fill(kit.isSample ? t.product.sampleOnVehicle : t.product.onVehicle, { name: vehicle?.name ?? name, number: String(i + 1) }),
+    })),
+  ];
+  const facts = [
+    { label: t.product.designCode, value: kit.designCode },
+    { label: t.product.color, value: color && tr(color.name, lang) },
+    { label: t.filters.style, value: style && tr(style.name, lang) },
+  ].filter((fact) => fact.value);
   const crumbs = [
     { name: t.home, path: "/" },
     { name: tr(category.name, lang), path: `/${category.slug}` },
-    ...(vehicle ? vehicle.crumbs : []),
+    ...(trail ?? []),
     { name, path },
   ];
   const related = await toKitCards(await getRelatedKits(kit.slug), lang);
@@ -66,33 +77,38 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
             "@type": "Product",
             name,
             description: tr(kit.description, lang),
-            sku: kit.id,
+            sku: kit.designCode,
             inLanguage: lang,
-            image: `${siteUrl}${kitImage(colors[0].id)}`,
+            image: images.map((image) => `${siteUrl}${image.src}`),
             brand: { "@type": "Brand", name: t.brand },
-            offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) },
+            // No offer without a real price.
+            ...(kit.price === undefined ? {} : { offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) } }),
           }}
         />
         <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
         <KitConfigurator
-          name={name}
-          colors={colors.map((c) => ({ id: c.id, name: tr(c.name, lang), hex: c.hex, image: kitImage(c.id) }))}
           materials={choices(materials)}
           finishes={choices(finishes)}
-          extraImages={[
-            { src: "/images/vehicle.jpg", alt: fill(t.product.onVehicle, { name }) },
-            { src: "/images/banner.jpg", alt: fill(t.product.detail, { name }) },
-          ]}
-          labels={{ ...t.product, imageAlt: t.kit.imageAlt }}
+          images={images}
+          labels={t.product}
           intro={
             <>
               <h1 className="text-3xl md:text-5xl">{name}</h1>
+              {kit.isSample && <p className="label-caps me-2 mt-4 inline-block border-2 border-current px-3 py-1">{t.kit.sample}</p>}
               {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
               <p className="mt-5 border-t border-line pt-5 text-3xl font-bold">
                 <span className="sr-only">{t.kit.price}: </span>
-                {formatPrice(kit.price, lang)}
+                {kit.price === undefined ? t.kit.onRequest : formatPrice(kit.price, lang)}
               </p>
-              <p className="mt-1 text-sm text-muted">{t.product.priceNote}</p>
+              {kit.price !== undefined && <p className="mt-1 text-sm text-muted">{t.product.priceNote}</p>}
+              <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                {facts.map((fact) => (
+                  <div key={fact.label} className="flex gap-1.5">
+                    <dt className="text-muted">{fact.label}:</dt>
+                    <dd className="font-bold"><bdi>{fact.value}</bdi></dd>
+                  </div>
+                ))}
+              </dl>
               <p className="mt-4 text-muted">{tr(kit.description, lang)}</p>
             </>
           }
@@ -114,8 +130,12 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
                 <Link href={localePath(lang, vehicle.path)} className="font-bold underline">
                   <bdi>{vehicle.name}</bdi>
                 </Link>
-                {` · ${t.kit.years}: `}
-                <bdi>{`${model.yearFrom}–${model.yearTo ?? t.kit.present}`}</bdi>
+                {years && (
+                  <>
+                    {` · ${t.kit.years}: `}
+                    <bdi>{years}</bdi>
+                  </>
+                )}
               </p>
             </section>
           )}

@@ -26,12 +26,15 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
   const brand = brands.find((b) => b.name === brandName);
   const model = brand?.models.find((m) => m.href === href);
 
+  // The year step only exists for a model whose years are known.
+  const needsYear = Boolean(model?.years.length);
+
   return (
     <form
-      className="grid items-end gap-4 md:grid-cols-4 [&_option]:bg-white [&_option]:text-[#111]"
+      className={`grid items-end gap-4 [&_option]:bg-white [&_option]:text-[#111] ${needsYear ? "md:grid-cols-4" : "md:grid-cols-3"}`}
       onSubmit={(e) => {
         e.preventDefault();
-        if (model && year) router.push(`${model.href}?year=${year}`);
+        if (model && (year || !needsYear)) router.push(needsYear ? `${model.href}?year=${year}` : model.href);
       }}
     >
       <label>
@@ -48,13 +51,15 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
           {brand?.models.map((m) => <option key={m.href} value={m.href}>{m.name}</option>)}
         </select>
       </label>
-      <label>
-        <Step n={3}>{labels.year}</Step>
-        <select required disabled={!model} value={year} className={field} onChange={(e) => setYear(e.target.value)}>
-          <option value="">{labels.choose}</option>
-          {model?.years.map((y) => <option key={y}>{y}</option>)}
-        </select>
-      </label>
+      {needsYear && (
+        <label>
+          <Step n={3}>{labels.year}</Step>
+          <select required value={year} className={field} onChange={(e) => setYear(e.target.value)}>
+            <option value="">{labels.choose}</option>
+            {model!.years.map((y) => <option key={y}>{y}</option>)}
+          </select>
+        </label>
+      )}
       <button type="submit" className="btn h-14">{labels.submit}</button>
     </form>
   );

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 export type Option = { value: string; label: string };
-type Values = { brand: string; model: string; year: string; color: string; sort: string };
+type Values = { brand: string; model: string; year: string; color: string; style: string; sort: string };
 type Props = {
   /** Localized path of the listing, without a query. */
   action: string;
@@ -13,14 +13,15 @@ type Props = {
   models?: (Option & { brand: string })[];
   years: number[];
   colors: Option[];
-  labels: Record<"title" | "brand" | "model" | "year" | "color" | "any" | "sort" | "newest" | "priceAsc" | "priceDesc" | "apply", string>;
+  styles: Option[];
+  labels: Record<"title" | "brand" | "model" | "year" | "color" | "style" | "any" | "sort" | "newest" | "priceAsc" | "priceDesc" | "apply", string>;
   close: string;
 };
 
 const field = "mt-2 block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
 
 /** A plain GET form, so it also works before JavaScript loads. */
-function FilterForm({ action, values, brands, models, years, colors, labels, className, onApply }: Props & { className: string; onApply?: () => void }) {
+function FilterForm({ action, values, brands, models, years, colors, styles, labels, className, onApply }: Props & { className: string; onApply?: () => void }) {
   const router = useRouter();
   const [brand, setBrand] = useState(values.brand);
 
@@ -54,7 +55,8 @@ function FilterForm({ action, values, brands, models, years, colors, labels, cla
       {/* Remounts with the brand, so a model of another brand cannot stay selected. */}
       {models && <div key={brand} className="flex min-w-0 flex-1">{select("model", labels.model, models.filter((m) => !brand || m.brand === brand))}</div>}
       {years.length > 0 && select("year", labels.year, years.map((y) => ({ value: String(y), label: String(y) })))}
-      {select("color", labels.color, colors)}
+      {colors.length > 0 && select("color", labels.color, colors)}
+      {styles.length > 0 && select("style", labels.style, styles)}
       {select("sort", labels.sort, [
         { value: "newest", label: labels.newest },
         { value: "price-asc", label: labels.priceAsc },
@@ -68,7 +70,7 @@ function FilterForm({ action, values, brands, models, years, colors, labels, cla
 export function Filters(props: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
-  const active = [props.values.brand, props.values.model, props.values.year, props.values.color].filter(Boolean).length;
+  const active = [props.values.brand, props.values.model, props.values.year, props.values.color, props.values.style].filter(Boolean).length;
 
   return (
     <>

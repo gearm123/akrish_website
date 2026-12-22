@@ -41,7 +41,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   // One entry per brand, with its models from every vehicle type.
   const finder = new Map<string, FinderBrand>();
-  for (const brand of (await getNavTree(lang)).flatMap((c) => c.brands)) {
+  for (const brand of (await getNavTree(lang)).flatMap((c) => c.brands).filter((b) => b.models.length > 0)) {
     const entry = finder.get(brand.name) ?? { name: brand.name, models: [] };
     entry.models.push(...brand.models);
     finder.set(brand.name, entry);
