@@ -47,6 +47,9 @@ export const en: Dictionary = {
   },
   threeD: { title: "Design in 3D", text: "Placeholder text: soon you will colour your kit on a 3D model.", soon: "Coming soon" },
   media: {
+    stockTitle: "Our videos",
+    stockEyebrow: "From TikTok",
+    stockVideo: "Video {number}",
     realTitle: "Real installs",
     realEyebrow: "From our customers",
     play: "Play video: {title}",

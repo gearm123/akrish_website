@@ -1,9 +1,11 @@
 // Temporary photos for the home page until the business's own replace them.
 //   npm run temp-images -- search   candidates from Pexels, with a contact sheet per query
-//   npm run temp-images -- save     writes the photos chosen in data/temp-picks.json
+//   npm run temp-images -- save     writes the photos chosen in data/temp-picks.json (no key needed)
 // A pick is { "id": <Pexels id> } or { "screen": "<file in media-source/screens>",
 // "box": [left, top, width, height] }, either with an optional "position" for the crop.
-// The key is read from PEXELS_API_KEY (.env.local) and is used only here.
+// "zoom" (above 1) moves in on a small vehicle, around "focus": [x, y] as fractions.
+// The key is read from PEXELS_API_KEY (.env.local) and is used only by search.
+// "shows" names the vehicle model in the photo; its kit card may then keep the model's name.
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -104,16 +106,29 @@ async function save() {
     if (used.has(from)) throw new Error(`${slot} repeats the photo of ${used.get(from)}`);
     used.set(from, slot);
     const [, width, height] = slots[slot];
-    let input, source, photographer;
+    let input, source, photographer, licence;
     if (pick.screen) {
       const [left, top, w, h] = pick.box;
       input = await sharp(join(root, "media-source", "screens", pick.screen)).extract({ left, top, width: w, height: h }).toBuffer();
-      [source, photographer] = [`screenshot ${pick.screen}`, "the business"];
+      [source, photographer, licence] = [`screenshot ${pick.screen}`, "the business", "own"];
     } else {
-      const photo = index[pick.id];
-      if (!photo) throw new Error(`${slot}: run search first; photo ${pick.id} is unknown`);
+      // A photo picked by hand is fetched by its id; only search results know the photographer.
+      const photo = index[pick.id] ?? {
+        url: `https://www.pexels.com/photo/${pick.id}/`,
+        file: `https://images.pexels.com/photos/${pick.id}/pexels-photo-${pick.id}.jpeg`,
+      };
       input = Buffer.from(await (await get(`${photo.file}?auto=compress&cs=tinysrgb&w=2000`)).arrayBuffer());
-      [source, photographer] = [photo.url, photo.photographer];
+      [source, photographer, licence] = [photo.url, photo.photographer, "Pexels License (https://www.pexels.com/license/)"];
+    }
+    if (pick.zoom) {
+      const full = await sharp(input).metadata();
+      const [x, y] = pick.focus ?? [0.5, 0.5];
+      const w = Math.floor(full.width / pick.zoom);
+      const h = Math.floor(full.height / pick.zoom);
+      const inside = (value, max) => Math.max(0, Math.min(max, Math.round(value)));
+      input = await sharp(input)
+        .extract({ left: inside(x * full.width - w / 2, full.width - w), top: inside(y * full.height - h / 2, full.height - h), width: w, height: h })
+        .toBuffer();
     }
     // Crop to the slot's shape at the size the photo allows: never enlarged.
     const meta = await sharp(input).metadata();
@@ -122,13 +137,13 @@ async function save() {
       .resize(Math.floor(width * scale), Math.floor(height * scale), { fit: "cover", position: pick.position ?? "centre" })
       .webp({ quality: 80 })
       .toFile(join(out, `${slot}.webp`));
-    images[slot] = { src: `/images/temp/${slot}.webp`, source, photographer };
+    images[slot] = { src: `/images/temp/${slot}.webp`, source, licence, ...(photographer ? { photographer } : {}), ...(pick.shows ? { shows: pick.shows } : {}) };
   }
   await writeFile(join(root, "data", "temp-images.json"), `${JSON.stringify(images, null, 2)}\n`);
-  const rows = Object.entries(images).map(([slot, i]) => `| ${slot} | ${i.source} | ${i.photographer.replaceAll("|", "/")} |`);
+  const rows = Object.entries(images).map(([slot, i]) => `| ${slot} | ${i.source} | ${i.licence} |`);
   await writeFile(
     join(root, "TEMP_IMAGES.md"),
-    `# Temporary images\n\nTo be replaced by the business's own photos. The live build fails while any is in use.\n\n| Slot | Source | Photographer |\n| --- | --- | --- |\n${rows.join("\n")}\n`,
+    `# Temporary images\n\nTo be replaced by the business's own photos. The live build fails while any is in use.\n\n| Slot | Source | Licence |\n| --- | --- | --- |\n${rows.join("\n")}\n`,
   );
   const empty = Object.keys(slots).filter((slot) => !images[slot] && !skip.has(slot));
   console.log(`Saved ${rows.length}.${empty.length ? ` Without a photo: ${empty.join(", ")}` : ""}`);

@@ -45,6 +45,9 @@ export const he = {
   },
   threeD: { title: "מעצבים בתלת-ממד", text: "טקסט זמני: בקרוב תוכלו לצבוע את הערכה על דגם תלת-ממדי.", soon: "בקרוב" },
   media: {
+    stockTitle: "הסרטונים שלנו",
+    stockEyebrow: "מטיקטוק",
+    stockVideo: "סרטון {number}",
     realTitle: "התקנות מהשטח",
     realEyebrow: "מהלקוחות",
     play: "ניגון הסרטון: {title}",

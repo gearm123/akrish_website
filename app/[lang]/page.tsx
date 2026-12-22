@@ -11,7 +11,7 @@ import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories } from "@/lib/catalog";
 import { social } from "@/data/site-media";
 import { homeTiles } from "@/data/home-tiles";
-import { getFeaturedKits, getRecentWork, homeMedia } from "@/lib/home";
+import { getFeaturedKits, getRecentWork, homeMedia, withStockPhoto } from "@/lib/home";
 import { tempImage } from "@/lib/temp";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
 import { getInstallCards, getRealInstallCards, sameAs } from "@/lib/media";
@@ -36,12 +36,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const t = getDictionary(lang);
   const categories = await getCategories();
   const { kits, realCount } = await getFeaturedKits();
-  // Before launch, sample kits show a temporary photo in place of their flat colour.
   const perType: Record<string, number> = {};
   const featured = (await toKitCards(kits, lang)).map((card, i) => {
     const n = (perType[card.categoryId] = (perType[card.categoryId] ?? 0) + 1);
-    const src = kits[i].isSample && tempImage(`kit-${card.categoryId}-${n}`);
-    return src ? { ...card, image: { src, alt: "" } } : card;
+    return withStockPhoto(card, kits[i], `kit-${card.categoryId}-${n}`);
   });
   const tabs = categories
     .map((c) => ({ id: c.id, name: tr(c.name, lang), kits: featured.filter((k) => k.categoryId === c.id) }))
@@ -56,6 +54,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const threeDPhoto = homeMedia.threeD ?? tempImage("3d") ?? placeholderFor("/images/guide.jpg");
   const installs = await getInstallCards(lang);
   const realInstalls = getRealInstallCards(lang);
+  const stockInstalls = realInstalls.some((card) => card.isStock);
   const profiles = sameAs();
 
   // One entry per brand, with its models from every vehicle type.
@@ -226,8 +225,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   labels={t.media}
                   heading={
                     <div>
-                      <h2 id="real" className="text-2xl">{t.media.realTitle}</h2>
-                      <p className="text-sm text-muted">{t.media.realEyebrow}</p>
+                      <h2 id="real" className="text-2xl">{stockInstalls ? t.media.stockTitle : t.media.realTitle}</h2>
+                      <p className="text-sm text-muted">{stockInstalls ? t.media.stockEyebrow : t.media.realEyebrow}</p>
                     </div>
                   }
                   action={
