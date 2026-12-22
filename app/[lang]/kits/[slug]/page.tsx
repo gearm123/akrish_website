@@ -5,12 +5,16 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
-import { getKitDetails, getKits, getRelatedKits } from "@/lib/catalog";
+import { Swatches } from "@/components/Swatches";
+import { getKitDetails, getKits, getRelatedKits, modelYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList } from "@/lib/jsonld";
 import { defaultCurrency, formatPrice } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
-import { toKitCards } from "@/lib/view";
+import { kitPhoto, showsModel } from "@/lib/stock";
+import { getSiblings, toKitCards } from "@/lib/view";
+
+const textures = ["white", "chrome", "holographic"];
 
 async function load(params: PageProps<"/[lang]/kits/[slug]">["params"]) {
   const { lang, slug } = await params;
@@ -46,13 +50,18 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
   ];
   const vehicle = trail && { name: trail.map((c) => c.name).join(" "), path: trail[trail.length - 1].path };
   const years = model?.yearFrom && `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
-  const images = [
+  const own = [
     { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
     ...kit.installedPhotos.map((src, i) => ({
       src,
       alt: fill(kit.isSample ? t.product.sampleOnVehicle : t.product.onVehicle, { name: vehicle?.name ?? name, number: String(i + 1) }),
+      cover: true,
     })),
   ];
+  // Before launch one temporary photo stands in for a sample kit's placeholder pictures.
+  const photo = await kitPhoto(kit);
+  const images = photo ? [{ src: photo.src, alt: fill(t.kit.sampleAlt, { name }), cover: true }] : own;
+  const colors = await getSiblings(kit, lang);
   const facts = [
     { label: t.product.designCode, value: kit.designCode },
     { label: t.product.color, value: color && tr(color.name, lang) },
@@ -64,12 +73,13 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
     ...(trail ?? []),
     { name, path },
   ];
-  const related = await toKitCards(await getRelatedKits(kit.slug), lang);
+  const related = await toKitCards(await getRelatedKits(kit.slug, 3), lang);
   const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
 
   return (
     <div className="light">
-    <div className="wrap py-10 md:py-14">
+      {/* Wider than the other pages, so the picture can take over half the screen. */}
+      <div className="w-full px-4 py-6 md:px-10 md:py-10 lg:px-[50px]">
         <JsonLd data={breadcrumbList(lang, crumbs)} />
         <JsonLd
           data={{
@@ -79,25 +89,29 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
             description: tr(kit.description, lang),
             sku: kit.designCode,
             inLanguage: lang,
-            image: images.map((image) => `${siteUrl}${image.src}`),
+            image: own.map((image) => `${siteUrl}${image.src}`),
             brand: { "@type": "Brand", name: t.brand },
             // No offer without a real price.
             ...(kit.price === undefined ? {} : { offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) } }),
           }}
         />
-        <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
+        <div className="mb-6">
+          <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
+        </div>
         <KitConfigurator
           kit={{ slug: kit.slug, designCode: kit.designCode, color: kit.colorGroup }}
-          materials={choices(materials)}
+          materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
           images={images}
-          labels={{ ...t.product, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease }}
+          years={model ? modelYears(model) : []}
+          isIllustration={photo && !showsModel(kit, photo)}
+          labels={{ ...t.product, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease }}
           intro={
             <>
               <h1 className="text-3xl md:text-5xl">{name}</h1>
               {kit.isSample && <p className="label-caps me-2 mt-4 inline-block border-2 border-current px-3 py-1">{t.kit.sample}</p>}
               {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
-              <p className="mt-5 border-t border-line pt-5 text-3xl font-bold">
+              <p className="mt-4 border-t border-line pt-4 text-3xl font-bold">
                 <span className="sr-only">{t.kit.price}: </span>
                 {kit.price === undefined ? t.kit.onRequest : formatPrice(kit.price, lang)}
               </p>
@@ -110,11 +124,17 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
                   </div>
                 ))}
               </dl>
-              <p className="mt-4 text-muted">{tr(kit.description, lang)}</p>
+              {colors.length > 0 && (
+                <div className="mt-4">
+                  <h2 className="label-caps mb-2 font-sans">{t.product.color}</h2>
+                  <Swatches colors={colors} label={t.kit.colors} large />
+                </div>
+              )}
             </>
           }
         >
           <p className="mt-3 text-sm font-bold">{t.product.supply}</p>
+          <p className="mt-6 text-muted">{tr(kit.description, lang)}</p>
           {[
             { title: t.product.includesTitle, text: t.product.includesText },
             { title: t.product.installTitle, text: t.product.installText },
@@ -156,7 +176,7 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
         </KitConfigurator>
 
         {related.length > 0 && (
-          <section className="mt-16">
+          <section className="mx-auto mt-16 max-w-[88.75rem]">
             <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.product.related}</h2>
             <KitGrid kits={related} labels={t.kit} />
           </section>

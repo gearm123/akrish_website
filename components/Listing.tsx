@@ -1,15 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
-import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
+import { fill, getDictionary, kitCount, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
 import type { Lang } from "@/lib/types";
 import { toKitCards } from "@/lib/view";
-import { Breadcrumbs } from "./Breadcrumbs";
 import { Filters } from "./Filters";
 import { JsonLd } from "./JsonLd";
 import { KitGrid } from "./KitGrid";
+import { PageBanner } from "./PageBanner";
 import { Pagination } from "./Pagination";
 
 type Props = {
@@ -17,7 +18,10 @@ type Props = {
   title: string;
   description: string;
   crumbs: Crumb[];
+  banner?: string;
   links?: { title: string; items: { name: string; href: string }[] };
+  /** Large photo links, on the category page. */
+  tiles?: { title: string; items: { name: string; href: string; image?: string; count?: string }[] };
   /** Unlocalized path of this page. */
   path: string;
   scope: Pick<KitFilter, "categoryId" | "brandId" | "modelId">;
@@ -25,7 +29,7 @@ type Props = {
 };
 
 /** Shared layout of the category, brand and model pages. */
-export async function Listing({ lang, title, description, crumbs, links, path, scope, query }: Props) {
+export async function Listing({ lang, title, description, crumbs, banner, links, tiles, path, scope, query }: Props) {
   const t = getDictionary(lang);
   const action = localePath(lang, path);
 
@@ -60,15 +64,49 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
   const hasStock = isFiltered(applied) || kits.length > 0;
 
   return (
-    <div className="light">
+    <>
+      <JsonLd data={breadcrumbList(lang, crumbs)} />
+      <PageBanner
+        lang={lang}
+        crumbs={crumbs}
+        breadcrumbsLabel={t.breadcrumbs}
+        title={title}
+        badge={stock.length > 0 ? kitCount(stock.length, lang) : undefined}
+        text={description}
+        image={banner}
+      />
+      <div className="light">
       <div className="wrap py-10 md:py-14">
-        <JsonLd data={breadcrumbList(lang, crumbs)} />
-        <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
-        <h1 className="mt-6 text-3xl md:text-5xl">{title}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted">{description}</p>
+        {tiles && tiles.items.length > 0 && (
+          <section className="mb-12">
+            <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{tiles.title}</h2>
+            <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3">
+              {tiles.items.map((tile) => (
+                <li key={tile.href}>
+                  <Link href={tile.href} className="notch dark-texture group relative isolate flex aspect-[4/3] items-end overflow-hidden bg-[#101014] text-white">
+                    {tile.image && (
+                      <Image
+                        src={tile.image}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1520px) 462px, (min-width: 1024px) 33vw, 50vw"
+                        className="-z-20 object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                      />
+                    )}
+                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/25 to-transparent" />
+                    <span className="block min-w-0 p-3 md:p-5">
+                      {tile.count && <span className="label-caps mb-1 block text-[0.625rem] text-white/80">{tile.count}</span>}
+                      <span className="font-heading block text-xl font-black uppercase leading-tight md:text-3xl">{tile.name}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {links && links.items.length > 0 && (
-          <section className="mt-8">
+          <section className="mb-10">
             <h2 className="label-caps font-sans">{links.title}</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
               {links.items.map((item) => (
@@ -82,7 +120,7 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
           </section>
         )}
 
-        <section className="mt-10">
+        <section>
           <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.listing.kits}</h2>
           {hasStock ? (
             <>
@@ -137,6 +175,7 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
           )}
         </section>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

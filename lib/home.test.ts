@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { recentWork } from "@/data/recent-work";
 import { models } from "@/data/vehicles";
-import { getFeaturedKits, getRecentWork, withStockPhoto } from "./home";
-import { toKitCards } from "./view";
+import { getKits } from "./catalog";
+import { getFeaturedKits, getRecentWork } from "./home";
+import { kitPhoto } from "./stock";
+import { toKitCards, withStockPhoto } from "./view";
 
 describe("featured kits", () => {
   it("fills every tab with four and counts no samples", async () => {
@@ -39,11 +41,18 @@ describe("recent work", () => {
 describe("kit cards with a temporary photo", () => {
   it("name a vehicle model only when the photo shows it", async () => {
     const kit = (await getFeaturedKits()).kits.find((k) => k.modelId === "maverick-x3")!;
-    const [card] = await toKitCards([kit], "en");
-    const other = withStockPhoto(card, kit, "x", () => ({ src: "/stock.webp" }));
+    const [card] = await toKitCards([{ ...kit, isSample: false }], "en");
+    const other = withStockPhoto(card, kit, { src: "/stock.webp" });
     expect(other).toMatchObject({ image: { src: "/stock.webp" }, vehicle: undefined });
     expect(other.name).not.toContain("Maverick");
-    expect(withStockPhoto(card, kit, "x", () => ({ src: "/stock.webp", shows: "maverick-x3" })).name).toBe(card.name);
-    expect(withStockPhoto(card, kit, "x", () => undefined)).toBe(card);
+    expect(withStockPhoto(card, kit, { src: "/stock.webp", shows: "maverick-x3" }).name).toBe(card.name);
+    expect(withStockPhoto(card, kit, undefined)).toBe(card);
+  });
+
+  it("give every sample kit its own photo", async () => {
+    const samples = (await getKits()).filter((kit) => kit.isSample);
+    const photos = await Promise.all(samples.map(async (kit) => (await kitPhoto(kit))?.src));
+    expect(photos).not.toContain(undefined);
+    expect(new Set(photos).size).toBe(samples.length);
   });
 });

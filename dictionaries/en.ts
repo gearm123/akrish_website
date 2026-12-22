@@ -79,6 +79,7 @@ export const en: Dictionary = {
   work: { eyebrow: "From the workshop", title: "Recent work", alt: "Graphic kit on a {vehicle}", stockEyebrow: "Ideas for your ride", stockTitle: "Inspiration" },
   follow: { cta: "Our TikTok" },
   otherTypes: "More types",
+  kitCountOne: "1 kit",
   kitCount: "{count} kits",
   footer: {
     contact: "Contact",
@@ -129,7 +130,7 @@ export const en: Dictionary = {
     clear: "Clear filters",
   },
   filters: {
-    title: "Filter and sort",
+    title: "Filter",
     brand: "Brand",
     model: "Model",
     year: "Year",
@@ -148,6 +149,11 @@ export const en: Dictionary = {
     color: "Colour",
     gallery: "Image gallery",
     showImage: "Image {number}",
+    colorChange: "Colour changes",
+    colorChangeHint: "For example: red instead of blue",
+    lettering: "Logo, name or number",
+    chooseYear: "Choose a year",
+    illustration: "Illustration photo",
     onVehicle: "{name} with a kit installed, photo {number}",
     sampleOnVehicle: "Placeholder photo {number} of {name}",
     designCode: "Design code",

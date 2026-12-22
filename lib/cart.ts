@@ -5,15 +5,28 @@ export type CartItem = {
   color?: string;
   material?: string;
   finish?: string;
+  /** The model year of the customer's vehicle. */
+  year?: number;
+  /** Colours to change in the design, in the customer's words. */
+  colorChange?: string;
+  /** Logo, name or number to add. */
+  lettering?: string;
   quantity: number;
 };
 
 export const maxQuantity = 99;
 export const maxLines = 50;
 
-/** Two items with the same options are one line. */
-export const itemKey = (item: Omit<CartItem, "quantity">) =>
-  [item.slug, item.designCode, item.color, item.material, item.finish].map((part) => part ?? "").join("|");
+export const maxColorChange = 200;
+export const maxLettering = 100;
+
+/** Two items with the same options are one line. The last three parts appear only when given. */
+export const itemKey = (item: Omit<CartItem, "quantity">) => {
+  const extra = [item.year, item.colorChange, item.lettering];
+  return [item.slug, item.designCode, item.color, item.material, item.finish, ...(extra.some(Boolean) ? extra : [])]
+    .map((part) => part ?? "")
+    .join("|");
+};
 
 const clamp = (quantity: number) => Math.min(maxQuantity, Math.max(1, Math.trunc(quantity) || 1));
 
@@ -51,7 +64,7 @@ export function totals(items: CartItem[], priceOf: (key: string) => number | und
 /** Whatever is in storage, or arrives at the server, may be old or edited by hand. */
 export function toItems(value: unknown): CartItem[] {
   if (!Array.isArray(value)) return [];
-  const text = (v: unknown) => (typeof v === "string" && v.length <= 100 ? v : undefined);
+  const text = (v: unknown, max = 100) => (typeof v === "string" && v.length <= max ? v.trim() || undefined : undefined);
   return value.slice(0, maxLines).reduce<CartItem[]>((items, entry) => {
     const slug = text(entry?.slug);
     const designCode = text(entry?.designCode);
@@ -62,6 +75,9 @@ export function toItems(value: unknown): CartItem[] {
       color: text(entry.color),
       material: text(entry.material),
       finish: text(entry.finish),
+      year: Number.isInteger(entry.year) && entry.year >= 1950 && entry.year <= 2100 ? entry.year : undefined,
+      colorChange: text(entry.colorChange, maxColorChange),
+      lettering: text(entry.lettering, maxLettering),
       quantity: clamp(Number(entry.quantity)),
     });
   }, []);

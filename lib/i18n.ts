@@ -2,6 +2,12 @@ import { en } from "@/dictionaries/en";
 import { he, type Dictionary } from "@/dictionaries/he";
 import type { Lang, Localized } from "./types";
 
+/** "3 kits", with its own wording for one. */
+export const kitCount = (count: number, lang: Lang) => {
+  const t = getDictionary(lang);
+  return count === 1 ? t.kitCountOne : fill(t.kitCount, { count: String(count) });
+};
+
 export const langs: Lang[] = ["he", "en"];
 export const isLang = (value: string): value is Lang => (langs as string[]).includes(value);
 export const getDictionary = (lang: Lang): Dictionary => (lang === "en" ? en : he);

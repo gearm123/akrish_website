@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
-import { addItem } from "@/lib/cart";
+import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
 import { QuantityInput } from "./CartContents";
@@ -11,11 +11,15 @@ export type Choice = { id: string; name: string };
 type Props = {
   /** What goes into the cart besides the choices made here. */
   kit: { slug: string; designCode: string; color?: string };
-  materials: Choice[];
+  materials: (Choice & { texture?: string })[];
   finishes: Choice[];
-  /** The flat kit first, then installed photos. */
-  images: { src: string; alt: string }[];
-  labels: { material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string };
+  /** Model years, newest first. Empty while unknown, and then there is no year to choose. */
+  years: number[];
+  /** The kit first, then installed photos. `cover` marks a photo; flat artwork is shown whole. */
+  images: { src: string; alt: string; cover?: boolean }[];
+  labels: { year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; illustration: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string };
+  /** A temporary photo that is not of this vehicle. */
+  isIllustration?: boolean;
   /** Server-rendered text above and below the selectors. */
   intro: ReactNode;
   children: ReactNode;
@@ -24,23 +28,34 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, materials, finishes, images, labels, intro, children }: Props) {
+export function KitConfigurator({ kit, materials, finishes, years, images, labels, isIllustration, intro, children }: Props) {
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
   const [view, setView] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [year, setYear] = useState("");
+  const [colorChange, setColorChange] = useState("");
+  const [lettering, setLettering] = useState("");
 
   function add() {
-    updateCart((items) => addItem(items, { ...kit, material, finish, quantity }));
+    updateCart((items) => addItem(items, {
+      ...kit,
+      material,
+      finish,
+      year: Number(year) || undefined,
+      colorChange: colorChange.trim() || undefined,
+      lettering: lettering.trim() || undefined,
+      quantity,
+    }));
     openCart();
   }
-  // The flat artwork is shown whole; photos fill the frame.
-  const fit = (index: number) => (index === 0 ? "object-contain" : "object-cover");
+  const fit = (index: number) => (images[index].cover ? "object-cover" : "object-contain");
+  const textField = "mt-2 block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
 
   function group(legend: string, field: string, choices: Choice[], selected: string | undefined, onSelect: (id: string) => void) {
     if (choices.length === 0) return null;
     return (
-      <fieldset className="mt-6">
+      <fieldset className="mt-4">
         <legend className="label-caps mb-2">{legend}</legend>
         <div className="flex flex-wrap gap-2">
           {choices.map((c) => (
@@ -55,10 +70,10 @@ export function KitConfigurator({ kit, materials, finishes, images, labels, intr
   }
 
   return (
-    <div className="mt-6 grid gap-8 md:grid-cols-2">
-      <div className="min-w-0 self-start">
+    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+      <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+1rem)]">
         {/* The box keeps its shape, so switching pictures moves nothing. */}
-        <div className="notch relative aspect-[4/3] overflow-hidden bg-panel">
+        <div className="relative aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] w-full overflow-hidden border border-line bg-white">
           <Image
             key={view}
             src={images[view].src}
@@ -66,12 +81,12 @@ export function KitConfigurator({ kit, materials, finishes, images, labels, intr
             fill
             loading="eager"
             fetchPriority="high"
-            sizes="(min-width: 1440px) 664px, (min-width: 768px) 50vw, 100vw"
+            sizes="(min-width: 768px) 60vw, 100vw"
             className={fit(view)}
           />
         </div>
         {images.length > 1 && (
-          <ul aria-label={labels.gallery} className="mt-3 grid grid-cols-4 gap-3">
+          <ul aria-label={labels.gallery} className="mt-3 grid grid-cols-5 gap-3">
             {images.map((image, i) => (
               <li key={image.src}>
                 <button
@@ -81,19 +96,60 @@ export function KitConfigurator({ kit, materials, finishes, images, labels, intr
                   onClick={() => setView(i)}
                   className="relative block aspect-[4/3] w-full border-2 border-transparent bg-panel aria-pressed:border-paper"
                 >
-                  <Image src={image.src} alt="" fill sizes="(min-width: 1440px) 157px, (min-width: 768px) 12vw, 25vw" className={fit(i)} />
+                  <Image src={image.src} alt="" fill sizes="(min-width: 768px) 12vw, 20vw" className={fit(i)} />
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-3 text-sm text-muted">{labels.preview}</p>
+        <p className="mt-3 text-sm text-muted">
+          {isIllustration && <strong className="me-1">{labels.illustration}.</strong>}
+          {labels.preview}
+        </p>
       </div>
       <div className="min-w-0">
         {intro}
-        {group(labels.material, "material", materials, material, setMaterial)}
+        {materials.length > 0 && (
+          <fieldset className="mt-4">
+            <legend className="label-caps mb-2">{labels.material}</legend>
+            <div className="flex flex-wrap gap-3">
+              {materials.map((m) => (
+                <label key={m.id} className="w-16 cursor-pointer text-center text-sm">
+                  <input type="radio" name="material" value={m.id} checked={m.id === material} onChange={() => setMaterial(m.id)} className="peer sr-only" />
+                  <span className="block rounded-[3px] border-2 border-transparent p-0.5 peer-checked:border-paper peer-focus-visible:outline-3 peer-focus-visible:outline-(--color-focus)">
+                    {m.texture ? (
+                      // A tiny local SVG: nothing for the image optimizer to do.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={m.texture} alt="" width={60} height={60} className="aspect-square w-full border border-black/15" />
+                    ) : (
+                      <span className="block aspect-square w-full bg-panel" />
+                    )}
+                  </span>
+                  <span className="mt-1 block peer-checked:font-bold">{m.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {group(labels.finish, "finish", finishes, finish, setFinish)}
-        <div className="mt-8 flex gap-3">
+        {years.length > 0 && (
+          <label className="mt-4 block">
+            <span className="label-caps">{labels.year}</span>
+            <select value={year} onChange={(e) => setYear(e.target.value)} className={textField}>
+              <option value="">{labels.chooseYear}</option>
+              {years.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="mt-4 block">
+          <span className="label-caps">{labels.colorChange}</span>
+          <input type="text" value={colorChange} maxLength={maxColorChange} placeholder={labels.colorChangeHint} onChange={(e) => setColorChange(e.target.value)} className={textField} />
+        </label>
+        <label className="mt-3 block">
+          <span className="label-caps">{labels.lettering}</span>
+          <input type="text" value={lettering} maxLength={maxLettering} onChange={(e) => setLettering(e.target.value)} className={textField} />
+        </label>
+        <div className="mt-5 flex gap-3">
           <QuantityInput value={quantity} label={labels.quantity} labels={labels} onChange={setQuantity} />
           <button type="button" onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
             {labels.addToCart}

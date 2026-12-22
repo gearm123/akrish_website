@@ -78,6 +78,7 @@ export const he = {
   follow: { cta: "לעמוד שלנו בטיקטוק" },
   otherTypes: "עוד סוגים",
   kitCount: "{count} ערכות",
+  kitCountOne: "ערכה אחת",
   footer: {
     contact: "צרו קשר",
     phoneLabel: "טלפון",
@@ -127,7 +128,7 @@ export const he = {
     clear: "ניקוי הסינון",
   },
   filters: {
-    title: "סינון ומיון",
+    title: "סינון",
     brand: "יצרן",
     model: "דגם",
     year: "שנה",
@@ -146,6 +147,11 @@ export const he = {
     color: "צבע",
     gallery: "גלריית תמונות",
     showImage: "תמונה {number}",
+    colorChange: "שינוי צבעים",
+    colorChangeHint: "למשל: אדום במקום כחול",
+    lettering: "לוגו, שם או מספר",
+    chooseYear: "בחרו שנה",
+    illustration: "תמונה להמחשה",
     onVehicle: "{name} עם ערכה מותקנת, תמונה {number}",
     sampleOnVehicle: "תמונה זמנית של {name}, מספר {number}",
     designCode: "קוד עיצוב",

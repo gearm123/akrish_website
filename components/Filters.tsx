@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 
 export type Option = { value: string; label: string };
 type Values = { brand: string; model: string; year: string; color: string; style: string; sort: string };
@@ -18,19 +18,35 @@ type Props = {
   close: string;
 };
 
-const field = "mt-2 block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
+const field = "block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
 
-/** A plain GET form, so it also works before JavaScript loads. */
-function FilterForm({ action, values, brands, models, years, colors, styles, labels, className, onApply }: Props & { className: string; onApply?: () => void }) {
+/**
+ * A "filter" button at one end and the sort order at the other. Both are plain GET
+ * forms, and the panel is a popover, so it also opens before JavaScript loads.
+ */
+export function Filters({ action, values, brands, models, years, colors, styles, labels, close }: Props) {
   const router = useRouter();
+  const panel = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
   const [brand, setBrand] = useState(values.brand);
+  const active = [values.brand, values.model, values.year, values.color, values.style].filter(Boolean).length;
+
+  function go(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    for (const [key, value] of new FormData(event.currentTarget)) {
+      if (value && value !== "newest") params.set(key, String(value));
+    }
+    dialog.current?.hidePopover();
+    router.push(params.size ? `${action}?${params}` : action, { scroll: false });
+  }
 
   function select(name: keyof Values, label: string, options: Option[], onChange?: (value: string) => void) {
     return (
-      <label className="min-w-0 flex-1">
-        <span className="label-caps">{label}</span>
+      <label className="block">
+        <span className="label-caps mb-2 block">{label}</span>
         <select name={name} defaultValue={values[name]} className={field} onChange={(e) => onChange?.(e.target.value)}>
-          {name !== "sort" && <option value="">{labels.any}</option>}
+          <option value="">{labels.any}</option>
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </label>
@@ -38,62 +54,51 @@ function FilterForm({ action, values, brands, models, years, colors, styles, lab
   }
 
   return (
-    <form
-      action={action}
-      className={className}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const params = new URLSearchParams();
-        for (const [key, value] of new FormData(e.currentTarget)) {
-          if (value && value !== "newest") params.set(key, String(value));
-        }
-        onApply?.();
-        router.push(params.size ? `${action}?${params}` : action);
-      }}
-    >
-      {brands && select("brand", labels.brand, brands, setBrand)}
-      {/* Remounts with the brand, so a model of another brand cannot stay selected. */}
-      {models && <div key={brand} className="flex min-w-0 flex-1">{select("model", labels.model, models.filter((m) => !brand || m.brand === brand))}</div>}
-      {years.length > 0 && select("year", labels.year, years.map((y) => ({ value: String(y), label: String(y) })))}
-      {colors.length > 0 && select("color", labels.color, colors)}
-      {styles.length > 0 && select("style", labels.style, styles)}
-      {select("sort", labels.sort, [
-        { value: "newest", label: labels.newest },
-        { value: "price-asc", label: labels.priceAsc },
-        { value: "price-desc", label: labels.priceDesc },
-      ])}
-      <button type="submit" className="btn h-12 self-end">{labels.apply}</button>
-    </form>
-  );
-}
-
-export function Filters(props: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const close = () => dialog.current?.close();
-  const active = [props.values.brand, props.values.model, props.values.year, props.values.color, props.values.style].filter(Boolean).length;
-
-  return (
-    <>
-      <FilterForm {...props} className="hidden gap-3 md:flex" />
-      <div className="md:hidden">
-        <button type="button" className="btn w-full" onClick={() => dialog.current?.showModal()}>
-          {props.labels.title}
-          {active > 0 && ` (${active})`}
-        </button>
-        <dialog
-          ref={dialog}
-          aria-label={props.labels.title}
-          className="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-[min(22rem,88vw)] overflow-y-auto bg-ink px-5 py-3 text-paper"
-        >
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <p className="label-caps">{props.labels.title}</p>
-            <button type="button" aria-label={props.close} className="p-2 text-xl" onClick={close}>
-              <span aria-hidden="true">✕</span>
-            </button>
-          </div>
-          <FilterForm {...props} className="flex flex-col gap-4 py-4 *:flex-none [&>button]:self-stretch" onApply={close} />
-        </dialog>
-      </div>
-    </>
+    <div className="flex items-center justify-between gap-3">
+      <button type="button" popoverTarget={panel} className="btn h-12 cursor-pointer">
+        {labels.title}
+        {active > 0 && ` (${active})`}
+      </button>
+      <dialog
+        ref={dialog}
+        id={panel}
+        popover="auto"
+        aria-label={labels.title}
+        className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-none w-[min(22rem,88vw)] overflow-y-auto border-0 bg-ink px-5 py-3 text-paper shadow-2xl backdrop:bg-black/60"
+      >
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <p className="label-caps">{labels.title}</p>
+          <button type="button" popoverTarget={panel} popoverTargetAction="hide" aria-label={close} className="cursor-pointer p-2 text-xl">
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <form action={action} onSubmit={go} className="flex flex-col gap-4 py-4">
+          {values.sort !== "newest" && <input type="hidden" name="sort" value={values.sort} />}
+          {brands && select("brand", labels.brand, brands, setBrand)}
+          {/* Remounts with the brand, so a model of another brand cannot stay selected. */}
+          {models && <div key={brand}>{select("model", labels.model, models.filter((m) => !brand || m.brand === brand))}</div>}
+          {years.length > 0 && select("year", labels.year, years.map((y) => ({ value: String(y), label: String(y) })))}
+          {colors.length > 0 && select("color", labels.color, colors)}
+          {styles.length > 0 && select("style", labels.style, styles)}
+          <button type="submit" className="btn h-12 cursor-pointer">{labels.apply}</button>
+        </form>
+      </dialog>
+      <form action={action} onSubmit={go} className="flex items-center gap-2">
+        {(["brand", "model", "year", "color", "style"] as const).map(
+          (name) => values[name] && <input key={name} type="hidden" name={name} value={values[name]} />,
+        )}
+        <label className="flex items-center gap-2">
+          <span className="label-caps max-sm:sr-only">{labels.sort}</span>
+          <select name="sort" defaultValue={values.sort} className={field} onChange={(e) => e.currentTarget.form?.requestSubmit()}>
+            <option value="newest">{labels.newest}</option>
+            <option value="price-asc">{labels.priceAsc}</option>
+            <option value="price-desc">{labels.priceDesc}</option>
+          </select>
+        </label>
+        <noscript>
+          <button type="submit" className="btn h-12">{labels.apply}</button>
+        </noscript>
+      </form>
+    </div>
   );
 }

@@ -4,6 +4,10 @@ import { kits } from "@/data/kits";
 import { addItem, countItems, itemKey, maxQuantity, removeItem, setQuantity, toItems, totals, type CartItem } from "./cart";
 import { cartMessage, whatsappHref } from "./cart-message";
 import { quoteCart } from "./cart-quote";
+import { parse } from "./crm/schema";
+import { checkoutSchema, orderSchema } from "./crm/types";
+import { buildOrder } from "./order";
+import { termsVersion } from "./terms";
 
 const kit = kits.find((k) => k.price !== undefined && k.materialIds.length > 0)!;
 const item: CartItem = { slug: kit.slug, designCode: kit.designCode, color: kit.colorGroup, material: "white", finish: "gloss", quantity: 1 };
@@ -67,5 +71,34 @@ describe("cart quote", () => {
 
   it("keeps the cart pages out of the sitemap", async () => {
     expect((await sitemap()).filter((entry) => /\/(cart|checkout)$/.test(entry.url))).toEqual([]);
+  });
+});
+
+describe("personal texts", () => {
+  const personal: CartItem = { ...item, colorChange: "red instead of blue", lettering: "DANA 7" };
+
+  it("keeps different texts on separate lines and leaves the plain key as it was", () => {
+    expect(addItem([item], personal)).toHaveLength(2);
+    expect(itemKey(item).split("|")).toHaveLength(5);
+    expect(toItems([{ ...personal, lettering: "  DANA 7 " }])).toEqual([personal]);
+    expect(toItems([{ ...item, lettering: "x".repeat(101) }])).toEqual([item]);
+  });
+
+  it("carries the texts into the cart lines and the order", async () => {
+    const [line] = await quoteCart([personal], "en");
+    expect(line.price).toBe(kit.price);
+    expect(line.options.map((o) => o.value)).toEqual(expect.arrayContaining(["red instead of blue", "DANA 7"]));
+    const photo = (angle: "front" | "rear") => ({ uploadId: angle, angle, fileName: "a.jpg", contentType: "image/jpeg" as const, size: 1 });
+    const checkout = parse(checkoutSchema, {
+      idempotencyKey: "0123456789abcdef", language: "en", items: [personal], delivery: { method: "pickup" },
+      customer: { name: "Test Person", phone: "050-123-4567", email: "t@example.com" },
+      photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion,
+    });
+    const order = parse(orderSchema, await buildOrder(checkout));
+    expect(order.items[0]).toMatchObject({ colorChange: "red instead of blue", lettering: "DANA 7" });
+  });
+
+  it("refuses a year the vehicle is not known to have", async () => {
+    expect(await quoteCart([{ ...item, year: 2001 }], "en")).toEqual([]);
   });
 });

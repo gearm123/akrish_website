@@ -36,8 +36,24 @@ const kits = {
   "e-scooters": ["electric scooter"],
   "jet-skis": ["jet ski"],
   kids: ["kids ride on atv", "kids dirt bike"],
+  "vehicle-branding": ["white delivery van"],
+  "boat-mats": ["teak boat deck"],
+  accessories: ["heat gun car wrapping tools"],
 };
-for (const [type, queries] of Object.entries(kits)) for (let n = 1; n <= 4; n++) add(`kit-${type}-${n}`, 800, 600, ...queries);
+// One slot per sample kit of the type, in design code order.
+const kitCount = { "off-road": 7, atv: 6, "vehicle-branding": 2, "boat-mats": 2, accessories: 2 };
+for (const [type, queries] of Object.entries(kits)) for (let n = 1; n <= (kitCount[type] ?? 4); n++) add(`kit-${type}-${n}`, 800, 600, ...queries);
+// Page banners of the category pages.
+for (const [type, queries] of Object.entries(kits)) add(`banner-${type}`, 1920, 640, ...queries);
+// Brand tiles of the category pages, also the banners of brand and model pages.
+const brands = {
+  "off-road": ["can-am", "polaris", "arctic-cat", "cfmoto", "yamaha", "kawasaki"],
+  atv: ["yamaha", "polaris", "suzuki", "tom-ride"],
+  motorcycles: ["kawasaki", "yamaha", "ktm", "suzuki", "husqvarna", "gasgas", "surron", "talaria"],
+  scooters: ["yamaha", "honda", "vespa"],
+  "jet-skis": ["sea-doo", "yamaha", "kawasaki"],
+};
+for (const [type, list] of Object.entries(brands)) for (const brand of list) add(`brand-${type}-${brand}`, 1600, 1200, `${brand.replace("-", " ")} ${type}`);
 for (let n = 1; n <= 3; n++) add(`guide-${n}`, 960, 540, "car wrapping vinyl");
 // In the order of realInstalls in data/site-media.ts.
 ["jet ski", "jet ski", "atv quad", "atv quad", "jet ski", "motocross", "can-am maverick", "jet ski"].forEach((query, i) =>

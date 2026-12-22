@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
-import { getBrands, getCategories, getCategory, getKits } from "@/lib/catalog";
-import { getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
+import { homeMedia } from "@/lib/home";
+import { getDictionary, hasEnglish, isLang, kitCount, localePath, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
+import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]">["params"]) {
   const { lang, category: slug } = await params;
@@ -32,9 +34,10 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps<"/[lang]/[category]">) {
-  const { lang, category } = await load(params);
+  const { lang, category, kits } = await load(params);
   const t = getDictionary(lang);
   const brands = await getBrands(category.id);
+  const modelBrand = new Map((await getModels({ categoryId: category.id })).map((m) => [m.id, m.brandId]));
 
   return (
     <Listing
@@ -45,9 +48,18 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
         { name: t.home, path: "/" },
         { name: tr(category.name, lang), path: `/${category.slug}` },
       ]}
-      links={{
+      banner={homeMedia.categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
+      tiles={{
         title: t.listing.brands,
-        items: brands.map((b) => ({ name: tr(b.name, lang), href: localePath(lang, `/${category.slug}/${b.slug}`) })),
+        items: brands.map((b) => {
+          const count = kits.filter((kit) => modelBrand.get(kit.modelId ?? "") === b.id).length;
+          return {
+            name: tr(b.name, lang),
+            href: localePath(lang, `/${category.slug}/${b.slug}`),
+            image: tempImage(`brand-${category.slug}-${b.slug}`),
+            count: count > 0 ? kitCount(count, lang) : undefined,
+          };
+        }),
       }}
       path={`/${category.slug}`}
       scope={{ categoryId: category.id }}

@@ -5,6 +5,7 @@ import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib
 import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
+import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
   const { lang, category: categorySlug, brand: brandSlug, model: modelSlug } = await params;
@@ -72,6 +73,7 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
         { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
         { name: tr(model.name, lang), path },
       ]}
+      banner={tempImage(`brand-${category.slug}-${brand.slug}`)}
       path={path}
       scope={{ modelId: model.id, categoryId: category.id, brandId: brand.id }}
       query={await parseQuery(searchParams)}

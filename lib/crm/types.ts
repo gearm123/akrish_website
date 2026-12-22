@@ -1,4 +1,5 @@
 /** Everything the site and the CRM exchange. Documented for the CRM in docs/CRM_API.md. */
+import { maxColorChange, maxLettering } from "../cart";
 import { styleIds } from "../types";
 import { bool, list, literal, num, object, oneOf, optional, refine, text, textRecord, type Infer, type Schema } from "./schema";
 
@@ -65,6 +66,9 @@ export const cartChoiceSchema = object({
   color: optional(id),
   material: optional(id),
   finish: optional(id),
+  year: optional(num({ min: 1950, max: 2100, int: true })),
+  colorChange: optional(text({ max: maxColorChange })),
+  lettering: optional(text({ max: maxLettering })),
   quantity,
 });
 export type CartChoice = Infer<typeof cartChoiceSchema>;
@@ -92,6 +96,10 @@ export const orderItemSchema = object({
   color: optional(namedChoice),
   material: optional(namedChoice),
   finish: optional(namedChoice),
+  year: optional(num({ min: 1950, max: 2100, int: true })),
+  /** Plain text from the customer. */
+  colorChange: optional(text({ max: maxColorChange })),
+  lettering: optional(text({ max: maxLettering })),
   quantity,
   /** Omitted for kits sold by quote. */
   price: optional(unitPriceSchema),

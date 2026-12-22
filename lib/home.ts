@@ -6,9 +6,8 @@ import { brands, models } from "@/data/vehicles";
 import { getKits } from "./catalog";
 import { localePath, tr } from "./i18n";
 import { placeholderFor, siteLive } from "./seo";
-import { tempEntry, tempImage } from "./temp";
-import type { Kit, Lang } from "./types";
-import type { KitCardData } from "./view";
+import { tempImage } from "./temp";
+import type { Lang } from "./types";
 
 type HomeMedia = {
   logo: { src: string; width: number; height: number } | null;
@@ -61,17 +60,4 @@ export async function getFeaturedKits() {
   const types = new Set(pool.filter((kit) => useReal || kit.isFeatured).map((kit) => kit.categoryId));
   const kits = [...types].flatMap((id) => pool.filter((kit) => kit.categoryId === id).slice(0, 4));
   return { kits, realCount };
-}
-
-/**
- * Before launch a sample kit's card shows a temporary photo in place of its flat colour.
- * Unless the photo is of that model, the card stops naming it.
- */
-export function withStockPhoto(card: KitCardData, kit: Kit, slot: string, temp = tempEntry): KitCardData {
-  const photo = kit.isSample ? temp(slot) : undefined;
-  if (!photo) return card;
-  const shown = { ...card, image: { src: photo.src, alt: "" } };
-  if (!kit.modelId || photo.shows === kit.modelId) return shown;
-  // Sample names read "ערכת X ל-model" and "X kit for model".
-  return { ...shown, name: card.name.replace(/ ל-.*$/, "").replace(/ kit for .*$/, " kit"), vehicle: undefined };
 }

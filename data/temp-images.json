@@ -72,7 +72,8 @@
   "kit-off-road-1": {
     "src": "/images/temp/kit-off-road-1.webp",
     "source": "https://www.pexels.com/photo/13252308/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "maverick-x3"
   },
   "kit-off-road-2": {
     "src": "/images/temp/kit-off-road-2.webp",
@@ -83,12 +84,14 @@
   "kit-off-road-3": {
     "src": "/images/temp/kit-off-road-3.webp",
     "source": "https://www.pexels.com/photo/4340825/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "maverick-x3"
   },
   "kit-off-road-4": {
     "src": "/images/temp/kit-off-road-4.webp",
-    "source": "https://www.pexels.com/photo/13252306/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "source": "https://www.pexels.com/photo/19133798/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "rzr-pro"
   },
   "kit-atv-1": {
     "src": "/images/temp/kit-atv-1.webp",
@@ -107,28 +110,33 @@
   },
   "kit-atv-4": {
     "src": "/images/temp/kit-atv-4.webp",
-    "source": "https://www.pexels.com/photo/20510655/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "source": "https://www.pexels.com/photo/13064054/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "raptor-700"
   },
   "kit-motorcycles-1": {
     "src": "/images/temp/kit-motorcycles-1.webp",
-    "source": "https://www.pexels.com/photo/11245261/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "source": "https://www.pexels.com/photo/26551186/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "zx-10"
   },
   "kit-motorcycles-2": {
     "src": "/images/temp/kit-motorcycles-2.webp",
-    "source": "https://www.pexels.com/photo/7646007/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "source": "https://www.pexels.com/photo/32326648/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "zx-10"
   },
   "kit-motorcycles-3": {
     "src": "/images/temp/kit-motorcycles-3.webp",
-    "source": "https://www.pexels.com/photo/18024788/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "source": "https://www.pexels.com/photo/35154223/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "mt-07"
   },
   "kit-motorcycles-4": {
     "src": "/images/temp/kit-motorcycles-4.webp",
-    "source": "https://www.pexels.com/photo/33706412/",
-    "licence": "Pexels License (https://www.pexels.com/license/)"
+    "source": "https://www.pexels.com/photo/24403523/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "mt-07"
   },
   "kit-scooters-1": {
     "src": "/images/temp/kit-scooters-1.webp",
@@ -263,6 +271,232 @@
   "install-8": {
     "src": "/images/temp/install-8.webp",
     "source": "https://www.pexels.com/photo/18972198/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-off-road-5": {
+    "src": "/images/temp/kit-off-road-5.webp",
+    "source": "https://www.pexels.com/photo/31085846/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "rzr-pro"
+  },
+  "kit-off-road-6": {
+    "src": "/images/temp/kit-off-road-6.webp",
+    "source": "https://www.pexels.com/photo/12608565/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-off-road-7": {
+    "src": "/images/temp/kit-off-road-7.webp",
+    "source": "https://www.pexels.com/photo/13252306/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-atv-5": {
+    "src": "/images/temp/kit-atv-5.webp",
+    "source": "https://www.pexels.com/photo/20510655/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-atv-6": {
+    "src": "/images/temp/kit-atv-6.webp",
+    "source": "https://www.pexels.com/photo/16959272/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-vehicle-branding-1": {
+    "src": "/images/temp/kit-vehicle-branding-1.webp",
+    "source": "https://www.pexels.com/photo/12471177/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-vehicle-branding-2": {
+    "src": "/images/temp/kit-vehicle-branding-2.webp",
+    "source": "https://www.pexels.com/photo/4391469/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-boat-mats-1": {
+    "src": "/images/temp/kit-boat-mats-1.webp",
+    "source": "https://www.pexels.com/photo/32800977/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-boat-mats-2": {
+    "src": "/images/temp/kit-boat-mats-2.webp",
+    "source": "https://www.pexels.com/photo/14994210/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-accessories-1": {
+    "src": "/images/temp/kit-accessories-1.webp",
+    "source": "https://www.pexels.com/photo/41253508/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "kit-accessories-2": {
+    "src": "/images/temp/kit-accessories-2.webp",
+    "source": "https://www.pexels.com/photo/6025904/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-off-road": {
+    "src": "/images/temp/banner-off-road.webp",
+    "source": "https://www.pexels.com/photo/23325249/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-atv": {
+    "src": "/images/temp/banner-atv.webp",
+    "source": "https://www.pexels.com/photo/26436256/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-motorcycles": {
+    "src": "/images/temp/banner-motorcycles.webp",
+    "source": "https://www.pexels.com/photo/36590782/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-scooters": {
+    "src": "/images/temp/banner-scooters.webp",
+    "source": "https://www.pexels.com/photo/13390075/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-e-scooters": {
+    "src": "/images/temp/banner-e-scooters.webp",
+    "source": "https://www.pexels.com/photo/27814170/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-vehicle-branding": {
+    "src": "/images/temp/banner-vehicle-branding.webp",
+    "source": "https://www.pexels.com/photo/4620555/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-jet-skis": {
+    "src": "/images/temp/banner-jet-skis.webp",
+    "source": "https://www.pexels.com/photo/12702747/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-kids": {
+    "src": "/images/temp/banner-kids.webp",
+    "source": "https://www.pexels.com/photo/33651569/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-boat-mats": {
+    "src": "/images/temp/banner-boat-mats.webp",
+    "source": "https://www.pexels.com/photo/997615/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "banner-accessories": {
+    "src": "/images/temp/banner-accessories.webp",
+    "source": "https://www.pexels.com/photo/10126657/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-off-road-can-am": {
+    "src": "/images/temp/brand-off-road-can-am.webp",
+    "source": "https://www.pexels.com/photo/13252293/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-off-road-polaris": {
+    "src": "/images/temp/brand-off-road-polaris.webp",
+    "source": "https://www.pexels.com/photo/19133803/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-off-road-arctic-cat": {
+    "src": "/images/temp/brand-off-road-arctic-cat.webp",
+    "source": "https://www.pexels.com/photo/28748708/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-off-road-cfmoto": {
+    "src": "/images/temp/brand-off-road-cfmoto.webp",
+    "source": "https://www.pexels.com/photo/17106318/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-off-road-yamaha": {
+    "src": "/images/temp/brand-off-road-yamaha.webp",
+    "source": "https://www.pexels.com/photo/6760475/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-off-road-kawasaki": {
+    "src": "/images/temp/brand-off-road-kawasaki.webp",
+    "source": "https://www.pexels.com/photo/41528551/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-atv-yamaha": {
+    "src": "/images/temp/brand-atv-yamaha.webp",
+    "source": "https://www.pexels.com/photo/20340297/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-atv-polaris": {
+    "src": "/images/temp/brand-atv-polaris.webp",
+    "source": "https://www.pexels.com/photo/19133792/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-atv-suzuki": {
+    "src": "/images/temp/brand-atv-suzuki.webp",
+    "source": "https://www.pexels.com/photo/15920488/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-atv-tom-ride": {
+    "src": "/images/temp/brand-atv-tom-ride.webp",
+    "source": "https://www.pexels.com/photo/12915513/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-kawasaki": {
+    "src": "/images/temp/brand-motorcycles-kawasaki.webp",
+    "source": "https://www.pexels.com/photo/30180723/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-yamaha": {
+    "src": "/images/temp/brand-motorcycles-yamaha.webp",
+    "source": "https://www.pexels.com/photo/35154222/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-ktm": {
+    "src": "/images/temp/brand-motorcycles-ktm.webp",
+    "source": "https://www.pexels.com/photo/27240738/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-suzuki": {
+    "src": "/images/temp/brand-motorcycles-suzuki.webp",
+    "source": "https://www.pexels.com/photo/35239822/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-husqvarna": {
+    "src": "/images/temp/brand-motorcycles-husqvarna.webp",
+    "source": "https://www.pexels.com/photo/12902842/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-gasgas": {
+    "src": "/images/temp/brand-motorcycles-gasgas.webp",
+    "source": "https://www.pexels.com/photo/33334986/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-surron": {
+    "src": "/images/temp/brand-motorcycles-surron.webp",
+    "source": "https://www.pexels.com/photo/36811568/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-motorcycles-talaria": {
+    "src": "/images/temp/brand-motorcycles-talaria.webp",
+    "source": "https://www.pexels.com/photo/32067469/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-scooters-yamaha": {
+    "src": "/images/temp/brand-scooters-yamaha.webp",
+    "source": "https://www.pexels.com/photo/6012976/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-scooters-honda": {
+    "src": "/images/temp/brand-scooters-honda.webp",
+    "source": "https://www.pexels.com/photo/12393995/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-scooters-vespa": {
+    "src": "/images/temp/brand-scooters-vespa.webp",
+    "source": "https://www.pexels.com/photo/39554975/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-jet-skis-sea-doo": {
+    "src": "/images/temp/brand-jet-skis-sea-doo.webp",
+    "source": "https://www.pexels.com/photo/10931934/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-jet-skis-yamaha": {
+    "src": "/images/temp/brand-jet-skis-yamaha.webp",
+    "source": "https://www.pexels.com/photo/39402608/",
+    "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "brand-jet-skis-kawasaki": {
+    "src": "/images/temp/brand-jet-skis-kawasaki.webp",
+    "source": "https://www.pexels.com/photo/12913174/",
     "licence": "Pexels License (https://www.pexels.com/license/)"
   }
 }

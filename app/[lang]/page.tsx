@@ -11,9 +11,9 @@ import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories } from "@/lib/catalog";
 import { social } from "@/data/site-media";
 import { homeTiles } from "@/data/home-tiles";
-import { getFeaturedKits, getRecentWork, homeMedia, withStockPhoto } from "@/lib/home";
+import { getFeaturedKits, getRecentWork, homeMedia } from "@/lib/home";
 import { tempImage } from "@/lib/temp";
-import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
+import { fill, getDictionary, kitCount, isLang, localePath, tr } from "@/lib/i18n";
 import { getInstallCards, getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, placeholderFor, siteUrl } from "@/lib/seo";
 import { getNavTree, toKitCards } from "@/lib/view";
@@ -36,11 +36,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const t = getDictionary(lang);
   const categories = await getCategories();
   const { kits, realCount } = await getFeaturedKits();
-  const perType: Record<string, number> = {};
-  const featured = (await toKitCards(kits, lang)).map((card, i) => {
-    const n = (perType[card.categoryId] = (perType[card.categoryId] ?? 0) + 1);
-    return withStockPhoto(card, kits[i], `kit-${card.categoryId}-${n}`);
-  });
+  const featured = await toKitCards(kits, lang);
   const tabs = categories
     .map((c) => ({ id: c.id, name: tr(c.name, lang), kits: featured.filter((k) => k.categoryId === c.id) }))
     .filter((tab) => tab.kits.length > 0);
@@ -115,7 +111,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     {photo && <Image src={photo} alt="" fill sizes="(min-width: 1520px) 343px, (min-width: 768px) 25vw, 68vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
                     <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-4 pb-6 lg:p-5 lg:pb-7">
-                      {count > 0 && <span className="label-caps mb-1 block text-[0.625rem] text-white/80">{fill(t.kitCount, { count: String(count) })}</span>}
+                      {count > 0 && <span className="label-caps mb-1 block text-[0.625rem] text-white/80">{kitCount(count, lang)}</span>}
                       <span className="flex items-center justify-between gap-2">
                         <span className="min-w-0 font-heading text-2xl leading-tight font-black uppercase md:text-xl lg:text-2xl rtl:xl:text-[2rem]">{tr(item.name, lang)}</span>
                         <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-black">

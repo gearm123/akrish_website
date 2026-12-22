@@ -1,8 +1,9 @@
 /** Turns what a visitor chose into names, photos and CRM prices. Server only. */
 import { itemKey, toItems, type CartItem } from "./cart";
-import { getKitDetails } from "./catalog";
+import { getKitDetails, modelYears } from "./catalog";
 import { getCrm } from "./crm";
 import { fill, getDictionary, localePath, tr } from "./i18n";
+import { kitPhoto } from "./stock";
 import type { Lang } from "./types";
 
 export type CartDetails = {
@@ -23,6 +24,8 @@ export async function resolveItem(item: CartItem) {
   const finish = details.finishes.find((f) => f.id === item.finish);
   if (details.materials.length ? !material : item.material) return;
   if (details.finishes.length ? !finish : item.finish) return;
+  // A year is optional, but has to be one the vehicle was sold in.
+  if (item.year && !(details.model && modelYears(details.model).includes(item.year))) return;
   return { ...details, chosenMaterial: material, chosenFinish: finish };
 }
 
@@ -40,16 +43,20 @@ export async function quoteCart(items: CartItem[], lang: Lang): Promise<CartDeta
       if (!found || !quoted) return;
       const { kit, color, chosenMaterial, chosenFinish } = found;
       const name = tr(kit.name, lang);
+      const photo = await kitPhoto(kit);
       return {
         key,
         name,
         href: localePath(lang, `/kits/${kit.slug}`),
-        image: { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
+        image: { src: photo?.src ?? kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
         options: [
           { label: t.product.designCode, value: kit.designCode },
           { label: t.product.color, value: color && tr(color.name, lang) },
           { label: t.product.material, value: chosenMaterial && tr(chosenMaterial.name, lang) },
           { label: t.product.finish, value: chosenFinish && tr(chosenFinish.name, lang) },
+          { label: t.filters.year, value: item.year && String(item.year) },
+          { label: t.product.colorChange, value: item.colorChange },
+          { label: t.product.lettering, value: item.lettering },
         ].flatMap(({ label, value }) => (value ? [{ label, value }] : [])),
         price: quoted.price?.unitPrice,
       };

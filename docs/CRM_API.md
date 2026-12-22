@@ -92,7 +92,7 @@ Errors: 401, 500.
 
 The only source of cart and order prices.
 
-Request: `items` (1 to 50), each `{ slug, designCode, color?, material?, finish?, quantity (1-99) }`.
+Request: `items` (1 to 50), each `{ slug, designCode, color?, material?, finish?, year?, colorChange?, lettering?, quantity (1-99) }`. `year` is the vehicle's model year; `colorChange` (up to 200 characters) and `lettering` (logo, name or number, up to 100) are plain text from the customer.
 
 ```json
 { "items": [{ "slug": "akr-101", "designCode": "AKR-101", "color": "red", "material": "white", "finish": "gloss", "quantity": 2 }] }
@@ -102,7 +102,7 @@ Response: one line per item sold. Leave out items that are not sold.
 
 | Field | Notes |
 | --- | --- |
-| `lines[].key` | `slug\|designCode\|color\|material\|finish`, with an empty string for a missing part. |
+| `lines[].key` | `slug\|designCode\|color\|material\|finish`, with an empty string for a missing part. When any of `year`, `colorChange` or `lettering` is given, `\|year\|colorChange\|lettering` follows (again empty when missing). |
 | `lines[].slug`, `lines[].quantity` | As sent. |
 | `lines[].price?` | `{ basePrice, materialExtra, finishExtra, unitPrice, total }`; `total = unitPrice × quantity`. Leave out for price on request. |
 | `subtotal` | Sum of the priced lines. |
@@ -168,7 +168,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
 | --- | --- |
 | `idempotencyKey`, `language` | |
 | `customer` | `{ name (2-80), phone (9-15 digits), email }` |
-| `items[]` | `{ slug, kitName, designCode, vehicle?, color?, material?, finish?, quantity, price? }`. `color`, `material`, `finish` are `{ id, name }`; `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`; `price` as in a quote. Names are in the order's language. |
+| `items[]` | `{ slug, kitName, designCode, vehicle?, color?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `material`, `finish` are `{ id, name }`; `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`; `price` as in a quote. Names are in the order's language. |
 | `price` | `{ currency, subtotal, unpricedCount, deliveryFee? }`. The website sends no `deliveryFee`; the CRM sets it. |
 | `delivery` | `{ method, address?, slotId? }`. `method`: `pickup`, `shipping`, `shop-install`, `home-install`. `address` `{ street, city, postalCode? }` is required for `shipping` and `home-install`. |
 | `photos[]` | 2 to 6, each a different `angle` (`front` `rear` `left` `right` `top` `detail`): `{ uploadId, angle, fileName, contentType, size }` |
