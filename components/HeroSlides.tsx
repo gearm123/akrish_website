@@ -66,9 +66,9 @@ export function HeroSlides({ slides, alt, labels }: Props) {
           type="button"
           aria-label={paused ? labels.playSlides : labels.pauseSlides}
           onClick={() => setPaused(!paused)}
-          className="absolute end-3 bottom-3 z-10 grid size-11 place-items-center rounded-full bg-black/60 text-white md:end-10 md:bottom-6"
+          className="absolute end-3 bottom-3 z-10 grid size-9 place-items-center rounded-full bg-black/60 text-white md:end-6 md:bottom-6"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
             <path d={paused ? "M7 4l13 8-13 8z" : "M6 4h4v16H6zM14 4h4v16h-4z"} />
           </svg>
         </button>
@@ -119,8 +119,8 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
           src={slide.src}
           alt={alt}
           fill
-          // A landscape picture in the phone frame is drawn wider than the screen.
-          sizes="(min-width: 48rem) 62vw, 130vw"
+          // A landscape picture in the tall phone frame is drawn wider than the screen.
+          sizes="(min-width: 48rem) 100vw, 220vw"
           loading="eager"
           fetchPriority={first ? "high" : "low"}
           className="object-cover"
@@ -137,7 +137,7 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
               alt={alt}
               loading="eager"
               fetchPriority={first ? "high" : "low"}
-              className={`absolute inset-0 size-full object-cover ${mirror}`}
+              className={`absolute inset-0 size-full object-cover md:object-[50%_25%] ${mirror}`}
             />
           </picture>
           {source && (
@@ -150,7 +150,7 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
               aria-hidden="true"
               tabIndex={-1}
               onPlaying={() => setPlaying(true)}
-              className={`absolute inset-0 size-full object-cover ${mirror} ${playing ? "" : "opacity-0"}`}
+              className={`absolute inset-0 size-full object-cover md:object-[50%_25%] ${mirror} ${playing ? "" : "opacity-0"}`}
             >
               <source src={source.webm} type="video/webm" />
               <source src={source.mp4} type="video/mp4" />

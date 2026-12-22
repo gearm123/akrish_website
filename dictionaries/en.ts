@@ -17,8 +17,8 @@ export const en: Dictionary = {
   },
   languageMenu: "Choose language",
   hero: {
-    title: "Graphic kits designed, printed and installed in Israel",
-    text: "For side-by-sides, ATVs, jet skis, motorcycles, kids’ vehicles and commercial vehicles. Over 90 vehicle models.",
+    title: "Upgrade your ride",
+    text: "Custom graphics kits · Israel",
     cta: "Find your kit",
     slideAlt: "An off-road side-by-side, up close",
   },

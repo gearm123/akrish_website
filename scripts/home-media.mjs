@@ -26,11 +26,11 @@ const IMAGE = /\.(svg|png|jpe?g|webp|tiff?|avif)$/i;
 const VIDEO = /\.(mp4|mov|m4v|webm)$/i;
 const find = (name, type = IMAGE) => names.find((f) => f.slice(0, -extname(f).length).toLowerCase() === name && type.test(f));
 const missing = [];
-// Per video: where the loop and poster start (seconds), the desktop (3:2) and phone (5:4)
-// crops as width:height:x:y of the source, and whether English desktop mirrors it so the
-// vehicle stays away from the headline. Never mirror a clip with readable text.
+// Per video: where the loop and poster start (seconds), the desktop and phone (4:5) crops
+// as [width, height, x, y] of the source, and whether English desktop mirrors the picture.
+// Never mirror a clip with readable text.
 const CLIPS = {
-  "hero-1": { start: 4.5, mirror: true, desktop: "2160:1440:100:0", mobile: "1800:1440:340:0" },
+  "hero-1": { start: 4.5, mobile: [1152, 1440, 1000, 0] },
 };
 
 await mkdir(out, { recursive: true });
@@ -87,14 +87,19 @@ async function video(name, input) {
   const result = { type: "video", mirror: settings.mirror ?? false };
 
   await mkdir(videos, { recursive: true });
-  for (const { device, size, limit, crop } of [
-    { device: "desktop", size: [1280, 854], limit: 1.5e6, crop: settings.desktop ?? "'min(iw,ih*3/2)':ih" },
-    { device: "mobile", size: [720, 576], limit: 700e3, crop: settings.mobile ?? "'min(iw,ih*5/4)':ih" },
+  // The whole frame for desktop, a tall cut for phones. Never wider than the source.
+  const phone = Math.min(width, Math.round((height * 4) / 5));
+  for (const { device, widest, limit, crop } of [
+    { device: "desktop", widest: 1920, limit: 2.5e6, crop: settings.desktop ?? [width, height, 0, 0] },
+    { device: "mobile", widest: 720, limit: 700e3, crop: settings.mobile ?? [phone, height, Math.floor((width - phone) / 2), 0] },
   ]) {
+    const even = (value) => Math.floor(value / 2) * 2;
+    const size = [even(Math.min(widest, crop[0]))];
+    size.push(even((size[0] * crop[1]) / crop[0]));
     const temp = (ext) => join(tmpdir(), `${name}-${device}.${ext}`);
     ffmpeg([
       "-i", input, "-an", "-filter_complex",
-      `[0:v]trim=end=${length},setpts=${slow}*(PTS-STARTPTS),fps=30,crop=${crop},scale=${size.join(":")}:flags=lanczos,setsar=1,format=yuv420p,split[a][b];` +
+      `[0:v]trim=end=${length},setpts=${slow}*(PTS-STARTPTS),fps=30,crop=${crop.join(":")},scale=${size.join(":")}:flags=lanczos,setsar=1,format=yuv420p,split[a][b];` +
         `[a]trim=start=${start},setpts=PTS-STARTPTS[main];[b]trim=end=${start},setpts=PTS-STARTPTS[head];` +
         `[main][head]xfade=transition=fade:duration=${fade}:offset=${(total - start - fade - 0.02).toFixed(3)}[v]`,
       "-map", "[v]", "-c:v", "ffv1", temp("mkv"),
