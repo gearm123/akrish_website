@@ -91,9 +91,9 @@ export async function Listing({ lang, title, description, crumbs, links, path, s
                   color: applied.color ?? "",
                   sort: applied.sort,
                 }}
-                brands={brands?.map((b) => ({ value: b.slug, label: tr(b.name, lang) }))}
+                brands={brands?.length ? brands.map((b) => ({ value: b.slug, label: tr(b.name, lang) })) : undefined}
                 models={
-                  scope.modelId
+                  scope.modelId || inScope.length === 0
                     ? undefined
                     : inScope.map((m) => ({
                         value: m.slug,

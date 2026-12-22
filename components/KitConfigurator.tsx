@@ -31,6 +31,7 @@ export function KitConfigurator({ name, colors, materials, finishes, extraImages
   const images = [{ src: color.image, alt: fill(labels.imageAlt, { name, color: color.name }) }, ...extraImages];
 
   function group(legend: string, field: string, choices: (Choice & { hex?: string })[], selected: string | undefined, onSelect: (id: string) => void) {
+    if (choices.length === 0) return null;
     return (
       <fieldset className="mt-6">
         <legend className="label-caps mb-2">{legend}</legend>

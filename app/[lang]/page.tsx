@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FeaturedTabs } from "@/components/FeaturedTabs";
 import { JsonLd } from "@/components/JsonLd";
+import { SectionHeading } from "@/components/SectionHeading";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories, getKits } from "@/lib/catalog";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 }
 
 const section = "py-12 md:py-20";
-const heading = "mb-8 text-3xl md:text-5xl";
+const tile = "relative isolate flex min-h-[24rem] items-end text-white md:min-h-[37rem]";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -85,7 +86,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <section className={`light ${section}`} aria-labelledby="types">
         <div className="wrap">
-          <h2 id="types" className={heading}>{t.shopByType}</h2>
+          <SectionHeading id="types" eyebrow={t.eyebrows.types} title={t.shopByType} />
           <ul className="flex snap-x gap-3 overflow-x-auto md:grid md:grid-cols-4 md:overflow-visible">
             {categories.map((c) => (
               <li key={c.id} className="w-[68%] min-w-0 shrink-0 snap-start md:w-auto">
@@ -107,32 +108,46 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <section id="finder" className={section} aria-labelledby="finder-title">
         <div className="wrap">
-          <h2 id="finder-title" className={heading}>{t.finder.title}</h2>
+          <SectionHeading id="finder-title" eyebrow={t.eyebrows.finder} title={t.finder.title} />
           <KitFinder brands={[...finder.values()]} labels={t.finder} />
         </div>
       </section>
 
-      <section className="relative isolate flex min-h-[28rem] items-end text-white md:min-h-[37rem]" aria-labelledby="custom">
-        <Image src="/images/banner.jpg" alt={t.custom.imageAlt} fill sizes="100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/25" />
-        <div className="wrap py-10">
-          <h2 id="custom" className="max-w-2xl text-3xl md:text-4xl">{t.custom.title}</h2>
-          <p className="mt-3 max-w-xl text-white/80">{t.custom.text}</p>
-          <a href="#contact" className="btn mt-6">{t.custom.cta}</a>
-        </div>
-      </section>
+      <div className="grid md:grid-cols-2">
+        <section className={tile} aria-labelledby="custom">
+          <Image src="/images/banner.jpg" alt={t.custom.imageAlt} fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-20 object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/25" />
+          <div className="p-4 py-10 md:p-10">
+            <h2 id="custom" className="text-3xl md:text-4xl">{t.custom.title}</h2>
+            <p className="mt-3 max-w-xl text-white/80">{t.custom.text}</p>
+            <a href="#contact" className="btn mt-6">{t.custom.cta}</a>
+          </div>
+        </section>
+        <section className={tile} aria-labelledby="three-d">
+          <Image src="/images/guide.jpg" alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-20 object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/25" />
+          <div className="p-4 py-10 md:p-10">
+            <p className="label-caps mb-3 inline-block border-2 border-current px-3 py-1">{t.threeD.soon}</p>
+            <h2 id="three-d" className="text-3xl md:text-4xl">{t.threeD.title}</h2>
+            <p className="mt-3 max-w-xl text-white/80">{t.threeD.text}</p>
+          </div>
+        </section>
+      </div>
 
       <div className="light">
         <section className={section} aria-labelledby="featured">
           <div className="wrap">
-            <h2 id="featured" className={heading}>{t.featured.title}</h2>
+            <SectionHeading id="featured" eyebrow={t.eyebrows.featured} title={t.featured.title}>
+              {/* The search page without a query lists every kit. */}
+              <Link href={localePath(lang, "/search")} className="btn">{t.featured.all}</Link>
+            </SectionHeading>
             <FeaturedTabs tabs={tabs} label={t.featured.tabs} labels={t.kit} />
           </div>
         </section>
 
         <section className="pb-12 md:pb-20" aria-labelledby="guides">
           <div className="wrap">
-            <h2 id="guides" className={heading}>{t.guides.title}</h2>
+            <SectionHeading id="guides" eyebrow={t.eyebrows.guides} title={t.guides.title} />
             <ul className="grid gap-4 md:grid-cols-3">
               {t.guides.items.map((name) => (
                 <li key={name}>

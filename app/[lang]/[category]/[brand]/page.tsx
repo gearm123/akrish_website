@@ -13,15 +13,16 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
   if (!isLang(lang) || !category || !brand) notFound();
 
   const t = getDictionary(lang);
-  const names = { brand: tr(brand.name, lang), category: tr(category.name, lang) };
+  const names = { brand: tr(brand.name, lang), kind: category.kind ? tr(category.kind, lang) : "" };
+  const title = fill(t.listing.brandHeading, names);
   return {
     lang,
     category,
     brand,
     t,
     path: `/${category.slug}/${brand.slug}`,
-    title: fill(t.listing.brandTitle, names),
-    description: fill(t.listing.brandDescription, { ...names, text: tr(brand.description, lang) }),
+    title,
+    description: fill(t.listing.brandDescription, names),
     kits: await getKits({ categoryId: category.id, brandId: brand.id }),
   };
 }
@@ -40,7 +41,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   return buildMetadata({
     lang,
     path: canonicalPath(path, query),
-    title: fill(t.listing.metaTitle, { name: title }) + page,
+    title: fill(t.listing.seoTitle, { name: title }) + page,
     description,
     english: hasEnglish(category.name, brand.name, brand.description),
     noindex: kits.length === 0,

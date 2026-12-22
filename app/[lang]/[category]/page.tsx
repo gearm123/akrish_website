@@ -39,7 +39,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   return (
     <Listing
       lang={lang}
-      title={tr(category.name, lang)}
+      title={tr(category.heading, lang)}
       description={tr(category.description, lang)}
       crumbs={[
         { name: t.home, path: "/" },

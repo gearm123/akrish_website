@@ -20,7 +20,7 @@ const model = (slug: string, brandId: string, categoryId: string, name: string, 
   brandId,
   categoryId,
   name: { he: name, en: name },
-  description: { he: `ערכות גרפיקה בהתאמה ל-${name}.`, en: `Graphic kits made to fit the ${name}.` },
+  description: { he: `ערכות גרפיקה בהתאמה ל-${name}.`, en: `Graphic kits designed for the ${name}.` },
   yearFrom,
   yearTo,
 });

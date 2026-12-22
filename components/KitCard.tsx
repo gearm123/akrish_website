@@ -31,7 +31,7 @@ export function KitCard({ kit, labels }: { kit: KitCardData; labels: KitCardLabe
           </h3>
           <p className="shrink-0 font-bold">{kit.price}</p>
         </div>
-        <p className="text-[0.8125rem] text-muted">{kit.vehicle}</p>
+        {kit.vehicle && <p className="text-[0.8125rem] text-muted">{kit.vehicle}</p>}
         <div role="group" aria-label={labels.colors} className="-ms-1.5 mt-auto flex">
           {kit.swatches.map((s) => (
             <button

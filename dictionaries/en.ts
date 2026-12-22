@@ -2,7 +2,7 @@ import type { Dictionary } from "./he";
 
 export const en: Dictionary = {
   brand: "AKRISH",
-  announcement: "Custom-fit graphic kits for every ride",
+  announcement: "Custom graphic kits for every ride",
   skipToContent: "Skip to content",
   home: "Home",
   breadcrumbs: "Breadcrumb",
@@ -17,7 +17,7 @@ export const en: Dictionary = {
   },
   language: { label: "עברית", lang: "he" },
   hero: {
-    title: "Graphic kits cut to fit your exact vehicle",
+    title: "Graphics kits designed for your model",
     text: "Pick your brand, model and year, and get a new look without paint.",
     cta: "Find your kit",
     imageAlt: "Placeholder mood image of a graphic kit",
@@ -25,8 +25,8 @@ export const en: Dictionary = {
   why: {
     title: "Why us",
     items: [
-      { title: "Model-specific fit", text: "Each kit is drawn around the panels of your model and year." },
-      { title: "Made for the dirt", text: "Thick lamination meant for scratches, mud and sun." },
+      { title: "Designed by model", text: "Each kit is designed for the model. Small differences in fit are possible." },
+      { title: "Vinyl and lamination", text: "Kits are printed on vinyl with a lamination layer." },
       { title: "Personal design", text: "Your name, number or business logo built into the artwork." },
     ],
   },
@@ -40,12 +40,14 @@ export const en: Dictionary = {
     submit: "Show kits",
   },
   custom: {
-    title: "Want your own design?",
+    title: "Custom design",
     text: "Send us an idea, colours and a logo, and we will sketch it on your vehicle.",
     cta: "Talk to us",
     imageAlt: "Placeholder image of design work",
   },
-  featured: { title: "Featured kits", tabs: "Filter by vehicle type" },
+  threeD: { title: "Design in 3D", text: "Placeholder text: soon you will colour your kit on a 3D model.", soon: "Coming soon" },
+  eyebrows: { types: "Pick your ride", finder: "Fitment", featured: "New and popular", guides: "Support" },
+  featured: { title: "Featured kits", tabs: "Filter by vehicle type", all: "All kits" },
   guides: {
     title: "Installation guides",
     imageAlt: "Placeholder image: {name}",
@@ -81,10 +83,12 @@ export const en: Dictionary = {
     kits: "Kits",
     empty: "No kits here yet. Talk to us about a custom design.",
     brandTitle: "{brand}: {category}",
-    modelTitle: "{brand} {model}: {category}",
     metaTitle: "{name} | AKRISH",
-    brandDescription: "{text} Category: {category}.",
-    modelDescription: "{text} Brand: {brand}. Category: {category}.",
+    seoTitle: "{name} and graphics kits | AKRISH",
+    brandHeading: "{brand} {kind} decals",
+    brandDescription: "{brand} {kind} decals and graphics kits. Choose your model, colour and finish.",
+    modelHeading: "{brand} {model} decals",
+    modelDescription: "Decals and graphics kits for the {brand} {model}, designed for the model. Small differences in fit are possible.",
     count: "Kits found: {count}",
     page: "Page {page}",
     pagination: "Pages",
@@ -119,6 +123,10 @@ export const en: Dictionary = {
     preview: "Illustration only; colours may vary by screen. On chrome and hologram, white areas look metallic. Glitter is not shown in the preview.",
     addToCart: "Coming soon",
     fits: "Fits these vehicles",
+    includesTitle: "What is in the set",
+    includesText: "Placeholder text: the parts, lamination and accessories in the set will be listed here.",
+    installTitle: "Installation",
+    installText: "Placeholder text: surface preparation and application steps will appear here.",
     related: "Related kits",
   },
   search: {
@@ -129,7 +137,7 @@ export const en: Dictionary = {
     empty: "No results for “{query}”.",
     description: "Search graphic kits by name, brand or model.",
   },
-  notFound: { title: "Page not found", text: "The address you asked for does not exist.", back: "Back to home" },
+  notFound: { title: "Page not found", text: "The address you asked for does not exist.", back: "Back to home", search: "Search" },
   meta: {
     homeTitle: "AKRISH | Graphic kits for off-road vehicles, motorcycles and more",
     homeDescription: "Graphic kits and decals matched by brand, model and year: off-road vehicles, ATVs, motorcycles and scooters.",

@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { fill } from "@/lib/i18n";
-import type { NavCategory } from "@/lib/view";
+import type { NavCategory, NavGroup } from "@/lib/view";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 type Props = {
-  tree: NavCategory[];
+  groups: NavGroup[];
   labels: { main: string; menu: string; close: string; allIn: string };
   language: { label: string; lang: string };
 };
@@ -22,10 +22,42 @@ function Chevron() {
   );
 }
 
-export function MobileMenu({ tree, labels, language }: Props) {
+export function MobileMenu({ groups, labels, language }: Props) {
   // A modal <dialog> gives focus trapping and Escape handling for free.
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
+
+  function models(category: NavCategory) {
+    return (
+      <>
+        <Link href={category.href} onClick={close} className="block py-2 underline">
+          {fill(labels.allIn, { name: category.name })}
+        </Link>
+        {category.brands.map((brand) => (
+          <details key={brand.href} className="group/brand">
+            <summary className="flex cursor-pointer items-center justify-between py-2 font-bold">
+              {brand.name}
+              <span aria-hidden="true" className="me-4 size-2 rotate-45 border-b border-r border-current group-open/brand:rotate-[225deg]" />
+            </summary>
+            <ul className="ps-4">
+              <li>
+                <Link href={brand.href} onClick={close} className="block py-2 underline">
+                  {fill(labels.allIn, { name: brand.name })}
+                </Link>
+              </li>
+              {brand.models.map((model) => (
+                <li key={model.href}>
+                  <Link href={model.href} onClick={close} className="block py-2 text-muted">
+                    {model.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </>
+    );
+  }
 
   return (
     <div className="xl:hidden">
@@ -46,45 +78,37 @@ export function MobileMenu({ tree, labels, language }: Props) {
         </div>
         <nav aria-label={labels.main}>
           <ul className="divide-y divide-line border-b border-line">
-            {tree.map((category) => (
-              <li key={category.id}>
-                {category.brands.length === 0 ? (
-                  <Link href={category.href} onClick={close} className={`${row} label-caps text-base font-medium`}>
-                    {category.name}
+            {groups.map((group) => (
+              <li key={group.id}>
+                {group.categories.length === 1 && group.categories[0].brands.length === 0 ? (
+                  <Link href={group.categories[0].href} onClick={close} className={`${row} label-caps text-base font-medium`}>
+                    {group.name}
                   </Link>
                 ) : (
                   <details className="group">
                     <summary className={`${row} label-caps cursor-pointer text-base font-medium`}>
-                      {category.name}
+                      {group.name}
                       <Chevron />
                     </summary>
-                    <div className="pb-3 ps-4">
-                      <Link href={category.href} onClick={close} className="block py-2 underline">
-                        {fill(labels.allIn, { name: category.name })}
-                      </Link>
-                      {category.brands.map((brand) => (
-                        <details key={brand.href} className="group/brand">
-                          <summary className="flex cursor-pointer items-center justify-between py-2 font-bold">
-                            {brand.name}
-                            <span aria-hidden="true" className="me-4 size-2 rotate-45 border-b border-r border-current group-open/brand:rotate-[225deg]" />
-                          </summary>
-                          <ul className="ps-4">
-                            <li>
-                              <Link href={brand.href} onClick={close} className="block py-2 underline">
-                                {fill(labels.allIn, { name: brand.name })}
-                              </Link>
-                            </li>
-                            {brand.models.map((model) => (
-                              <li key={model.href}>
-                                <Link href={model.href} onClick={close} className="block py-2 text-muted">
-                                  {model.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
+                    <ul className="pb-3 ps-4">
+                      {group.categories.map((category) => (
+                        <li key={category.id}>
+                          {category.brands.length === 0 ? (
+                            <Link href={category.href} onClick={close} className="block py-2 font-bold">
+                              {category.name}
+                            </Link>
+                          ) : (
+                            <details className="group/category">
+                              <summary className="flex cursor-pointer items-center justify-between py-2 font-bold">
+                                {category.name}
+                                <span aria-hidden="true" className="me-4 size-2 rotate-45 border-b border-r border-current group-open/category:rotate-[225deg]" />
+                              </summary>
+                              <div className="ps-4">{models(category)}</div>
+                            </details>
+                          )}
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </details>
                 )}
               </li>

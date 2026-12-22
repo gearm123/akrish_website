@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { KitGrid } from "@/components/KitGrid";
 import { Pagination } from "@/components/Pagination";
-import { searchCatalog } from "@/lib/catalog";
+import { getKits, searchCatalog } from "@/lib/catalog";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
 import { pageCount, pageOf, parseQuery } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
@@ -29,7 +29,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const { page } = await parseQuery(searchParams);
-  const found = await searchCatalog(query);
+  // Without a query the page lists every kit.
+  const found = query ? await searchCatalog(query) : { brands: [], models: [], kits: await getKits({ sort: "newest" }) };
   const pages = pageCount(found.kits.length);
   if (page > pages) notFound();
   const action = localePath(lang, "/search");
@@ -96,7 +97,10 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             <Pagination
               page={page}
               pages={pages}
-              href={(n) => `${action}?${new URLSearchParams({ q: query, ...(n > 1 ? { page: String(n) } : {}) })}`}
+              href={(n) => {
+                const params = new URLSearchParams({ ...(query ? { q: query } : {}), ...(n > 1 ? { page: String(n) } : {}) });
+                return params.size ? `${action}?${params}` : action;
+              }}
               labels={t.listing}
             />
           </section>

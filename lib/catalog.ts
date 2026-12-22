@@ -8,6 +8,8 @@ import { colors, finishes, materials } from "@/data/options";
 import { brands, models } from "@/data/vehicles";
 import type { Brand, Category, Kit, Model } from "./types";
 
+const modelOf = (kit: Kit) => models.find((m) => m.id === kit.modelId);
+
 export const sorts = ["newest", "price-asc", "price-desc"] as const;
 export type Sort = (typeof sorts)[number];
 export type KitFilter = {
@@ -49,13 +51,13 @@ export async function getBrands(categoryId: string): Promise<Brand[]> {
 }
 export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
   const found = kits.filter((kit) => {
-    const model = models.find((m) => m.id === kit.modelId)!;
+    const model = modelOf(kit);
     return (
-      (!filter.categoryId || model.categoryId === filter.categoryId) &&
-      (!filter.brandId || model.brandId === filter.brandId) &&
-      (!filter.modelId || model.id === filter.modelId) &&
+      (!filter.categoryId || kit.categoryId === filter.categoryId) &&
+      (!filter.brandId || model?.brandId === filter.brandId) &&
+      (!filter.modelId || kit.modelId === filter.modelId) &&
       (!filter.featured || kit.isFeatured) &&
-      (!filter.year || modelYears(model).includes(filter.year)) &&
+      (!filter.year || (model !== undefined && modelYears(model).includes(filter.year))) &&
       (!filter.colorId || kit.colorIds.includes(filter.colorId))
     );
   });
@@ -69,8 +71,7 @@ export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
 export async function getRelatedKits(slug: string, limit = 4): Promise<Kit[]> {
   const kit = kits.find((k) => k.slug === slug);
   if (!kit) return [];
-  const { categoryId } = models.find((m) => m.id === kit.modelId)!;
-  const inCategory = (await getKits({ categoryId, sort: "newest" })).filter((k) => k.id !== kit.id);
+  const inCategory = (await getKits({ categoryId: kit.categoryId, sort: "newest" })).filter((k) => k.id !== kit.id);
   return inCategory.sort((a, b) => Number(b.modelId === kit.modelId) - Number(a.modelId === kit.modelId)).slice(0, limit);
 }
 
@@ -95,8 +96,8 @@ export async function searchCatalog(query: string) {
       .filter((m) => matches(brandOf(m).name, m.name))
       .map((model) => ({ model, brand: brandOf(model), category: categoryOf(model) })),
     kits: kits.filter((kit) => {
-      const model = models.find((m) => m.id === kit.modelId)!;
-      return matches(kit.name, brandOf(model).name, model.name);
+      const model = modelOf(kit);
+      return matches(kit.name, ...(model ? [brandOf(model).name, model.name] : []));
     }),
   };
 }
@@ -104,12 +105,12 @@ export async function searchCatalog(query: string) {
 export async function getKitDetails(slug: string) {
   const kit = kits.find((k) => k.slug === slug);
   if (!kit) return undefined;
-  const model = models.find((m) => m.id === kit.modelId)!;
+  const model = modelOf(kit);
   return {
     kit,
     model,
-    brand: brands.find((b) => b.id === model.brandId)!,
-    category: categories.find((c) => c.id === model.categoryId)!,
+    brand: brands.find((b) => b.id === model?.brandId),
+    category: categories.find((c) => c.id === kit.categoryId)!,
     materials: materials.filter((m) => kit.materialIds.includes(m.id)),
     finishes: finishes.filter((f) => kit.finishIds.includes(f.id)),
     colors: kit.colorIds.map((id) => colors.find((c) => c.id === id)!),

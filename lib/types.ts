@@ -10,6 +10,10 @@ export type Category = {
   description: Localized;
   seoTitle: Localized;
   seoDescription: Localized;
+  /** H1 of the category page. */
+  heading: Localized;
+  /** Fits into brand headings ("Yamaha ATV decals"). Only for categories with models. */
+  kind?: Localized;
 };
 
 export type Brand = { id: string; slug: string; name: Localized; description: Localized };
@@ -33,7 +37,9 @@ export type KitColor = { id: string; name: Localized; hex: string };
 export type Kit = {
   id: string;
   slug: string;
-  modelId: string;
+  categoryId: string;
+  /** Omitted for products that are not made for a specific vehicle. */
+  modelId?: string;
   name: Localized;
   description: Localized;
   seoTitle: Localized;

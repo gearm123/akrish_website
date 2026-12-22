@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
       // afterFiles: public files, robots.txt and sitemap.xml win over these.
       afterFiles: [
         { source: "/", destination: "/he" },
-        { source: "/:first((?!(?:en|he|_next)(?:/|$))[^/.]+)/:rest*", destination: "/he/:first/:rest*" },
+        { source: "/:first((?!(?:en|he|_next)(?:/|$))[^/]+)/:rest*", destination: "/he/:first/:rest*" },
       ],
       fallback: [],
     };

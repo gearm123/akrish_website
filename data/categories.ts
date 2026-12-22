@@ -1,21 +1,73 @@
-import type { Category } from "@/lib/types";
+import type { Category, Localized } from "@/lib/types";
 
-const make = (slug: string, he: string, en: string, heText: string, enText: string): Category => ({
+const text = (he: string, en: string): Localized => ({ he, en });
+
+type Seed = { slug: string; name: Localized; heading: Localized; description: Localized; kind?: Localized; seoTitle?: Localized };
+
+const make = ({ slug, name, heading, description, kind, seoTitle }: Seed): Category => ({
   id: slug,
   slug,
-  name: { he, en },
-  description: { he: heText, en: enText },
-  seoTitle: { he: `ערכות גרפיקה: ${he} | AKRISH`, en: `${en} graphic kits | AKRISH` },
-  seoDescription: { he: heText, en: enText },
+  name,
+  heading,
+  kind,
+  description,
+  seoTitle: seoTitle ?? text(`${heading.he} | ערכות גרפיקה | AKRISH`, `${heading.en} and graphics kits | AKRISH`),
+  seoDescription: description,
 });
 
 export const categories: Category[] = [
-  make("off-road", "רכבי שטח", "Off-road vehicles", "ערכות גרפיקה לרכבי שטח, בהתאמה לפי יצרן, דגם ושנה.", "Graphic kits for off-road vehicles, matched by brand, model and year."),
-  make("atv", "טרקטורונים", "ATVs", "ערכות מדבקות לטרקטורונים שנבנו לבוץ, לאבק ולשמש.", "Decal kits for ATVs, built for mud, dust and sun."),
-  make("motorcycles", "אופנועים", "Motorcycles", "גרפיקה לאופנועים שמשנה את המראה ושומרת על הצבע המקורי.", "Motorcycle graphics that change the look and keep the original paint covered."),
-  make("scooters", "קטנועים", "Scooters", "ערכות עיצוב לקטנועים, מהעיר ועד הכביש המהיר.", "Styling kits for scooters, from city streets to the highway."),
-  make("e-scooters", "קורקינטים", "E-scooters", "מדבקות לקורקינטים חשמליים בעיצוב אישי.", "Custom-look decals for electric scooters."),
-  make("vehicle-branding", "מיתוג רכבים", "Vehicle branding", "מיתוג רכבים לעסקים, מרכב בודד ועד צי שלם.", "Vehicle branding for businesses, from one car to a whole fleet."),
-  make("boat-mats", "שטיחים לסירות ויאכטות", "Boat and yacht mats", "שטיחי סיפון לסירות ויאכטות בחיתוך לפי מידה.", "Deck mats for boats and yachts, cut to measure."),
-  make("accessories", "אביזרים ושונות", "Accessories and more", "אביזרים משלימים להתקנה ולשמירה על הגרפיקה.", "Accessories for fitting and caring for your graphics."),
+  make({
+    slug: "off-road",
+    name: text("רכבי שטח", "Off-road vehicles"),
+    heading: text("מדבקות לרכבי שטח", "Off-road vehicle decals"),
+    kind: text("לרכבי שטח", "off-road"),
+    description: text("מדבקות וערכות גרפיקה לרכבי שטח, לפי יצרן, דגם ושנה.", "Decals and graphics kits for off-road vehicles, by brand, model and year."),
+  }),
+  make({
+    slug: "atv",
+    name: text("טרקטורונים", "ATVs"),
+    heading: text("מדבקות לטרקטורונים", "ATV decals"),
+    kind: text("לטרקטורונים", "ATV"),
+    description: text("מדבקות וערכות גרפיקה לטרקטורונים, לפי יצרן, דגם ושנה.", "Decals and graphics kits for ATVs, by brand, model and year."),
+  }),
+  make({
+    slug: "motorcycles",
+    name: text("אופנועים", "Motorcycles"),
+    heading: text("מדבקות לאופנועים", "Motorcycle decals"),
+    kind: text("לאופנועים", "motorcycle"),
+    description: text("מדבקות וערכות גרפיקה לאופנועים, שמשנות את המראה בלי לצבוע.", "Decals and graphics kits that give your motorcycle a new look without paint."),
+  }),
+  make({
+    slug: "scooters",
+    name: text("קטנועים", "Scooters"),
+    heading: text("מדבקות לקטנועים", "Scooter decals"),
+    kind: text("לקטנועים", "scooter"),
+    description: text("מדבקות וערכות גרפיקה לקטנועים, לפי יצרן ודגם.", "Decals and graphics kits for scooters, by brand and model."),
+  }),
+  make({
+    slug: "e-scooters",
+    name: text("קורקינטים", "E-scooters"),
+    heading: text("מדבקות לקורקינטים חשמליים", "Electric scooter decals"),
+    description: text("מדבקות וערכות גרפיקה לקורקינטים חשמליים בעיצוב אישי.", "Decals and graphics kits for electric scooters, in your own style."),
+  }),
+  make({
+    slug: "vehicle-branding",
+    name: text("מיתוג רכבים", "Vehicle branding"),
+    heading: text("מדבקות למיתוג רכבים", "Vehicle branding decals"),
+    description: text("מדבקות וערכות גרפיקה למיתוג רכבים לעסקים, מרכב בודד ועד צי.", "Decals and graphics kits for business vehicles, from one car to a fleet."),
+  }),
+  make({
+    slug: "boat-mats",
+    name: text("שטיחים לסירות ויאכטות", "Boat and yacht mats"),
+    heading: text("שטיחים לסירות ויאכטות", "Boat and yacht mats"),
+    seoTitle: text("שטיחים לסירות ויאכטות | AKRISH", "Boat and yacht mats | AKRISH"),
+    description: text("שטיחי סיפון לסירות ויאכטות, בהזמנה לפי מידה.", "Deck mats for boats and yachts, made to order by size."),
+  }),
+  make({
+    slug: "accessories",
+    name: text("אביזרים ושונות", "Accessories and more"),
+    heading: text("אביזרים למדבקות וערכות גרפיקה", "Accessories for decals and graphics kits"),
+    seoTitle: text("אביזרים למדבקות וערכות גרפיקה | AKRISH", "Accessories for decals and graphics kits | AKRISH"),
+    description: text("אביזרים להתקנה ולניקוי של מדבקות וערכות גרפיקה.", "Accessories for fitting and cleaning decals and graphics kits."),
+  }),
 ];

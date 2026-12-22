@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getDictionary, localePath } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
-import { getNavTree } from "@/lib/view";
+import { getNavGroups } from "@/lib/view";
 import { DesktopNav } from "./DesktopNav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
@@ -21,7 +21,7 @@ function Icon({ path }: { path: string }) {
 
 export async function Header({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
-  const tree = await getNavTree(lang);
+  const groups = await getNavGroups(lang);
 
   return (
     <>
@@ -40,7 +40,7 @@ export async function Header({ lang }: { lang: Lang }) {
             {t.brand}
           </Link>
           <DesktopNav
-            tree={tree}
+            groups={groups}
             labels={t.nav}
             promo={{ title: t.custom.title, text: t.custom.text, cta: t.custom.cta, href: `${localePath(lang, "/")}#contact` }}
           />
@@ -48,7 +48,7 @@ export async function Header({ lang }: { lang: Lang }) {
             <Link href={localePath(lang, "/search")} aria-label={t.nav.search} className="p-2">
               <Icon path={icons.search} />
             </Link>
-            <MobileMenu tree={tree} labels={t.nav} language={t.language} />
+            <MobileMenu groups={groups} labels={t.nav} language={t.language} />
             {/* Visual only for now. */}
             <button type="button" aria-label={t.nav.cart} aria-disabled="true" className="p-2">
               <Icon path={icons.cart} />

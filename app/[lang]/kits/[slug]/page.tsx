@@ -38,17 +38,23 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
   const { lang, path, kit, model, brand, category, materials, finishes, colors } = await load(params);
   const t = getDictionary(lang);
   const name = tr(kit.name, lang);
-  const modelPath = `/${category.slug}/${brand.slug}/${model.slug}`;
+  // Products that are not made for a specific vehicle have no model or brand.
+  const vehicle = model && brand && {
+    name: `${tr(brand.name, lang)} ${tr(model.name, lang)}`,
+    path: `/${category.slug}/${brand.slug}/${model.slug}`,
+    crumbs: [
+      { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
+      { name: tr(model.name, lang), path: `/${category.slug}/${brand.slug}/${model.slug}` },
+    ],
+  };
   const crumbs = [
     { name: t.home, path: "/" },
     { name: tr(category.name, lang), path: `/${category.slug}` },
-    { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
-    { name: tr(model.name, lang), path: modelPath },
+    ...(vehicle ? vehicle.crumbs : []),
     { name, path },
   ];
   const related = await toKitCards(await getRelatedKits(kit.slug), lang);
   const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
-  const years = `${model.yearFrom}–${model.yearTo ?? t.kit.present}`;
 
   return (
     <div className="light">
@@ -92,16 +98,27 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
           }
         >
           <p className="mt-3 text-sm font-bold">{t.product.supply}</p>
-          <section className="mt-8 border-t border-line pt-5">
-            <h2 className="label-caps font-sans">{t.product.fits}</h2>
-            <p className="mt-2">
-              <Link href={localePath(lang, modelPath)} className="font-bold underline">
-                <bdi>{`${tr(brand.name, lang)} ${tr(model.name, lang)}`}</bdi>
-              </Link>
-              {` · ${t.kit.years}: `}
-              <bdi>{years}</bdi>
-            </p>
-          </section>
+          {[
+            { title: t.product.includesTitle, text: t.product.includesText },
+            { title: t.product.installTitle, text: t.product.installText },
+          ].map((section) => (
+            <section key={section.title} className="mt-8 border-t border-line pt-5">
+              <h2 className="label-caps font-sans">{section.title}</h2>
+              <p className="mt-2">{section.text}</p>
+            </section>
+          ))}
+          {vehicle && (
+            <section className="mt-8 border-t border-line pt-5">
+              <h2 className="label-caps font-sans">{t.product.fits}</h2>
+              <p className="mt-2">
+                <Link href={localePath(lang, vehicle.path)} className="font-bold underline">
+                  <bdi>{vehicle.name}</bdi>
+                </Link>
+                {` · ${t.kit.years}: `}
+                <bdi>{`${model.yearFrom}–${model.yearTo ?? t.kit.present}`}</bdi>
+              </p>
+            </section>
+          )}
         </KitConfigurator>
 
         {related.length > 0 && (

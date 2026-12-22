@@ -53,7 +53,7 @@ function FilterForm({ action, values, brands, models, years, colors, labels, cla
       {brands && select("brand", labels.brand, brands, setBrand)}
       {/* Remounts with the brand, so a model of another brand cannot stay selected. */}
       {models && <div key={brand} className="flex min-w-0 flex-1">{select("model", labels.model, models.filter((m) => !brand || m.brand === brand))}</div>}
-      {select("year", labels.year, years.map((y) => ({ value: String(y), label: String(y) })))}
+      {years.length > 0 && select("year", labels.year, years.map((y) => ({ value: String(y), label: String(y) })))}
       {select("color", labels.color, colors)}
       {select("sort", labels.sort, [
         { value: "newest", label: labels.newest },

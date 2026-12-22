@@ -1,4 +1,5 @@
 import type { Kit } from "@/lib/types";
+import { models } from "./vehicles";
 
 // PLACEHOLDER PRICES: every `price` below is made up. Replace before going live.
 type Seed = [slug: string, modelId: string, he: string, en: string, price: number, isCustomMade: boolean, colorIds: string[]];
@@ -35,14 +36,15 @@ const seeds: Seed[] = [
   ...offRoad("maverick-x3", "Maverick X3", "maverick"),
 ];
 
-export const kits: Kit[] = seeds.map(([slug, modelId, he, en, price, isCustomMade, colorIds], index) => ({
+const vehicleKits = seeds.map(([slug, modelId, he, en, price, isCustomMade, colorIds]) => ({
   id: slug,
   slug,
   modelId,
+  categoryId: models.find((m) => m.id === modelId)!.categoryId,
   name: { he, en },
   description: {
-    he: `${he}: חיתוך מדויק לחלקי הכלי, למינציה עמידה והוראות התקנה.`,
-    en: `${en}: cut to the vehicle's panels, with durable lamination and fitting instructions.`,
+    he: `${he}: עוצבה לפי הדגם, וייתכנו הבדלים קטנים בהתאמה. כולל למינציה והוראות התקנה.`,
+    en: `${en}: designed for this model; small differences in fit are possible. Comes with lamination and fitting instructions.`,
   },
   seoTitle: { he: `${he} | AKRISH`, en: `${en} | AKRISH` },
   seoDescription: {
@@ -51,9 +53,42 @@ export const kits: Kit[] = seeds.map(([slug, modelId, he, en, price, isCustomMad
   },
   price,
   isCustomMade,
-  isFeatured: index < 8,
-  createdAt: new Date(Date.UTC(2026, 0, 1 + index * 7)).toISOString().slice(0, 10), // PLACEHOLDER
   materialIds: ["white", "chrome", "holographic"],
   finishIds: ["gloss", "matte", "glitter-color", "glitter-gold", "glitter-silver"],
   colorIds,
+}));
+
+// PLACEHOLDER PRODUCTS for the categories without vehicle models.
+type Product = [slug: string, categoryId: string, he: string, en: string, price: number, isCustomMade: boolean, colorIds: string[], hasOptions: boolean];
+
+const products: Product[] = [
+  ["escooter-city", "e-scooters", "ערכת קווי עיר לקורקינט", "City lines e-scooter kit", 290 /* PLACEHOLDER */, false, ["blue", "red"], true],
+  ["escooter-neon", "e-scooters", "ערכת ניאון לקורקינט", "Neon e-scooter kit", 320 /* PLACEHOLDER */, false, ["green", "yellow"], true],
+  ["branding-van", "vehicle-branding", "ערכת מיתוג לרכב מסחרי", "Commercial van branding kit", 2400 /* PLACEHOLDER */, true, ["blue", "orange"], true],
+  ["branding-fleet", "vehicle-branding", "ערכת מיתוג לצי רכבים", "Fleet branding kit", 5200 /* PLACEHOLDER */, true, ["red", "green"], true],
+  ["mat-teak", "boat-mats", "שטיח סיפון דמוי טיק", "Teak-look deck mat", 1450 /* PLACEHOLDER */, true, ["orange", "yellow"], false],
+  ["mat-swim", "boat-mats", "שטיח למשטח הרחצה", "Swim platform mat", 890 /* PLACEHOLDER */, true, ["blue", "green"], false],
+  ["tool-set", "accessories", "ערכת כלים להתקנה", "Fitting tool set", 120 /* PLACEHOLDER */, false, ["yellow"], false],
+  ["decal-cleaner", "accessories", "תרסיס ניקוי למדבקות", "Decal cleaning spray", 60 /* PLACEHOLDER */, false, ["blue"], false],
+];
+
+const productKits = products.map(([slug, categoryId, he, en, price, isCustomMade, colorIds, hasOptions]) => ({
+  id: slug,
+  slug,
+  categoryId,
+  name: { he, en },
+  description: { he: `${he}. טקסט זמני לתיאור המוצר.`, en: `${en}. Placeholder product description.` },
+  seoTitle: { he: `${he} | AKRISH`, en: `${en} | AKRISH` },
+  seoDescription: { he: `${he}. פרטים, צבעים ומחיר.`, en: `${en}. Details, colours and price.` },
+  price,
+  isCustomMade,
+  materialIds: hasOptions ? ["white", "chrome", "holographic"] : [],
+  finishIds: hasOptions ? ["gloss", "matte"] : [],
+  colorIds,
+}));
+
+export const kits: Kit[] = [...vehicleKits, ...productKits].map((kit, index) => ({
+  ...kit,
+  isFeatured: index < 8,
+  createdAt: new Date(Date.UTC(2026, 0, 1 + index * 7)).toISOString().slice(0, 10), // PLACEHOLDER
 }));

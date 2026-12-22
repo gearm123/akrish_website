@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { lang as rootLang } from "next/root-params";
-import { getDictionary, isLang, localePath } from "@/lib/i18n";
+import { fill, getDictionary, isLang, localePath } from "@/lib/i18n";
 
 export default async function NotFound() {
   const value = await rootLang();
@@ -8,12 +8,15 @@ export default async function NotFound() {
   const t = getDictionary(lang);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-24 text-center">
-      <h1 className="text-4xl">{t.notFound.title}</h1>
+    <div className="wrap py-24 text-center md:py-32">
+      <title>{fill(t.listing.metaTitle, { name: t.notFound.title })}</title>
+      <p aria-hidden="true" className="font-heading text-7xl font-black text-accent md:text-9xl">404</p>
+      <h1 className="mt-4 text-3xl md:text-5xl">{t.notFound.title}</h1>
       <p className="mt-3 text-muted">{t.notFound.text}</p>
-      <Link href={localePath(lang, "/")} className="btn mt-6">
-        {t.notFound.back}
-      </Link>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link href={localePath(lang, "/")} className="btn">{t.notFound.back}</Link>
+        <Link href={localePath(lang, "/search")} className="btn">{t.notFound.search}</Link>
+      </div>
     </div>
   );
 }
