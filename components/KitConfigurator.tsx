@@ -97,6 +97,10 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
     openCart();
   }
   const fit = (index: number) => (images[index].cover ? "object-cover" : "object-contain");
+  // The drawn versions have white at both sides of the vehicle. On desktop one 6:5 crop takes it off
+  // all of them alike. The width follows the height limit, so the box keeps that shape.
+  const cropped = main.src.startsWith("/images/demo/");
+  const crop = cropped ? "lg:mx-auto lg:aspect-[6/5] lg:w-full lg:max-w-[calc((100dvh-var(--header-h)-8rem)*6/5)]" : "";
   const textField = "mt-2 block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
 
   function group(legend: string, field: string, choices: Choice[], selected: string | undefined, onSelect: (id: string) => void) {
@@ -117,10 +121,10 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
   }
 
   return (
-    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,815fr)_minmax(0,540fr)]">
       <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+1rem)]">
         {/* The box keeps its shape, so switching pictures moves nothing. */}
-        <div className="relative -mx-4 aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] overflow-hidden bg-white md:mx-0">
+        <div className={`relative -mx-4 aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] overflow-hidden bg-white md:mx-0 ${crop}`}>
           {images[view].src ? (
             <>
               <StackedImage
@@ -128,7 +132,7 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
                 alt={images[view].alt}
                 others={picture ? [] : variants.map((v) => v.image)}
                 sizes="(min-width: 768px) 66vw, 100vw"
-                className={fit(view)}
+                className={cropped && view === 0 ? `${fit(view)} lg:object-cover` : fit(view)}
                 priority
               />
               <ZoomButton src={images[view].src} alt={images[view].alt} label={labels.zoom} close={labels.close} />
