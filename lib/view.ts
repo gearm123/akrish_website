@@ -143,6 +143,14 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
 /** A picture of its own: not the drawn placeholder of a sample kit, and not the plain tile. */
 export const realPicture = (src: string) => (src.startsWith("/images/kit-") ? "" : src);
 
+/** Kits with a photo first, then drawn placeholders, and blank tiles last. Otherwise the order stays. */
+export async function photosFirst(kits: Kit[]): Promise<Kit[]> {
+  const ranked = await Promise.all(
+    kits.map(async (kit) => ({ kit, rank: (await kitPhoto(kit)) || realPicture(kit.flatImage) ? 0 : kit.flatImage ? 1 : 2 })),
+  );
+  return ranked.sort((a, b) => a.rank - b.rank).map(({ kit }) => kit);
+}
+
 /** Related kits that have a picture to show, those of the same model first. */
 export async function getRelatedCards(slug: string, lang: Lang, count = 4): Promise<KitCardData[]> {
   const related = await getRelatedKits(slug, Infinity);

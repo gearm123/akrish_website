@@ -18,7 +18,7 @@ const socialUrl = (id: SocialId) => (social[id].startsWith("https://") ? social[
 export const socialItems = (): SocialItem[] =>
   (Object.keys(names) as SocialId[])
     .map((id) => ({ id, name: names[id], href: socialUrl(id) }))
-    .filter((item) => item.href || !siteLive);
+    .filter((item) => item.href);
 
 export const sameAs = () => (Object.keys(names) as SocialId[]).map(socialUrl).filter((url) => url !== undefined);
 

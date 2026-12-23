@@ -24,7 +24,7 @@ const icons: Record<SocialId, React.ReactNode> = {
   ),
 };
 
-type Props = { items: SocialItem[]; labels: { social: string; newTab: string; placeholder: string }; className?: string };
+type Props = { items: SocialItem[]; labels: { social: string; newTab: string }; className?: string };
 
 export function SocialLinks({ items, labels, className = "" }: Props) {
   if (items.length === 0) return null;
@@ -38,15 +38,9 @@ export function SocialLinks({ items, labels, className = "" }: Props) {
         );
         return (
           <li key={id}>
-            {href ? (
-              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} (${labels.newTab})`} className="grid size-9 place-items-center hover:text-paper">
-                {icon}
-              </a>
-            ) : (
-              <span role="img" aria-label={`${name} (${labels.placeholder})`} title={`${name} (${labels.placeholder})`} className="grid size-9 place-items-center rounded-full border border-dashed border-field opacity-60">
-                {icon}
-              </span>
-            )}
+            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} (${labels.newTab})`} className="grid size-9 place-items-center hover:text-paper">
+              {icon}
+            </a>
           </li>
         );
       })}

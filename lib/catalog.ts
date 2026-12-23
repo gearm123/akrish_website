@@ -5,6 +5,7 @@
 import { categories } from "@/data/categories";
 import { navGroups } from "@/data/nav";
 import { colors, finishes, materials, styles, twoToneColors } from "@/data/options";
+import { hebrewSpellings } from "@/data/search-spellings";
 import { brands, models } from "@/data/vehicles";
 import { modelOfBrand } from "./hebrew";
 import { hasColor } from "./variants";
@@ -126,7 +127,9 @@ export async function searchCatalog(query: string) {
   const kits = await allKits();
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
   const matches = (...names: { he: string; en?: string }[]) => {
-    const text = normalize(names.flatMap((n) => [n.he, n.en ?? ""]).join(" "));
+    const all = names.flatMap((n) => [n.he, n.en ?? ""]).join(" ");
+    const spelled = Object.entries(hebrewSpellings).flatMap(([name, spellings]) => (all.includes(name) ? spellings : []));
+    const text = normalize([all, ...spelled].join(" "));
     return words.length > 0 && words.every((word) => text.includes(word));
   };
   const brandOf = (m: Model) => brands.find((b) => b.id === m.brandId)!;
@@ -134,15 +137,15 @@ export async function searchCatalog(query: string) {
   return {
     brands: categories.flatMap((category) =>
       brands
-        .filter((b) => models.some((m) => m.brandId === b.id && m.categoryId === category.id) && matches(b.name, { he: b.alias ?? "" }))
+        .filter((b) => models.some((m) => m.brandId === b.id && m.categoryId === category.id) && matches(b.name))
         .map((brand) => ({ brand, category })),
     ),
     models: models
-      .filter((m) => !m.wholeBrand && matches(brandOf(m).name, { he: brandOf(m).alias ?? "" }, m.name))
+      .filter((m) => !m.wholeBrand && matches(brandOf(m).name, m.name))
       .map((model) => ({ model, brand: brandOf(model), category: categoryOf(model) })),
     kits: kits.filter((kit) => {
       const model = modelOf(kit);
-      return matches(kit.name, { he: kit.designCode }, ...(model ? [brandOf(model).name, { he: brandOf(model).alias ?? "" }, model.name] : []));
+      return matches(kit.name, { he: kit.designCode }, ...(model ? [brandOf(model).name, model.name] : []));
     }),
   };
 }

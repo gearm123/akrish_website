@@ -175,6 +175,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
 | `items[]` | `{ slug, kitName, designCode, vehicle?, color?, coverage?, image?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `coverage`, `material`, `finish` are `{ id, name }`; `image` is the picture of the chosen colour and coverage, a path on the website (`/images/...`); `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`; `price` as in a quote. Names are in the order's language. |
 | `price` | `{ currency, subtotal, unpricedCount, deliveryFee? }`. The website sends no `deliveryFee`; the CRM sets it. |
 | `delivery` | `{ method, address?, slotId? }`. `method`: `pickup`, `shipping`, `shop-install`, `home-install`. `address` `{ street, city, postalCode? }` is required for `shipping` and `home-install`. |
+| `paymentMethod` | `card` or `bit`: what the customer chose. Test mode only: the website takes no card details, calls no payment provider and charges nothing. |
 | `photos[]` | 2 to 6, each a different `angle` (`front` `rear` `left` `right` `top` `detail`): `{ uploadId, angle, fileName, contentType, size }` |
 | `notes?` | Up to 1000 characters. Plain text: escape it wherever it is shown. |
 | `termsAccepted` | Always `true`. |
@@ -201,6 +202,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
   ],
   "price": { "currency": "ILS", "subtotal": 990, "unpricedCount": 0 },
   "delivery": { "method": "shipping", "address": { "street": "הדוגמה 1", "city": "חיפה", "postalCode": "3100001" } },
+  "paymentMethod": "bit",
   "photos": [
     { "uploadId": "up_8f3a", "angle": "front", "fileName": "front.jpg", "contentType": "image/jpeg", "size": 2483021 },
     { "uploadId": "up_9b21", "angle": "left", "fileName": "left.jpg", "contentType": "image/jpeg", "size": 1993410 }

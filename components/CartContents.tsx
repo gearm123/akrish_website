@@ -30,6 +30,36 @@ export function QuantityInput({ value, label, labels, onChange }: { value: numbe
   );
 }
 
+/** Picture, name, options and price of one line; `children` go under them. */
+export function LineInfo({ line, quantity, lang, onRequest, onNavigate, children }: { line: CartDetails; quantity: number; lang: Lang; onRequest: string; onNavigate?: () => void; children?: ReactNode }) {
+  return (
+    <>
+      <div className="relative size-20 shrink-0 bg-panel">
+        {line.image.src ? (
+          <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className="object-contain" />
+        ) : (
+          <span className="dark-texture absolute inset-0 bg-[#101014]" />
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <Link href={line.href} onClick={onNavigate} className="font-bold underline-offset-2 hover:underline">
+          <bdi>{line.name}</bdi>
+        </Link>
+        <dl className="mt-1 text-sm text-muted">
+          {line.options.map((option) => (
+            <div key={option.label} className="flex flex-wrap gap-x-1.5">
+              <dt>{option.label}:</dt>
+              <dd><bdi>{option.value}</bdi></dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-1 font-bold">{line.price === undefined ? onRequest : formatPrice(line.price * quantity, lang)}</p>
+        {children}
+      </div>
+    </>
+  );
+}
+
 type Props = {
   lang: Lang;
   labels: CartLabels;
@@ -39,11 +69,13 @@ type Props = {
   split?: boolean;
   /** Closes the drawer when a link in it is followed. */
   onNavigate?: () => void;
+  /** Takes the place of the subtotal line. */
+  renderTotals?: (sum: ReturnType<typeof totals>) => ReactNode;
   /** Shown under the subtotal. */
   children?: (items: CartItem[], details: Record<string, CartDetails>) => ReactNode;
 };
 
-export function CartContents({ lang, labels, editable = true, split = false, onNavigate, children }: Props) {
+export function CartContents({ lang, labels, editable = true, split = false, onNavigate, renderTotals, children }: Props) {
   const items = useCart();
   const { details, ready, failed, retry } = useCartDetails(items ?? [], lang);
   const list = useRef<HTMLDivElement>(null);
@@ -51,7 +83,7 @@ export function CartContents({ lang, labels, editable = true, split = false, onN
   if (!items) return <p className="py-6 text-muted">{labels.loading}</p>;
   if (items.length === 0) {
     return (
-      <div ref={list} tabIndex={-1} className="py-6">
+      <div ref={list} className="py-6">
         <p>{labels.empty}</p>
         <Link href={localePath(lang, "/search")} onClick={onNavigate} className="btn mt-4">{labels.browse}</Link>
       </div>
@@ -68,46 +100,29 @@ export function CartContents({ lang, labels, editable = true, split = false, onN
     );
   }
 
-  const { subtotal, priced, unpriced } = totals(items, (key) => details[key].price);
+  const sum = totals(items, (key) => details[key].price);
+  const { subtotal, priced, unpriced } = sum;
 
-  function remove(key: string) {
+  function remove(key: string, index: number) {
     updateCart((current) => removeItem(current, key));
-    // The button just pressed is gone; keep the keyboard inside the cart.
-    requestAnimationFrame(() => list.current?.focus());
+    // The button just pressed is gone: go to the next line's, the one before, or the empty cart's link.
+    requestAnimationFrame(() => {
+      const buttons = list.current?.querySelectorAll<HTMLElement>("[data-remove]");
+      (buttons?.[index] ?? buttons?.[index - 1] ?? list.current?.querySelector("a"))?.focus();
+    });
   }
 
   return (
-    <div ref={list} tabIndex={-1} className={split ? "grid items-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem]" : undefined}>
+    <div ref={list} className={split ? "grid items-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem]" : undefined}>
       {/* First in the document, so it leads on phones; on wide screens it sits beside the form. */}
       <div className={split ? "lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:overflow-y-auto lg:bg-panel lg:px-5" : undefined}>
       <ul className="divide-y divide-line border-b border-line">
-        {items.map((item) => {
+        {items.map((item, index) => {
           const key = itemKey(item);
           const line = details[key];
           return (
             <li key={key} className="flex gap-3 py-4">
-              <div className="relative size-20 shrink-0 bg-panel">
-                {line.image.src ? (
-                  <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className="object-contain" />
-                ) : (
-                  <span className="dark-texture absolute inset-0 bg-[#101014]" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <Link href={line.href} onClick={onNavigate} className="font-bold underline-offset-2 hover:underline">
-                  <bdi>{line.name}</bdi>
-                </Link>
-                <dl className="mt-1 text-sm text-muted">
-                  {line.options.map((option) => (
-                    <div key={option.label} className="flex flex-wrap gap-x-1.5">
-                      <dt>{option.label}:</dt>
-                      <dd><bdi>{option.value}</bdi></dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-1 font-bold">
-                  {line.price === undefined ? labels.onRequest : formatPrice(line.price * item.quantity, lang)}
-                </p>
+              <LineInfo line={line} quantity={item.quantity} lang={lang} onRequest={labels.onRequest} onNavigate={onNavigate}>
                 {editable ? (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <QuantityInput
@@ -116,20 +131,22 @@ export function CartContents({ lang, labels, editable = true, split = false, onN
                       labels={labels}
                       onChange={(quantity) => updateCart((current) => setQuantity(current, key, quantity))}
                     />
-                    <button type="button" aria-label={fill(labels.removeItem, { name: line.name })} className="min-h-11 cursor-pointer px-1 text-sm underline" onClick={() => remove(key)}>
+                    <button type="button" data-remove aria-label={fill(labels.removeItem, { name: line.name })} className="min-h-11 cursor-pointer px-1 text-sm underline" onClick={() => remove(key, index)}>
                       {labels.remove}
                     </button>
                   </div>
                 ) : (
                   <p className="mt-1 text-sm">{labels.quantity}: {item.quantity}</p>
                 )}
-              </div>
+              </LineInfo>
             </li>
           );
         })}
       </ul>
       <div aria-live="polite" className="py-4">
-        {priced > 0 && (
+        {renderTotals ? (
+          renderTotals(sum)
+        ) : priced > 0 && (
           <p className="flex justify-between gap-4 text-lg font-bold">
             <span>{labels.subtotal}</span>
             <span>{formatPrice(subtotal, lang)}</span>

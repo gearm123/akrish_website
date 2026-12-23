@@ -1,4 +1,5 @@
 import type { Brand, Model } from "@/lib/types";
+import { hebrewSpellings } from "./search-spellings";
 
 const brand = (id: string, he: string, en: string): Brand => ({
   id,
@@ -23,7 +24,7 @@ export const brands: Brand[] = [
   brand("talaria", "Talaria", "Talaria"),
   brand("honda", "הונדה", "Honda"),
   brand("vespa", "וספה", "Vespa"),
-  { ...brand("sea-doo", "Sea-Doo", "Sea-Doo"), alias: "סידו" },
+  { ...brand("sea-doo", "Sea-Doo", "Sea-Doo"), alias: hebrewSpellings["Sea-Doo"][0] },
   brand("tgb", "TGB", "TGB"),
   brand("access", "Access", "Access"),
   brand("kymco", "קימקו", "Kymco"),

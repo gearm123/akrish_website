@@ -16,6 +16,7 @@ export function Swatches({ colors, selected, onSelect, label, large = false, max
         <li key={color.id}>
           <button
             type="button"
+            data-wa-avoid
             aria-label={color.name}
             title={color.name}
             aria-pressed={color.id === selected}

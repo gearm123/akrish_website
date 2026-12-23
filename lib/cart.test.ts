@@ -92,7 +92,7 @@ describe("personal texts", () => {
     expect(line.options.map((o) => o.value)).toEqual(expect.arrayContaining(["red instead of blue", "DANA 7"]));
     const photo = (angle: "front" | "rear") => ({ uploadId: angle, angle, fileName: "a.jpg", contentType: "image/jpeg" as const, size: 1 });
     const checkout = parse(checkoutSchema, {
-      idempotencyKey: "0123456789abcdef", language: "en", items: [personal], delivery: { method: "pickup" },
+      idempotencyKey: "0123456789abcdef", language: "en", items: [personal], delivery: { method: "pickup" }, paymentMethod: "card",
       customer: { name: "Test Person", phone: "050-123-4567", email: "t@example.com" },
       photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion,
     });

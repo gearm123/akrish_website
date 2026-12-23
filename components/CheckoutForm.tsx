@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Dictionary } from "@/dictionaries/he";
 import { ApiError, postJson } from "@/lib/api-client";
-import type { CartItem } from "@/lib/cart";
+import { itemKey, type CartItem } from "@/lib/cart";
 import { cartMessage, whatsappHref } from "@/lib/cart-message";
 import type { CartDetails } from "@/lib/cart-quote";
 import { parse, ValidationError, type Schema } from "@/lib/crm/schema";
@@ -16,9 +16,11 @@ import {
   maxPhotoBytes,
   needsAddress,
   photoAngles,
+  paymentMethods,
   photoTypes,
   type DeliveryMethod,
   type InstallationSlot,
+  type PaymentMethod,
   type PhotoAngle,
   type UploadTarget,
 } from "@/lib/crm/types";
@@ -26,6 +28,7 @@ import { fill, localePath } from "@/lib/i18n";
 import { readReferrer } from "@/lib/referral";
 import type { Lang } from "@/lib/types";
 import type { CartLabels } from "./CartContents";
+import { savePlaced } from "./PlacedSummary";
 
 export type CheckoutFormProps = {
   lang: Lang;
@@ -39,10 +42,12 @@ export type CheckoutFormProps = {
   newTab: string;
   /** The version of /terms the checkbox refers to. */
   termsVersion: string;
+  method: DeliveryMethod;
+  onMethod: (method: DeliveryMethod) => void;
 };
 
 type Photo = { file: File; preview: string; uploadId?: string };
-type Field = "name" | "phone" | "email" | "street" | "city" | "postalCode" | "photos" | "terms";
+type Field = "name" | "phone" | "email" | "street" | "city" | "postalCode" | "photos" | "terms" | "payment";
 
 const input = "mt-1 h-12 w-full min-w-0 rounded-[3px] border border-field bg-ink px-3 aria-invalid:border-2 aria-invalid:border-[#b3261e]";
 const heading = "label-caps font-sans";
@@ -61,9 +66,9 @@ const invalidFields = (schema: Schema<unknown>, value: unknown) => {
 // randomUUID is missing on plain http, such as a phone testing over the local network.
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
-export function CheckoutForm({ lang, labels, cartLabels, items, details, closed, whatsapp, newTab, termsVersion }: CheckoutFormProps) {
+export function CheckoutForm({ lang, labels, cartLabels, items, details, closed, whatsapp, newTab, termsVersion, method, onMethod }: CheckoutFormProps) {
   const [fields, setFields] = useState({ name: "", phone: "", email: "", street: "", city: "", postalCode: "", notes: "" });
-  const [method, setMethod] = useState<DeliveryMethod>("pickup");
+  const [payment, setPayment] = useState<PaymentMethod>();
   const [slotId, setSlotId] = useState("");
   const [slots, setSlots] = useState<InstallationSlot[]>([]);
   const [terms, setTerms] = useState(false);
@@ -115,7 +120,6 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
     const preview = URL.createObjectURL(file);
     previews.current.add(preview);
     setPhotos((old) => ({ ...old, [angle]: { file, preview } }));
-    setErrors((old) => ({ ...old, photos: undefined }));
   }
 
   function drop(angle: PhotoAngle) {
@@ -126,12 +130,23 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
 
   const chosen = () => photoAngles.flatMap((angle) => (photos[angle] ? [{ angle, ...photos[angle] }] : []));
 
-  function validate() {
+  const invalid = () => {
     const bad: Field[] = [...invalidFields(customerSchema, fields), ...(needsAddress(method) ? invalidFields(addressSchema, address()) : [])];
     if (chosen().length < 2) bad.push("photos");
     if (!terms) bad.push("terms");
+    if (!payment) bad.push("payment");
+    return bad;
+  };
+
+  // An error goes as soon as its value is valid; new ones wait for the next send.
+  const stillBad: string[] = invalid();
+  const shown = Object.entries(errors).filter(([, message]) => message);
+  if (shown.some(([field]) => !stillBad.includes(field))) setErrors(Object.fromEntries(shown.filter(([field]) => stillBad.includes(field))));
+
+  function validate() {
+    const bad = invalid();
     setErrors(Object.fromEntries(bad.map((field) => [field, labels.errors[field]])));
-    if (bad.length) requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+    if (bad.length) requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true], [data-invalid=true]")?.focus());
     return bad.length === 0;
   }
 
@@ -162,6 +177,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
         customer: { name: fields.name, phone: fields.phone, email: fields.email },
         items,
         delivery: { method, address: needsAddress(method) ? address() : undefined, slotId: offered.some((s) => s.id === slotId) ? slotId : undefined },
+        paymentMethod: payment,
         photos: uploaded,
         notes: fields.notes,
         termsAccepted: terms,
@@ -175,6 +191,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
       try {
         window.sessionStorage.setItem("akrish-placed", placed.orderId);
       } catch {}
+      savePlaced({ orderId: placed.orderId, method, payment: payment!, lines: items.map((item) => ({ ...details[itemKey(item)], quantity: item.quantity })) });
       window.location.assign(localePath(lang, `/checkout/confirmation?order=${encodeURIComponent(placed.orderId)}`));
     } catch (e) {
       setFailed(e instanceof ApiError && e.code === "conflict" ? labels.changed : labels.failed);
@@ -190,6 +207,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
       `${labels.delivery}: ${labels.methods[method]}`,
       needsAddress(method) && fields.street && `${labels.address}: ${[fields.street, fields.city, fields.postalCode].filter(Boolean).join(", ")}`,
       fields.notes && `${labels.notes}: ${fields.notes}`,
+      payment && `${labels.payment}: ${labels.paymentMethods[payment]}`,
       labels.photosByChat,
     ];
     return [cartMessage(items, details, lang), "", ...lines.filter(Boolean)].join("\n");
@@ -225,7 +243,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
         <legend className={`${heading} mb-2`}>{labels.delivery}</legend>
         {deliveryMethods.map((option) => (
           <label key={option} className="flex min-h-11 cursor-pointer items-center gap-3">
-            <input type="radio" name="method" value={option} checked={method === option} onChange={() => setMethod(option)} className="size-5 accent-paper" />
+            <input type="radio" name="method" value={option} checked={method === option} onChange={() => onMethod(option)} className="size-5 accent-paper" />
             {labels.methods[option]}
           </label>
         ))}
@@ -323,6 +341,28 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
       </div>
 
       <p className="notch bg-panel p-5 font-bold">{labels.supply}</p>
+
+      <fieldset aria-describedby="payment-help">
+        <legend className={`${heading} mb-2`}>{labels.payment}</legend>
+        <p id="payment-help" className="mb-2 border-2 border-[#b3261e] p-3 font-bold">{labels.paymentTest}</p>
+        {paymentMethods.map((option) => (
+          <label key={option} className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="radio"
+              name="payment"
+              value={option}
+              required
+              checked={payment === option}
+              onChange={() => setPayment(option)}
+              data-invalid={Boolean(errors.payment)}
+              aria-describedby={errors.payment ? "payment-error" : undefined}
+              className="size-5 accent-paper"
+            />
+            {labels.paymentMethods[option]}
+          </label>
+        ))}
+        {errors.payment && <p id="payment-error" className={error}>{errors.payment}</p>}
+      </fieldset>
 
       <div role="alert">
         {failed && <p className={error}>{failed}</p>}

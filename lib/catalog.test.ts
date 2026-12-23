@@ -74,3 +74,9 @@ describe("findVariant", () => {
     expect(findVariant([], "red")).toBeUndefined();
   });
 });
+
+describe("Hebrew spellings", () => {
+  it("finds brands and models as they are written in Hebrew", async () => {
+    for (const query of ["מאווריק", "ראפטור", "רייזר", "סידו", "ימאהה"]) expect((await searchCatalog(query)).models.length, query).toBeGreaterThan(0);
+  });
+});

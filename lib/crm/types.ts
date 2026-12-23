@@ -159,11 +159,16 @@ export const deliverySchema = refine(
 );
 export type Delivery = Infer<typeof deliverySchema>;
 
+export const paymentMethods = ["card", "bit"] as const;
+export type PaymentMethod = (typeof paymentMethods)[number];
+
 const orderCommon = {
   idempotencyKey: text({ min: 16, max: 80, pattern: /^[A-Za-z0-9-]+$/ }),
   language,
   customer: customerSchema,
   delivery: deliverySchema,
+  /** Chosen only: nothing is charged yet. */
+  paymentMethod: oneOf(paymentMethods),
   photos: orderPhotos,
   notes: optional(text({ max: 1000 })),
   termsAccepted: literal(true),
