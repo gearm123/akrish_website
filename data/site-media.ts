@@ -33,6 +33,9 @@ export const realInstalls: RealInstall[] = [
   title: { he, en },
 }));
 
+/** One installation video (TikTok, Instagram or YouTube URL). The home page's install banner shows only once this is set. */
+export const installVideo: string = "";
+
 /** Full https:// URLs. For WhatsApp use https://wa.me/<number>. */
 export const social = {
   facebook: "",

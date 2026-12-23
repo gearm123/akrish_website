@@ -10,7 +10,8 @@ import { VideoCards } from "@/components/VideoCards";
 import { InstallGuides } from "@/components/InstallGuides";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories, getKits } from "@/lib/catalog";
-import { social } from "@/data/site-media";
+import { installVideo, social } from "@/data/site-media";
+import { toEmbed } from "@/lib/embed";
 import { homeTiles } from "@/data/home-tiles";
 import { getFeaturedKits, homeMedia } from "@/lib/home";
 import { tempImage } from "@/lib/temp";
@@ -43,7 +44,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     .filter((tab) => tab.kits.length > 0);
 
   const customPhoto = homeMedia.custom ?? tempImage("custom") ?? placeholderFor("/images/banner.jpg");
-  const bannerPhoto = tempImage("apply-banner") ?? placeholderFor("/images/guide.jpg");
+  const bannerPhoto = placeholderFor("/images/guide.jpg");
   // The kit the "on the vehicle" tile shows; a sample goes away once the site is live.
   const canyon = (await getKits()).find((kit) => kit.designCode === "SAMPLE-002" && !(siteLive && kit.isSample));
   const preview = canyon && (await toKitCards([canyon], lang, { exact: true }))[0];
@@ -228,18 +229,23 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         )}
       </div>
 
-      <section className="dark-texture relative flex flex-col bg-ink md:h-[550px] md:justify-center" aria-labelledby="apply">
-        <div className="relative h-64 md:absolute md:inset-0 md:h-auto">
-          <Image src={bannerPhoto} alt="" fill sizes="100vw" className="object-cover" />
-        </div>
-        <div className="wrap relative">
-          <div className="py-8 md:max-w-md md:bg-ink/90 md:p-8">
-            <h2 id="apply" className="text-3xl md:text-4xl">{t.installBanner.title}</h2>
-            <p className="mt-3 text-white/80">{t.installBanner.text}</p>
-            <a href="#guides" className="btn mt-5">{t.installBanner.cta}</a>
+      {toEmbed(installVideo) && (
+        <section className="dark-texture relative flex flex-col bg-ink md:h-[550px] md:justify-center" aria-labelledby="apply">
+          <div className="relative h-64 md:absolute md:inset-0 md:h-auto">
+            {bannerPhoto && <Image src={bannerPhoto} alt="" fill sizes="100vw" className="object-cover" />}
           </div>
-        </div>
-      </section>
+          <div className="wrap relative">
+            <div className="py-8 md:max-w-md md:bg-ink/90 md:p-8">
+              <h2 id="apply" className="text-3xl md:text-4xl">{t.installBanner.title}</h2>
+              <p className="mt-3 text-white/80">{t.installBanner.text}</p>
+              <a href={installVideo} target="_blank" rel="noopener noreferrer" className="btn mt-5">
+                {t.installBanner.cta}
+                <span className="sr-only"> ({t.media.newTab})</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="dark-texture flex bg-ink py-6 md:h-[125px] md:py-0" aria-labelledby="no-model">
         <div className="wrap flex flex-wrap items-center justify-between gap-4">
