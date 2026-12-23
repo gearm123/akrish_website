@@ -84,6 +84,7 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
   const video = useRef<HTMLVideoElement>(null);
   const zoom = useRef<Animation>(null);
   const [playing, setPlaying] = useState(false);
+  const [inView, setInView] = useState(true);
   const isVideo = slide.type === "video";
   // Only the English desktop layout has its headline on the left.
   const mirror = slide.type === "video" && slide.mirror ? "md:ltr:-scale-x-100" : "";
@@ -107,9 +108,17 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
   useEffect(() => {
     if (paused) zoom.current?.pause();
     else if (zoom.current?.playState === "paused") zoom.current.play();
-    if (active && !paused) video.current?.play().catch(() => {});
+    if (active && !paused && inView) video.current?.play().catch(() => {});
     else video.current?.pause();
-  }, [active, paused, source]);
+  }, [active, paused, inView, source]);
+
+  // A video that is scrolled out of view does not play.
+  useEffect(() => {
+    if (!video.current) return;
+    const observer = new IntersectionObserver((entries) => setInView(entries[entries.length - 1].isIntersecting));
+    observer.observe(video.current);
+    return () => observer.disconnect();
+  }, [source]);
 
   return (
     <div className={`absolute inset-0 -z-20 transition-opacity duration-1000 motion-reduce:transition-none ${active ? "opacity-100" : "opacity-0"}`}>
