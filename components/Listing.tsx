@@ -156,7 +156,8 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
               <div className="mt-5">
                 {kits.length > 0 ? (
                   <>
-                    <KitGrid kits={await toKitCards(pageOf(kits, applied.page), lang, { exact: subject.isModel, color: applied.color })} labels={t.kit} wide />
+                    {/* A card remembers the colour picked on it, so a new colour filter starts the cards afresh. */}
+                    <KitGrid key={applied.color ?? ""} kits={await toKitCards(pageOf(kits, applied.page), lang, { exact: subject.isModel, color: applied.color })} labels={t.kit} wide />
                     <Pagination page={applied.page} pages={pages} href={(page) => action + queryString(applied, page)} labels={t.listing} />
                   </>
                 ) : (

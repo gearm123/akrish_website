@@ -10,9 +10,13 @@ export function Swatches({ colors, selected, onSelect, label, large = false, max
   if (colors.length === 0) return null;
   const size = large ? "size-12" : "size-8 sm:size-9";
   const more = colors.length - max;
+  const shown = colors.slice(0, max);
+  // A colour chosen for the card, as by the colour filter, is never one of the hidden ones.
+  const hidden = colors.slice(shown.length).find((color) => color.id === selected);
+  if (hidden) shown[shown.length - 1] = hidden;
   return (
     <ul aria-label={label} className="flex flex-wrap items-center gap-1">
-      {colors.slice(0, max).map((color) => (
+      {shown.map((color) => (
         <li key={color.id}>
           <button
             type="button"
