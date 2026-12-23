@@ -1,13 +1,18 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ColorOption } from "@/lib/view";
 
-/** Round colour thumbnails of the vehicle: choosing one shows the kit in that colour. */
-export function Swatches({ colors, selected, onSelect, label, large = false }: { colors: ColorOption[]; selected?: string; onSelect: (id: string) => void; label: string; large?: boolean }) {
+/**
+ * Round colour thumbnails of the vehicle: choosing one shows the kit in that colour.
+ * Past `max` the rest are counted ("+2"), and `moreHref` leads to the page that shows them all.
+ */
+export function Swatches({ colors, selected, onSelect, label, large = false, max = Infinity, moreHref }: { colors: ColorOption[]; selected?: string; onSelect: (id: string) => void; label: string; large?: boolean; max?: number; moreHref?: string }) {
   if (colors.length === 0) return null;
-  const size = large ? "size-14" : "size-9";
+  const size = large ? "size-12" : "size-8 sm:size-9";
+  const more = colors.length - max;
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-2">
-      {colors.map((color) => (
+    <ul aria-label={label} className="flex flex-wrap items-center gap-1">
+      {colors.slice(0, max).map((color) => (
         <li key={color.id}>
           <button
             type="button"
@@ -23,6 +28,13 @@ export function Swatches({ colors, selected, onSelect, label, large = false }: {
           </button>
         </li>
       ))}
+      {more > 0 && moreHref && (
+        <li>
+          <Link href={moreHref} className="block px-1 text-sm font-bold hover:underline">
+            <bdi dir="ltr">+{more}</bdi>
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }

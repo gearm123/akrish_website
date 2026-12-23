@@ -10,6 +10,7 @@ import type { Coverage, KitVariant, Lang } from "@/lib/types";
 import { findVariant, variantQuery } from "@/lib/variants";
 import type { ColorOption } from "@/lib/view";
 import { QuantityInput } from "./CartContents";
+import { ShareButtons, type ShareLabels } from "./ShareButtons";
 import { StackedImage } from "./StackedImage";
 import { Swatches } from "./Swatches";
 import { ZoomButton } from "./ZoomButton";
@@ -33,7 +34,7 @@ type Props = {
   photos: { src: string; alt: string }[];
   labels: {
     year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string;
-    color: string; coverage: string; coverages: Record<Coverage, string>; zoom: string; close: string;
+    color: string; extras: string; coverage: string; coverages: Record<Coverage, string>; zoom: string; close: string;
   };
   lang: Lang;
   /** The base price of a product without colours. Omitted for kits sold by quote. */
@@ -47,12 +48,16 @@ type Props = {
   children: ReactNode;
   /** Credit under the picture, when its licence asks for one. */
   credit?: string;
+  /** Previous and next design, at the top of the options. */
+  pager?: ReactNode;
+  /** The page's full address, without the chosen colour. */
+  share: { url: string; title: string; labels: ShareLabels };
 };
 
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, additions, priceLabels, heading, facts, children, credit }: Props) {
+export function KitConfigurator({ kit, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, additions, priceLabels, heading, facts, children, credit, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -66,7 +71,8 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
   const images = [main, ...photos.map((photo) => ({ ...photo, cover: true }))];
   const offered = variants.filter((v) => v.color === variant?.color && v.coverage);
   const basePrice = variant ? variant.price : price;
-  const unitPrice = basePrice === undefined ? undefined : basePrice + (additions?.material[material ?? ""] ?? 0) + (additions?.finish[finish ?? ""] ?? 0);
+  const extras = (additions?.material[material ?? ""] ?? 0) + (additions?.finish[finish ?? ""] ?? 0);
+  const unitPrice = basePrice === undefined ? undefined : basePrice + extras;
 
   function choose(color: string, coverage?: string) {
     const next = findVariant(variants, color, coverage)!;
@@ -111,17 +117,17 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
   }
 
   return (
-    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+1rem)]">
         {/* The box keeps its shape, so switching pictures moves nothing. */}
-        <div className="relative aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] w-full overflow-hidden border border-line bg-white">
+        <div className="relative -mx-4 aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] overflow-hidden bg-white md:mx-0">
           {images[view].src ? (
             <>
               <StackedImage
                 src={images[view].src}
                 alt={images[view].alt}
                 others={picture ? [] : variants.map((v) => v.image)}
-                sizes="(min-width: 768px) 60vw, 100vw"
+                sizes="(min-width: 768px) 66vw, 100vw"
                 className={fit(view)}
                 priority
               />
@@ -132,7 +138,7 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
           )}
         </div>
         {images.length > 1 && (
-          <ul aria-label={labels.gallery} className="mt-3 grid grid-cols-5 gap-3">
+          <ul aria-label={labels.gallery} className="mt-3 grid grid-cols-5 gap-2 lg:grid-cols-8">
             {images.map((image, i) => (
               <li key={image.src}>
                 <button
@@ -154,6 +160,7 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
         {credit && <p data-shared dir="ltr" className="mt-1 text-xs text-muted rtl:text-right">{credit}</p>}
       </div>
       <div className="min-w-0">
+        {pager}
         {colors.length > 0 && (
           <div>
             <p className="label-caps mb-2">
@@ -211,13 +218,19 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
           <span className="label-caps">{labels.lettering}</span>
           <input type="text" value={lettering} maxLength={maxLettering} onChange={(e) => setLettering(e.target.value)} className={textField} />
         </label>
-        <div className="mt-5 flex gap-3">
+        {additions && materials.length > 0 && (
+          <p aria-live="polite" className="mt-5 text-center">
+            {labels.extras}: <strong><bdi>{formatPrice(extras, lang)}</bdi></strong>
+          </p>
+        )}
+        <div className="mt-3 flex gap-3">
           <QuantityInput value={quantity} label={labels.quantity} labels={labels} onChange={setQuantity} />
           <button type="button" onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
             {labels.addToCart}
           </button>
         </div>
         {children}
+        <ShareButtons url={`${share.url}${variantQuery({ variants }, variant)}`} title={share.title} labels={share.labels} />
       </div>
     </div>
   );

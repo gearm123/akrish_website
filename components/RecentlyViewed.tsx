@@ -1,0 +1,74 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useSyncExternalStore } from "react";
+import { localePath, tr } from "@/lib/i18n";
+import type { Lang } from "@/lib/types";
+import { addViewed, toViewed, type Viewed } from "@/lib/viewed";
+
+const storageKey = "akrish-viewed";
+const changed = "akrish:viewed";
+const none: Viewed[] = [];
+
+let raw: string | null = null;
+let list = none;
+
+function read() {
+  let next = raw;
+  try {
+    next = window.localStorage.getItem(storageKey);
+  } catch {}
+  // The same array for the same text, or React would render forever.
+  if (next !== raw) {
+    raw = next;
+    try {
+      list = toViewed(JSON.parse(next ?? "[]"));
+    } catch {
+      list = none;
+    }
+  }
+  return list;
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(changed, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(changed, onChange);
+  };
+}
+
+/** Remembers this page and shows the ones seen before it; nothing at all on a first visit. */
+export function RecentlyViewed({ current, lang, title }: { current: Viewed; lang: Lang; title: string }) {
+  const seen = useSyncExternalStore(subscribe, read, () => none);
+  const entry = JSON.stringify(current);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(addViewed(read(), JSON.parse(entry))));
+      window.dispatchEvent(new Event(changed));
+    } catch {}
+  }, [entry]);
+
+  const others = seen.filter((v) => v.slug !== current.slug).slice(0, 4);
+  if (others.length === 0) return null;
+  return (
+    <section aria-labelledby="recent" className="mx-auto mt-16 max-w-[88.75rem]">
+      <h2 id="recent" className="mb-6 border-b border-paper pb-3 text-2xl">{title}</h2>
+      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {others.map((kit) => (
+          <li key={kit.slug} className="min-w-0">
+            <Link href={localePath(lang, `/kits/${kit.slug}`)} className="group block">
+              <span className="relative block aspect-[4/3] overflow-hidden bg-panel">
+                {kit.image && <Image src={kit.image} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain" />}
+              </span>
+              <span className="mt-2 block font-bold group-hover:underline">{tr(kit.name, lang)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

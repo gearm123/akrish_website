@@ -3,6 +3,7 @@
  * /data can be replaced by Postgres queries without touching any page.
  */
 import { categories } from "@/data/categories";
+import { navGroups } from "@/data/nav";
 import { colors, finishes, materials, styles } from "@/data/options";
 import { brands, models } from "@/data/vehicles";
 import { modelOfBrand } from "./hebrew";
@@ -88,12 +89,29 @@ export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
     sort === "price-asc" ? byPrice(a, b, 1) : sort === "price-desc" ? byPrice(a, b, -1) : b.createdAt.localeCompare(a.createdAt),
   );
 }
-/** Other kits for the same model first, then the same vehicle type. */
+/** The designs before and after this one, among those of its model, else of its vehicle type. Wraps around. */
+export async function getNeighbourKits(slug: string): Promise<{ previous: Kit; next: Kit } | undefined> {
+  const kit = (await allKits()).find((k) => k.slug === slug);
+  if (!kit) return undefined;
+  let list = kit.modelId ? await getKits({ modelId: kit.modelId }) : [];
+  if (list.length < 2) list = await getKits({ categoryId: kit.categoryId });
+  if (list.length < 2) return undefined;
+  const at = list.findIndex((k) => k.id === kit.id);
+  return { previous: list[(at - 1 + list.length) % list.length], next: list[(at + 1) % list.length] };
+}
+/** Other kits for the same model first, then the same vehicle type, its menu neighbours and the rest. */
 export async function getRelatedKits(slug: string, limit = 4): Promise<Kit[]> {
   const kit = (await allKits()).find((k) => k.slug === slug);
   if (!kit) return [];
-  const inCategory = (await getKits({ categoryId: kit.categoryId, sort: "newest" })).filter((k) => k.id !== kit.id);
-  return inCategory.sort((a, b) => Number(b.modelId === kit.modelId) - Number(a.modelId === kit.modelId)).slice(0, limit);
+  const neighbours = navGroups.find((g) => g.categoryIds.includes(kit.categoryId))?.categoryIds ?? [];
+  const rank = (k: Kit) => {
+    if (k.categoryId === kit.categoryId) return kit.modelId && k.modelId === kit.modelId ? 0 : 1;
+    // In the menu's order, so ATVs come before kids' kits.
+    const near = neighbours.indexOf(k.categoryId);
+    return near < 0 ? 2 + neighbours.length : 2 + near;
+  };
+  const others = (await getKits({ sort: "newest" })).filter((k) => k.id !== kit.id);
+  return others.sort((a, b) => rank(a) - rank(b)).slice(0, limit);
 }
 
 const normalize = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");

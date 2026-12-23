@@ -2,20 +2,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { Fold } from "@/components/Fold";
 import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { finishAdditions, materialAdditions } from "@/data/price-additions";
-import { formatYears, getKitDetails, getKits, getRelatedKits, modelYears } from "@/lib/catalog";
+import { formatYears, getKitDetails, getKits, getNeighbourKits, modelYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { crmMode } from "@/lib/crm";
 import { breadcrumbList } from "@/lib/jsonld";
+import { lamed } from "@/lib/hebrew";
+import { getInstallCards } from "@/lib/media";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { kitPhoto } from "@/lib/stock";
-import { getColorOptions, toKitCards } from "@/lib/view";
+import { getColorOptions, getRelatedCards, realPicture } from "@/lib/view";
 
 const textures = ["white", "chrome", "holographic"];
+
+const section = "mx-auto mt-16 max-w-[88.75rem]";
+const subheading = "mt-10 mb-3 text-2xl";
+
+/** A design's own name, without "decal set" and the vehicle: "להב", "Blade". */
+const designName = (name: string) => name.replace(/^סט מדבקות | ל-.*$| decal set(?: for .*)?$/g, "");
 
 async function load(params: PageProps<"/[lang]/kits/[slug]">["params"]) {
   const { lang, slug } = await params;
@@ -80,7 +90,31 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
     ...(trail ?? []),
     { name, path },
   ];
-  const related = await toKitCards(await getRelatedKits(kit.slug, 3), lang, { exact: true });
+  const related = await getRelatedCards(kit.slug, lang);
+  const neighbours = await getNeighbourKits(kit.slug);
+  // With only two designs both ways lead to the same one, so there is just "next".
+  const pager = neighbours && [
+    { kit: neighbours.previous, label: t.product.previousDesign, back: true },
+    { kit: neighbours.next, label: t.product.nextDesign, back: false },
+  ].filter((item) => !item.back || neighbours.previous.id !== neighbours.next.id);
+  // Once live, the home page has no guides until there are videos.
+  const hasGuides = (await getInstallCards(lang)).length > 0;
+  const about = vehicle
+    ? fill(t.product.aboutTitle, { vehicle: lang === "he" ? lamed(vehicle.name) : vehicle.name })
+    : tr(category.heading, lang);
+  const list = (items: typeof materials) => items.map((item) => tr(item.name, lang)).join(", ");
+  const customise = [
+    kit.variants.length > 1 && t.product.customise.variants,
+    t.product.customise.colorChange,
+    t.product.customise.lettering,
+    materials.length > 0 && fill(t.product.customise.material, { list: list(materials) }),
+    finishes.length > 0 && fill(t.product.customise.finish, { list: list(finishes) }),
+    t.product.customise.photos,
+  ].filter((item) => typeof item === "string");
+  const strip = [
+    { title: t.product.printedTitle, text: t.why.items[1].text },
+    { title: t.product.supplyTitle, text: t.product.supply },
+  ];
   // The mock CRM quotes from the same file, so this page and the cart agree. A real CRM prices its own.
   const additions = crmMode() === "mock" ? { material: materialAdditions, finish: finishAdditions } : undefined;
   const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
@@ -145,33 +179,69 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
               </dl>
             </>
           }
-        >
-          <p className="mt-3 text-sm font-bold">{t.product.supply}</p>
-          <p data-shared className="mt-6 text-muted">{tr(kit.description, lang)}</p>
-          {/* Only a decal set has something to apply. */}
-          {materials.length > 0 && (
-            <section data-shared className="mt-8 border-t border-line pt-5">
-              <h2 className="label-caps font-sans">{t.product.installTitle}</h2>
-              <p className="mt-2">{t.product.installText}</p>
-            </section>
-          )}
-          {materials.length > 0 && (
-            <section data-shared className="mt-8 border-t border-line pt-5">
-              <h2 className="label-caps font-sans">{t.materials.title}</h2>
-              <dl className="mt-2 space-y-2">
-                {materials.map((material) => (
-                  <div key={material.id}>
-                    <dt className="font-bold">{tr(material.name, lang)}</dt>
-                    <dd className="text-muted">{t.materials.text[material.id as keyof typeof t.materials.text]}</dd>
-                  </div>
+          share={{ url: absoluteUrl(lang, path), title: name, labels: { ...t.product, newTab: t.media.newTab } }}
+          pager={
+            pager && (
+              <nav aria-label={t.product.designs} className="mb-5 flex gap-2 border-b border-line pb-4">
+                {pager.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={localePath(lang, `/kits/${item.kit.slug}`)}
+                    aria-label={`${item.label}: ${tr(item.kit.name, lang)}`}
+                    className="flex min-h-11 max-w-1/2 min-w-0 items-center gap-2 rounded-[3px] border border-line px-3 text-sm hover:border-paper"
+                  >
+                    {item.back && <span aria-hidden="true" className="rtl:-scale-x-100">←</span>}
+                    <bdi className="truncate">{designName(tr(item.kit.name, lang))}</bdi>
+                    {!item.back && <span aria-hidden="true" className="rtl:-scale-x-100">→</span>}
+                  </Link>
                 ))}
-              </dl>
-            </section>
-          )}
+              </nav>
+            )
+          }
+        >
+          <div className="mt-6 border-t border-line">
+            <Fold title={t.product.shippingTitle}>
+              <p>{t.product.supply}</p>
+              <p className="mt-2">{t.product.shippingText}</p>
+            </Fold>
+            {/* Only a decal set has something to apply. */}
+            {materials.length > 0 && (
+              <>
+                <Fold title={t.product.installTitle}>
+                  <p>{t.product.installText}</p>
+                </Fold>
+                <Fold title={t.materials.title}>
+                  <dl className="space-y-2">
+                    {materials.map((material) => (
+                      <div key={material.id}>
+                        <dt className="font-bold">{tr(material.name, lang)}</dt>
+                        <dd className="text-muted">{t.materials.text[material.id as keyof typeof t.materials.text]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Fold>
+              </>
+            )}
+          </div>
+        </KitConfigurator>
+
+        <div className="mx-auto mt-16 max-w-3xl border-t border-line pt-10">
+          <h2 className="mb-3 text-2xl md:text-3xl">{about}</h2>
+          <p data-shared>{tr(kit.description, lang)}</p>
+          <h2 className={subheading}>{t.why.title}</h2>
+          <div data-shared>
+            <ul className="list-disc space-y-2 ps-5">
+              {t.why.items.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}:</strong> {item.text}
+                </li>
+              ))}
+            </ul>
+          </div>
           {vehicle && (
-            <section className="mt-8 border-t border-line pt-5">
-              <h2 className="label-caps font-sans">{t.product.fits}</h2>
-              <p className="mt-2">
+            <>
+              <h2 className={subheading}>{t.product.fits}</h2>
+              <p>
                 <Link href={localePath(lang, vehicle.path)} className="font-bold underline">
                   <bdi>{vehicle.name}</bdi>
                 </Link>
@@ -182,17 +252,50 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
                   </>
                 )}
               </p>
-            </section>
+              <p data-shared className="mt-2">{t.product.fitNote}</p>
+            </>
           )}
-        </KitConfigurator>
+          {/* Only a decal set is made to order in these ways. */}
+          {materials.length > 0 && (
+            <>
+              <h2 className={subheading}>{t.product.customiseTitle}</h2>
+              <div data-shared>
+                <ul className="list-disc space-y-2 ps-5">
+                  {customise.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
+            </>
+          )}
+        </div>
 
         {related.length > 0 && (
-          <section className="mx-auto mt-16 max-w-[88.75rem]">
+          <section className={section}>
             <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.product.related}</h2>
-            <KitGrid kits={related} labels={t.kit} />
+            <KitGrid kits={related} labels={t.kit} row framed={false} />
           </section>
         )}
+
+        <RecentlyViewed
+          lang={lang}
+          title={t.product.recent}
+          current={{ slug: kit.slug, name: kit.name, image: photo?.src ?? realPicture(kit.flatImage) }}
+        />
       </div>
+
+      <ul className="wrap grid gap-6 border-t border-line py-10 md:grid-cols-3">
+        {strip.map((item) => (
+          <li key={item.title}>
+            <p className="label-caps">{item.title}</p>
+            <p data-shared className="mt-2 text-sm text-muted">{item.text}</p>
+          </li>
+        ))}
+        {hasGuides && (
+          <li>
+            <p className="label-caps">{t.guides.title}</p>
+            <Link href={`${localePath(lang, "/")}#guides`} className="btn mt-3">{t.product.guidesLink}</Link>
+          </li>
+        )}
+      </ul>
     </div>
   );
 }

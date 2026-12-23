@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { kits } from "@/data/kits";
 import { models } from "@/data/vehicles";
-import { formatYears, getKits, modelYears, searchCatalog } from "./catalog";
+import { formatYears, getKits, getNeighbourKits, getRelatedKits, modelYears, searchCatalog } from "./catalog";
 import { getNavTree } from "./view";
 
 describe("catalog", () => {
@@ -17,6 +17,14 @@ describe("catalog", () => {
     for (const query of ["SAMPLE-008", "sample008"]) {
       expect((await searchCatalog(query)).kits.map((k) => k.designCode)).toEqual(["SAMPLE-008"]);
     }
+  });
+
+  it("relates the same model first, and steps through its designs", async () => {
+    const [first, second] = await getRelatedKits("sample-001", 2);
+    expect([first.modelId, second.modelId]).toEqual(["maverick-x3", "maverick-x3"]);
+    const around = (await getNeighbourKits("sample-001"))!;
+    expect((await getNeighbourKits(around.next.slug))!.previous.slug).toBe("sample-001");
+    expect(around.previous.modelId).toBe("maverick-x3");
   });
 
   it("filters by style", async () => {

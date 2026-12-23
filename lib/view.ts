@@ -1,6 +1,6 @@
 /** Turns catalog records into the plain, localized props that components render. */
 import { navGroups } from "@/data/nav";
-import { getBrands, getCategories, getColors, getKitDetails, getKits, getModels, modelYears } from "./catalog";
+import { getBrands, getCategories, getColors, getKitDetails, getKits, getModels, getRelatedKits, modelYears } from "./catalog";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
 import { kitPhoto, showsModel, type StockPhoto } from "./stock";
@@ -136,4 +136,19 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
       return withStockPhoto(card, kit, await kitPhoto(kit, { exact }));
     }),
   );
+}
+
+/** A picture of its own: not the drawn placeholder of a sample kit, and not the plain tile. */
+export const realPicture = (src: string) => (src.startsWith("/images/kit-") ? "" : src);
+
+/** Related kits that have a picture to show, those of the same model first. */
+export async function getRelatedCards(slug: string, lang: Lang, count = 4): Promise<KitCardData[]> {
+  const related = await getRelatedKits(slug, Infinity);
+  const cards: KitCardData[] = [];
+  // A few at a time: a category can hold far more kits than are shown.
+  for (let i = 0; i < related.length && cards.length < count; i += count) {
+    const batch = await toKitCards(related.slice(i, i + count), lang, { exact: true });
+    cards.push(...batch.filter((card) => realPicture(card.image.src)));
+  }
+  return cards.slice(0, count);
 }

@@ -47,7 +47,7 @@ export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; lab
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 pt-3">
-        <Swatches colors={kit.colors} selected={chosen} onSelect={setChosen} label={labels.colors} />
+        <Swatches colors={kit.colors} selected={chosen} onSelect={setChosen} label={labels.colors} max={6} moreHref={kit.href} />
         <div className="flex items-start justify-between gap-3">
           <h3 className={`min-w-0 leading-tight ${framed ? "text-lg" : "text-xl"}`}>
             <Link href={href} className="hover:underline">{kit.name}</Link>
