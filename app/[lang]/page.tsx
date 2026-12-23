@@ -7,15 +7,16 @@ import { Hero } from "@/components/Hero";
 import { JsonLd } from "@/components/JsonLd";
 import { SectionHeading } from "@/components/SectionHeading";
 import { VideoCards } from "@/components/VideoCards";
+import { InstallGuides } from "@/components/InstallGuides";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
-import { getCategories } from "@/lib/catalog";
+import { getCategories, getKits } from "@/lib/catalog";
 import { social } from "@/data/site-media";
 import { homeTiles } from "@/data/home-tiles";
-import { getFeaturedKits, getRecentWork, homeMedia } from "@/lib/home";
+import { getFeaturedKits, homeMedia } from "@/lib/home";
 import { tempImage } from "@/lib/temp";
-import { fill, getDictionary, kitCount, isLang, localePath, tr } from "@/lib/i18n";
-import { getInstallCards, getRealInstallCards, sameAs } from "@/lib/media";
-import { absoluteUrl, buildMetadata, placeholderFor, siteUrl } from "@/lib/seo";
+import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
+import { getRealInstallCards, sameAs } from "@/lib/media";
+import { absoluteUrl, buildMetadata, placeholderFor, siteLive, siteUrl } from "@/lib/seo";
 import { getNavTree, toKitCards } from "@/lib/view";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 
 const section = "py-12 md:py-16";
 const dark = `dark-texture bg-ink ${section}`;
-const tile = "relative isolate flex min-h-[24rem] items-end bg-[#111] text-white md:h-[600px]";
+const tile = "relative isolate flex min-h-[24rem] min-w-0 text-white md:h-[600px]";
 const shade = "absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/10";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -35,19 +36,24 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
   const categories = await getCategories();
-  const { kits, realCount } = await getFeaturedKits();
+  const { kits } = await getFeaturedKits();
   const featured = await toKitCards(kits, lang);
   const tabs = categories
     .map((c) => ({ id: c.id, name: tr(c.name, lang), kits: featured.filter((k) => k.categoryId === c.id) }))
     .filter((tab) => tab.kits.length > 0);
 
-  const linked = new Set(homeTiles.map((item) => item.link));
-  const others = categories.filter((c) => !linked.has(c.slug));
-
-  const work = getRecentWork(lang);
-  const inspiration = work.some((item) => item.isStock);
   const customPhoto = homeMedia.custom ?? tempImage("custom") ?? placeholderFor("/images/banner.jpg");
-  const installs = await getInstallCards(lang);
+  const bannerPhoto = tempImage("apply-banner") ?? placeholderFor("/images/guide.jpg");
+  // The kit the "on the vehicle" tile shows; a sample goes away once the site is live.
+  const canyon = (await getKits()).find((kit) => kit.designCode === "SAMPLE-002" && !(siteLive && kit.isSample));
+  const preview = canyon && (await toKitCards([canyon], lang, { exact: true }))[0];
+  const guides = t.guides.items.map((title, i) => ({
+    title,
+    steps: t.guides.steps[i],
+    image: tempImage(`guide-${i + 1}`) ?? placeholderFor("/images/guide.jpg"),
+    // The kit's own instructions cover fitting only, the first three.
+    note: i < 3 ? t.guides.note : undefined,
+  }));
   const realInstalls = getRealInstallCards(lang);
   const stockInstalls = realInstalls.some((card) => card.isStock);
   const profiles = sameAs();
@@ -107,14 +113,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <ul className="no-scrollbar flex snap-x gap-4 overflow-x-auto md:grid md:grid-cols-4 md:overflow-visible">
             {homeTiles.map((item) => {
               const photo = homeMedia.categories[item.link] ?? tempImage(`category-${item.link}`) ?? placeholderFor("/images/vehicle.jpg");
-              const count = item.categories.reduce((sum, id) => sum + (realCount[id] ?? 0), 0);
               return (
                 <li key={item.link} className="w-[68%] min-w-0 shrink-0 snap-start md:w-auto">
                   <Link href={localePath(lang, `/${item.link}`)} className="notch group relative block aspect-[3/4] overflow-hidden bg-[#111] text-white focus-visible:-outline-offset-4">
                     {photo && <Image src={photo} alt="" fill sizes="(min-width: 1520px) 343px, (min-width: 768px) 25vw, 68vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
                     <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-4 pb-6 lg:p-5 lg:pb-7">
-                      {count > 0 && <span className="label-caps mb-1 block text-[0.625rem] text-white/80">{kitCount(count, lang)}</span>}
                       <span className="flex items-center justify-between gap-2">
                         <span className="min-w-0 font-heading text-2xl leading-tight font-black uppercase md:text-xl lg:text-2xl rtl:xl:text-[2rem]">{tr(item.name, lang)}</span>
                         <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-black">
@@ -130,40 +134,54 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               );
             })}
           </ul>
-          <p className="mt-5 text-sm text-muted">
-            {t.otherTypes}:{" "}
-            {others.map((c, i) => (
-              <span key={c.id}>
-                {i > 0 && " · "}
-                <Link href={localePath(lang, `/${c.slug}`)} className="inline-block py-1 font-bold text-paper underline">{tr(c.name, lang)}</Link>
-              </span>
-            ))}
-          </p>
         </div>
       </section>
 
-      <section id="finder" className={dark} aria-labelledby="finder-title">
+      <section id="finder" className="dark-texture bg-ink py-12 md:py-[5.75rem]" aria-labelledby="finder-title">
         <div className="wrap">
           <SectionHeading id="finder-title" eyebrow={t.eyebrows.finder} title={t.finder.title} />
+          <div className="-mt-4 mb-6 flex flex-wrap items-baseline justify-between gap-3">
+            <p className="text-muted">{t.finder.intro}</p>
+            <a href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="label-caps border-b-2 border-accent py-1">
+              {t.finder.unsure}
+              <span className="sr-only"> ({t.media.newTab})</span>
+            </a>
+          </div>
           <KitFinder brands={[...finder.values()]} labels={t.finder} />
         </div>
       </section>
 
-      <section className={tile} aria-labelledby="custom">
-        {customPhoto && <Image src={customPhoto} alt={homeMedia.custom ? t.custom.imageAlt : ""} fill sizes="100vw" className="-z-20 object-cover" />}
-        <div className={shade} />
-        <div className="p-4 py-10 md:p-10">
-          <h2 id="custom" className="text-3xl md:text-4xl">{t.custom.title}</h2>
-          <p className="mt-3 max-w-xl text-white/80">{t.custom.text}</p>
-          <a href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="btn mt-6">
-            {t.custom.cta}
-            <span className="sr-only"> ({t.media.newTab})</span>
-          </a>
-        </div>
-      </section>
+      <div className={`grid ${preview ? "md:grid-cols-2" : ""}`}>
+        {preview && (
+          <section className={`${tile} flex-col bg-ink`} aria-labelledby="preview">
+            <div className="relative min-h-60 flex-1 bg-white">
+              <Image src={preview.image.src} alt={preview.image.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain" />
+            </div>
+            <div className="dark-texture p-4 py-8 md:px-10">
+              <h2 id="preview" className="text-3xl md:text-4xl">{t.preview.title}</h2>
+              <p className="mt-3 max-w-xl text-white/80">{t.preview.text}</p>
+              <Link href={preview.href} className="btn mt-5">{t.preview.cta}</Link>
+              {/* The demo renders are drawn on a CC BY-SA photo, which has to be credited where it is shown. */}
+              {preview.image.src.startsWith("/images/demo/") && <p dir="ltr" className="mt-3 text-xs text-muted rtl:text-right">Photo: Calreyn88, CC BY-SA 4.0, edited</p>}
+            </div>
+          </section>
+        )}
+        <section className={`${tile} items-end bg-[#111]`} aria-labelledby="custom">
+          {customPhoto && <Image src={customPhoto} alt={homeMedia.custom ? t.custom.imageAlt : ""} fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-20 object-cover" />}
+          <div className={shade} />
+          <div className="p-4 py-10 md:p-10">
+            <h2 id="custom" className="text-3xl md:text-4xl">{t.custom.title}</h2>
+            <p className="mt-3 max-w-xl text-white/80">{t.custom.text}</p>
+            <a href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="btn mt-5">
+              {t.custom.cta}
+              <span className="sr-only"> ({t.media.newTab})</span>
+            </a>
+          </div>
+        </section>
+      </div>
 
       {tabs.length > 0 && (
-        <section className={`light ${section}`} aria-labelledby="featured">
+        <section className="light py-12 md:py-10" aria-labelledby="featured">
           <div className="wrap">
             <SectionHeading id="featured" eyebrow={t.eyebrows.featured} title={t.featured.title}>
               {/* The search page without a query lists every kit. */}
@@ -174,33 +192,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </section>
       )}
 
-      <section className={`light ${section}`} aria-labelledby="work">
-        <div className="wrap">
-          <SectionHeading id="work" eyebrow={inspiration ? t.work.stockEyebrow : t.work.eyebrow} title={inspiration ? t.work.stockTitle : t.work.title} />
-          <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-            {work.map((item) => (
-              <li key={item.n}>
-                <Link href={item.href} className="notch group relative block aspect-[4/3] overflow-hidden bg-[#111] text-white focus-visible:-outline-offset-4">
-                  {item.src && <Image src={item.src} alt={item.isStock || item.isPlaceholder ? "" : fill(t.work.alt, { vehicle: item.vehicle })} fill sizes="(min-width: 1520px) 343px, (min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 pt-12 pb-6 font-heading text-sm font-black md:p-4 md:pb-6 md:text-lg">
-                    <bdi>{item.vehicle}</bdi>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       <div className="light">
-        {installs.length > 0 && (
-          <section className="pt-12 pb-10 md:pt-16"  aria-labelledby="guides">
-            <div className="wrap">
-              <SectionHeading id="guides" eyebrow={t.eyebrows.guides} title={t.guides.title} />
-              <VideoCards cards={installs} layout="grid" labelledBy="guides" labels={t.media} />
-            </div>
-          </section>
-        )}
+        <section id="guides" className="pt-12 pb-10 md:pt-16" aria-labelledby="guides-title">
+          <div className="wrap">
+            <SectionHeading id="guides-title" eyebrow={t.eyebrows.guides} title={t.guides.title} />
+            <InstallGuides guides={guides} close={t.guides.close} />
+          </div>
+        </section>
 
         {realInstalls.length > 0 && (
           <section className="pb-12 md:pb-16" aria-labelledby="real">
@@ -229,6 +227,29 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </section>
         )}
       </div>
+
+      <section className="dark-texture relative flex flex-col bg-ink md:h-[550px] md:justify-center" aria-labelledby="apply">
+        <div className="relative h-64 md:absolute md:inset-0 md:h-auto">
+          <Image src={bannerPhoto} alt="" fill sizes="100vw" className="object-cover" />
+        </div>
+        <div className="wrap relative">
+          <div className="py-8 md:max-w-md md:bg-ink/90 md:p-8">
+            <h2 id="apply" className="text-3xl md:text-4xl">{t.installBanner.title}</h2>
+            <p className="mt-3 text-white/80">{t.installBanner.text}</p>
+            <a href="#guides" className="btn mt-5">{t.installBanner.cta}</a>
+          </div>
+        </div>
+      </section>
+
+      <section className="dark-texture flex bg-ink py-6 md:h-[125px] md:py-0" aria-labelledby="no-model">
+        <div className="wrap flex flex-wrap items-center justify-between gap-4">
+          <h2 id="no-model" className="text-2xl md:text-3xl">{t.noModel}</h2>
+          <a data-wa-avoid href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="btn">
+            {t.media.chat}
+            <span className="sr-only"> ({t.media.newTab})</span>
+          </a>
+        </div>
+      </section>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { NavModel } from "@/lib/view";
 
 export type FinderBrand = { name: string; groups: { name: string; models: NavModel[] }[] };
-type Labels = { brand: string; model: string; year: string; choose: string; submit: string };
+type Labels = { brand: string; model: string; year: string; choose: string; submit: string; noYear: string };
 
 const field = "mt-3 block h-14 w-full rounded-[3px] border border-field bg-white px-4 text-base text-[#111] disabled:border-transparent disabled:bg-white/10 disabled:text-white/60";
 
@@ -26,15 +26,16 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
   const brand = brands.find((b) => b.name === brandName);
   const model = brand?.groups.flatMap((g) => g.models).find((m) => m.href === href);
 
-  // The year step only exists for a model whose years are known.
+  // A model without known years skips the year. The field keeps its place, so nothing moves.
   const needsYear = Boolean(model?.years.length);
+  const ready = Boolean(model && (year || !needsYear));
 
   return (
     <form
-      className={`grid items-end gap-4 [&_option]:bg-white [&_option]:text-[#111] ${needsYear ? "md:grid-cols-4" : "md:grid-cols-3"}`}
+      className="grid items-end gap-4 md:grid-cols-4 [&_option]:bg-white [&_option]:text-[#111]"
       onSubmit={(e) => {
         e.preventDefault();
-        if (model && (year || !needsYear)) router.push(needsYear ? `${model.href}?year=${year}` : model.href);
+        if (model && ready) router.push(needsYear ? `${model.href}?year=${year}` : model.href);
       }}
     >
       <label>
@@ -55,16 +56,14 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
           ))}
         </select>
       </label>
-      {needsYear && (
-        <label>
-          <Step n={3}>{labels.year}</Step>
-          <select required value={year} className={field} onChange={(e) => setYear(e.target.value)}>
-            <option value="">{labels.choose}</option>
-            {model!.years.map((y) => <option key={y}>{y}</option>)}
-          </select>
-        </label>
-      )}
-      <button type="submit" className="btn h-14">{labels.submit}</button>
+      <label>
+        <Step n={3}>{labels.year}</Step>
+        <select required={needsYear} disabled={!needsYear} value={year} className={field} onChange={(e) => setYear(e.target.value)}>
+          <option value="">{model && !needsYear ? labels.noYear : labels.choose}</option>
+          {model?.years.map((y) => <option key={y}>{y}</option>)}
+        </select>
+      </label>
+      <button type="submit" data-wa-avoid disabled={!ready} className="btn h-14 cursor-pointer disabled:pointer-events-none disabled:cursor-default disabled:opacity-50">{labels.submit}</button>
     </form>
   );
 }

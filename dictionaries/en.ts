@@ -38,7 +38,21 @@ export const en: Dictionary = {
     year: "Year",
     choose: "Choose",
     submit: "Show sets",
+    intro: "Choose a brand, model and year to see the sets that fit your vehicle.",
+    unsure: "Not sure? Talk to us",
+    noYear: "Not needed",
   },
+  preview: {
+    title: "See the set on the vehicle",
+    text: "The Canyon set for Maverick X3: pick a colour and coverage and see it on the vehicle.",
+    cta: "View the set",
+  },
+  installBanner: {
+    title: "Fitting your set",
+    text: "Full instructions come with the kit, and you can also order fitting.",
+    cta: "Installation guides",
+  },
+  noModel: "Didn't find your model?",
   custom: {
     title: "Custom design",
     text: "Send us an idea, colours and a logo, and we will sketch a decal set for your vehicle.",
@@ -66,12 +80,15 @@ export const en: Dictionary = {
   featured: { title: "Featured decal sets", tabs: "Filter by vehicle type", all: "All sets" },
   guides: {
     title: "Installation guides",
-    items: ["Preparing the surface", "Wet application", "Heating and finishing corners"],
+    items: ["Preparing the surface", "Wet application", "Heating and finishing corners", "Removing an old decal", "Care after fitting"],
     steps: [
       ["Wash off mud, dust and grease.", "Dry well, including gaps and corners.", "Work in the shade, on a clean surface that is not hot."],
       ["Lay the decal on dry first and check fit and position.", "Mist the surface with water and a drop of soap.", "Squeegee from the centre out until no water or bubbles remain."],
       ["Warm gently and keep the heat moving, never on one spot.", "Ease the decal into curves without forcing or stretching it.", "Press down the edges and let the set dry before use."],
+      ["Warm the old decal gently, keeping the heat moving.", "Lift a corner and peel slowly, with no knife or metal tool.", "Clean off glue with a product safe for plastic and paint, after testing a hidden corner."],
+      ["Let the set dry before use and before washing.", "Wash with water and mild soap, using a soft sponge.", "Keep pressure washers off the edges, and avoid abrasives and solvents."],
     ],
+    close: "Close",
     note: "Full instructions come with the kit.",
   },
   materials: {
@@ -84,7 +101,6 @@ export const en: Dictionary = {
   },
   work: { eyebrow: "From the workshop", title: "Recent work", alt: "Decal set on a {vehicle}", stockEyebrow: "Ideas for your ride", stockTitle: "Inspiration" },
   follow: { cta: "Our TikTok" },
-  otherTypes: "More types",
   kitCountOne: "1 product",
   kitCount: "{count} products",
   footer: {

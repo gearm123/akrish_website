@@ -48,14 +48,12 @@ export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; lab
       </div>
       <div className="flex flex-1 flex-col gap-1.5 pt-3">
         <Swatches colors={kit.colors} selected={chosen} onSelect={setChosen} label={labels.colors} max={6} moreHref={kit.href} />
-        <div className="flex items-start justify-between gap-3">
-          <h3 className={`min-w-0 leading-tight ${framed ? "text-lg" : "text-xl"}`}>
-            <Link href={href} className="hover:underline">{kit.name}</Link>
-          </h3>
-          {framed && <p className="shrink-0 font-bold">{price}</p>}
-        </div>
-        {model && <p className="text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
-        {!framed && <p className="mt-auto text-lg font-bold">{price}</p>}
+        {/* The small card keeps two lines for the name (three below desktop width) and one for the vehicle, so prices line up across cards. */}
+        <h3 className={`min-w-0 leading-tight ${framed ? "line-clamp-3 min-h-[3lh] text-lg xl:line-clamp-2 xl:min-h-[2lh]" : "text-xl"}`}>
+          <Link href={href} className="hover:underline">{kit.name}</Link>
+        </h3>
+        {(model || framed) && <p className="min-h-[1lh] text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
+        <p className={framed ? "font-bold" : "mt-auto text-lg font-bold"}>{price}</p>
       </div>
     </article>
   );

@@ -1,6 +1,5 @@
 /** What the site shows from data/site-media.ts, following the live flag. */
-import { installVideos, realInstalls, social } from "@/data/site-media";
-import { getCategory } from "./catalog";
+import { realInstalls, social } from "@/data/site-media";
 import { toEmbed } from "./embed";
 import { fill, getDictionary, tr } from "./i18n";
 import { tempImage } from "./temp";
@@ -22,23 +21,6 @@ export const socialItems = (): SocialItem[] =>
     .filter((item) => item.href || !siteLive);
 
 export const sameAs = () => (Object.keys(names) as SocialId[]).map(socialUrl).filter((url) => url !== undefined);
-
-/** Until there are videos, placeholder cards stand in; once live, an empty list hides the section. */
-export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
-  const cards: VideoCard[] = [];
-  for (const [i, video] of installVideos.entries()) {
-    const embed = toEmbed(video.url);
-    if (!embed) continue;
-    const category = await getCategory(video.category);
-    cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || (tempImage(`guide-${i + 1}`) ?? placeholderFor("/images/guide.jpg")), link: { href: video.url, tiktok: !!embed.tiktok } });
-  }
-  if (cards.length || siteLive) return cards;
-  const t = getDictionary(lang);
-  return t.guides.items.map((title, i) => {
-    const photo = tempImage(`guide-${i + 1}`);
-    return { title, label: photo ? undefined : t.media.placeholder, thumbnail: photo ?? "/images/guide.jpg", steps: t.guides.steps[i], note: t.guides.note };
-  });
-}
 
 export function getRealInstallCards(lang: Lang): VideoCard[] {
   const cards = realInstalls.flatMap((video, i) => {

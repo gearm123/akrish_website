@@ -7,15 +7,6 @@
  */
 import type { Localized } from "@/lib/types";
 
-export type InstallVideo = {
-  /** YouTube URL. */
-  url: string;
-  title: Localized;
-  /** Category slug from data/categories.ts. */
-  category: string;
-  thumbnail?: string;
-};
-
 export type RealInstall = {
   /** TikTok, Instagram or YouTube URL of one video. */
   url: string;
@@ -23,8 +14,6 @@ export type RealInstall = {
   handle: string;
   title: Localized;
 };
-
-export const installVideos: InstallVideo[] = [];
 
 // TikTok's oEmbed returns no cover for these videos, so they show a plain brand card.
 // To add one, save a WebP under public/images/installs/ and set `thumbnail` to its path.

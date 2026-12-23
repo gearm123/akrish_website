@@ -13,7 +13,6 @@ import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i
 import { crmMode } from "@/lib/crm";
 import { breadcrumbList } from "@/lib/jsonld";
 import { lamed } from "@/lib/hebrew";
-import { getInstallCards } from "@/lib/media";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { kitPhoto } from "@/lib/stock";
@@ -97,8 +96,6 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
     { kit: neighbours.previous, label: t.product.previousDesign, back: true },
     { kit: neighbours.next, label: t.product.nextDesign, back: false },
   ].filter((item) => !item.back || neighbours.previous.id !== neighbours.next.id);
-  // Once live, the home page has no guides until there are videos.
-  const hasGuides = (await getInstallCards(lang)).length > 0;
   const about = vehicle
     ? fill(t.product.aboutTitle, { vehicle: lang === "he" ? lamed(vehicle.name) : vehicle.name })
     : tr(category.heading, lang);
@@ -289,12 +286,10 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
             <p data-shared className="mt-2 text-sm text-muted">{item.text}</p>
           </li>
         ))}
-        {hasGuides && (
-          <li>
-            <p className="label-caps">{t.guides.title}</p>
-            <Link href={`${localePath(lang, "/")}#guides`} className="btn mt-3">{t.product.guidesLink}</Link>
-          </li>
-        )}
+        <li>
+          <p className="label-caps">{t.guides.title}</p>
+          <Link href={`${localePath(lang, "/")}#guides`} className="btn mt-3">{t.product.guidesLink}</Link>
+        </li>
       </ul>
     </div>
   );

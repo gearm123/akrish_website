@@ -46,6 +46,9 @@ To be replaced by the business's own photos. The live build fails while any is i
 | guide-1 | https://www.pexels.com/photo/10126663/ | Pexels License (https://www.pexels.com/license/) |
 | guide-2 | https://www.pexels.com/photo/10126661/ | Pexels License (https://www.pexels.com/license/) |
 | guide-3 | https://www.pexels.com/photo/6025950/ | Pexels License (https://www.pexels.com/license/) |
+| apply-banner | https://www.pexels.com/photo/10126658/ | Pexels License (https://www.pexels.com/license/) |
+| guide-5 | https://www.pexels.com/photo/10126664/ | Pexels License (https://www.pexels.com/license/) |
+| guide-4 | https://www.pexels.com/photo/10126660/ | Pexels License (https://www.pexels.com/license/) |
 | install-1 | https://www.pexels.com/photo/39402609/ | Pexels License (https://www.pexels.com/license/) |
 | install-2 | https://www.pexels.com/photo/17781968/ | Pexels License (https://www.pexels.com/license/) |
 | install-3 | https://www.pexels.com/photo/20340291/ | Pexels License (https://www.pexels.com/license/) |
