@@ -1,4 +1,5 @@
 import { en } from "@/dictionaries/en";
+import { lamed } from "./hebrew";
 import { he, type Dictionary } from "@/dictionaries/he";
 import type { Lang, Localized } from "./types";
 
@@ -28,4 +29,4 @@ export const localePath = (lang: Lang, path: string) =>
   lang === "he" ? path : path === "/" ? "/en" : `/en${path}`;
 
 export const fill = (template: string, values: Record<string, string>) =>
-  template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+  template.replace(/(ל-)?\{(\w+)\}/g, (_, to: string | undefined, key: string) => (to ? lamed(values[key] ?? "") : (values[key] ?? "")));

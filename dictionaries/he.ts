@@ -102,7 +102,6 @@ export const he = {
   kit: {
     customMade: "בייצור אישי",
     colors: "צבעים",
-    color: "צבע {name}",
     materials: "חומרים",
     finishes: "גימורים",
     years: "שנים",

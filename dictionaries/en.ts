@@ -104,7 +104,6 @@ export const en: Dictionary = {
   kit: {
     customMade: "Custom made",
     colors: "Colours",
-    color: "Colour {name}",
     materials: "Materials",
     finishes: "Finishes",
     years: "Years",

@@ -13,6 +13,7 @@ describe("featured kits", () => {
     for (const kit of kits) perTab.set(kit.categoryId, (perTab.get(kit.categoryId) ?? 0) + 1);
     expect(perTab.size).toBeGreaterThan(0);
     expect([...perTab.values()].every((n) => n === 4)).toBe(true);
+    expect(kits.slice(0, 2).map((kit) => kit.designCode)).toEqual(["SAMPLE-001", "SAMPLE-002"]);
     expect(realCount).toEqual({ "boat-mats": 1, accessories: 3 });
   });
 });

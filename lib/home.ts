@@ -56,8 +56,14 @@ export async function getFeaturedKits() {
   // A product without a picture does not replace the sample cards.
   const pictured = real.filter((kit) => kit.flatImage);
   const useReal = pictured.length > 0 || siteLive;
-  // Featured first, newest within each group.
-  const pool = useReal ? pictured : all.filter((kit) => kit.isSample).sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+  // Featured first, newest within each group. Before launch the two demo designs, the
+  // only samples drawn in several colours, lead in design code order.
+  const drawn = (kit: (typeof all)[number]) => Number(kit.variants.length > 1);
+  const pool = useReal
+    ? pictured
+    : all
+        .filter((kit) => kit.isSample)
+        .sort((a, b) => drawn(b) - drawn(a) || (drawn(a) ? a.designCode.localeCompare(b.designCode) : Number(b.isFeatured) - Number(a.isFeatured)));
   const types = new Set(pool.filter((kit) => useReal || kit.isFeatured).map((kit) => kit.categoryId));
   const kits = [...types].flatMap((id) => pool.filter((kit) => kit.categoryId === id).slice(0, 4));
   return { kits, realCount };

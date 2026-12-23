@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { fill } from "@/lib/i18n";
 import type { KitCardData } from "@/lib/view";
 import { StackedImage } from "./StackedImage";
 import { Swatches } from "./Swatches";
 
-export type KitCardLabels = { color: string; colors: string };
+export type KitCardLabels = { colors: string };
 
 /**
  * `framed` is the small card of the home page strip: the picture on white inside a
@@ -48,7 +47,7 @@ export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; lab
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 pt-3">
-        {(!framed || kit.colors.length > 1) && <Swatches colors={kit.colors} selected={chosen} onSelect={setChosen} label={labels.colors} />}
+        <Swatches colors={kit.colors} selected={chosen} onSelect={setChosen} label={labels.colors} />
         <div className="flex items-start justify-between gap-3">
           <h3 className={`min-w-0 leading-tight ${framed ? "text-lg" : "text-xl"}`}>
             <Link href={href} className="hover:underline">{kit.name}</Link>
@@ -56,12 +55,6 @@ export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; lab
           {framed && <p className="shrink-0 font-bold">{price}</p>}
         </div>
         {model && <p className="text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
-        {framed && color && (
-          <p className="mt-auto flex items-center gap-2 text-[0.8125rem] text-muted">
-            <span aria-hidden="true" className="size-4 rounded-full border border-black/20" style={{ backgroundColor: color.hex }} />
-            {fill(labels.color, { name: color.name })}
-          </p>
-        )}
         {!framed && <p className="mt-auto text-lg font-bold">{price}</p>}
       </div>
     </article>

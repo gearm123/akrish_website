@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { formatYears, getBrands, getCategories, getCategory, getKits, getModels, modelTitle, vehicleName } from "@/lib/catalog";
+import { modelOfBrand } from "@/lib/hebrew";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
@@ -18,7 +19,9 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
   const t = getDictionary(lang);
   const names = { brand: tr(brand.name, lang), model: tr(model.name, lang) };
   const vehicle = vehicleName(names.brand, names.model);
-  const title = fill(t.listing.modelHeading, { model: brand.alias ? vehicle : modelTitle(names.brand, names.model) });
+  // The wording for the places that read "ל-<vehicle>".
+  const target = modelOfBrand(names.brand, names.model);
+  const title = fill(t.listing.modelHeading, { model: brand.alias ? target : modelTitle(names.brand, names.model) });
   return {
     lang,
     category,
@@ -28,10 +31,11 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
     path: `/${category.slug}/${brand.slug}/${model.slug}`,
     title,
     vehicle,
-    description: fitDescription(fill(t.listing.modelDescription, { vehicle }), ...t.listing.descriptionExtras),
-    intro: brand.alias ? fill(t.listing.modelIntroAlias, { model: names.model }) : fill(t.listing.modelIntro, { vehicle }),
+    target,
+    description: fitDescription(fill(t.listing.modelDescription, { vehicle: target }), ...t.listing.descriptionExtras),
+    intro: brand.alias ? fill(t.listing.modelIntroAlias, { model: names.model }) : fill(t.listing.modelIntro, { vehicle: target }),
     // Named with its brand in the title, which stands alone in search results.
-    seoTitle: fill(t.listing.modelHeading, { model: vehicle }),
+    seoTitle: fill(t.listing.modelHeading, { model: target }),
     kits: await getKits({ modelId: model.id }),
   };
 }
@@ -66,7 +70,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 }
 
 export default async function ModelPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
-  const { lang, category, brand, model, t, path, title, vehicle, intro } = await load(params);
+  const { lang, category, brand, model, t, path, title, target, intro } = await load(params);
   // Models of the same brand first; a brand with only one shows its neighbours of the same type.
   const all = (await getModels({ categoryId: category.id })).filter((m) => m.id !== model.id);
   const sameBrand = all.filter((m) => m.brandId === brand.id);
@@ -90,7 +94,7 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
         { name: tr(model.name, lang), path },
       ]}
       banner={modelPhoto(model.id)}
-      subject={{ name: vehicle, isModel: true }}
+      subject={{ name: target, isModel: true }}
       path={path}
       scope={{ modelId: model.id, categoryId: category.id, brandId: brand.id }}
       query={await parseQuery(searchParams)}

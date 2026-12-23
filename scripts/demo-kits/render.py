@@ -159,11 +159,12 @@ def blade(panel, art, accent, trim):
     """Hard slashes that rise from the front toward the back."""
     poly, word = art[2], art[3]
     if panel == "fender":
-        poly([(0, 1), (0, .80), (1, .10), (1, .42), (.34, 1)], accent)
-        poly([(0, .72), (1, .02), (1, .07), (0, .77)], trim)
-        poly([(.42, 1), (1, .50), (1, .66), (.64, 1)], accent)
-        poly([(.72, 1), (1, .74), (1, .81), (.81, 1)], trim)
-        word("AKRISH", .69, .30, .085, trim)
+        # The bands stay under the lettering.
+        poly([(0, 1), (0, .94), (1, .24), (1, .52), (.34, 1)], accent)
+        poly([(.34, 1), (1, .52), (1, .57), (.41, 1)], trim)
+        poly([(.50, 1), (1, .63), (1, .76), (.68, 1)], accent)
+        poly([(.76, 1), (1, .82), (1, .88), (.84, 1)], trim)
+        word("AKRISH", .69, .27, .085, trim)
     elif panel == "quarter":
         poly([(0, 1), (0, .66), (1, 0), (1, .34), (.3, 1)], accent)
         poly([(0, .56), (.85, 0), (.95, 0), (0, .63)], trim)

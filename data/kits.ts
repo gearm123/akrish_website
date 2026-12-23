@@ -1,4 +1,5 @@
 import { coverages, type Kit, type KitStyle, type KitVariant, type Localized } from "@/lib/types";
+import { lamed } from "@/lib/hebrew";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
 import imported from "./imported-kits.json";
 import { colors } from "./options";
@@ -141,7 +142,7 @@ const demoVariants = (code: string, main: string): KitVariant[] | undefined =>
   );
 
 const fromVehicles: Draft[] = vehicleSamples.map(([modelId, he, en, colorGroup, style, price], i) => {
-  const name = { he: `סט מדבקות ${he} ל-${modelName(modelId).he}`, en: `${en} decal set for ${modelName(modelId).en}` };
+  const name = { he: `סט מדבקות ${he} ${lamed(modelName(modelId).he)}`, en: `${en} decal set for ${modelName(modelId).en}` };
   const { designCode } = sample(i + 1);
   // SAMPLE-021 (Sea-Doo) has no confirmed photo, so it shows the plain tile.
   const flat = designCode === "SAMPLE-021" ? "" : placeholderImage(colorGroup);
@@ -194,7 +195,7 @@ const fromImport: Draft[] = importedKits.map((entry) => {
   const folder = entry.model ?? entry.category!;
   const vehicle = entry.model ? modelName(entry.model) : undefined;
   const name = vehicle
-    ? { he: `סט מדבקות ${entry.designCode} ל-${vehicle.he}`, en: `${entry.designCode} decal set for ${vehicle.en}` }
+    ? { he: `סט מדבקות ${entry.designCode} ${lamed(vehicle.he)}`, en: `${entry.designCode} decal set for ${vehicle.en}` }
     : { he: `סט מדבקות ${entry.designCode}`, en: `${entry.designCode} decal set` };
   return {
     designCode: entry.designCode,
