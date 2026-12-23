@@ -35,7 +35,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 
   return (
     <html lang={lang} dir={dirOf(lang)} className={`${heebo.variable} ${jost.variable} ${archivo.variable} antialiased`}>
-      <body className="flex min-h-dvh flex-col font-sans max-md:pb-16">
+      <body className="flex min-h-dvh flex-col font-sans pb-16">
         <a href="#main" className="sr-only z-40 bg-paper p-3 font-bold text-ink focus:not-sr-only focus:absolute focus:start-2 focus:top-2">
           {t.skipToContent}
         </a>
@@ -43,7 +43,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Header lang={lang} />
         <main id="main" className="flex-1">{children}</main>
         <Footer lang={lang} />
-        <WhatsAppButton label={`${t.media.whatsapp} (${t.media.newTab})`} />
+        <WhatsAppButton text={t.media.chat} label={`${t.media.chat} – WhatsApp (${t.media.newTab})`} />
       </body>
     </html>
   );

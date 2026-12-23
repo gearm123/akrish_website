@@ -56,10 +56,8 @@
 html {
   color-scheme: dark;
   scroll-padding-top: calc(var(--header-h) + 1rem);
-  /* Keeps focused controls above the WhatsApp strip on phones. */
-  @media (width < 48rem) {
-    scroll-padding-bottom: 5rem;
-  }
+  /* Keeps focused controls above the WhatsApp strip. */
+  scroll-padding-bottom: 5rem;
 }
 
 body {

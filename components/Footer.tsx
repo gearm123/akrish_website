@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { footerGroups } from "@/data/nav";
 import { getCategories } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
 import { writesClosed } from "@/lib/crm";
 import { socialItems } from "@/lib/media";
 import type { Lang } from "@/lib/types";
+import { FooterCategories } from "./FooterCategories";
 import { Logo } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
 import { SocialLinks } from "./SocialLinks";
@@ -14,10 +16,21 @@ export async function Footer({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const f = t.footer;
   const categories = await getCategories();
+  const link = (id: string) => {
+    const category = categories.find((c) => c.id === id)!;
+    return { name: tr(category.name, lang), href: localePath(lang, `/${category.slug}`) };
+  };
+  const groups = footerGroups.map((group) => ({
+    id: group.id,
+    name: tr(group.name, lang),
+    href: link(group.categoryIds[0]).href,
+    // A group of one category has nothing more to list.
+    links: group.categoryIds.length > 1 ? group.categoryIds.map(link) : [],
+  }));
 
   return (
     <footer id="contact" className="dark-texture border-t-2 border-accent bg-ink">
-      <div className="wrap grid gap-10 py-12 md:grid-cols-4">
+      <div className="wrap grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_1.6fr]">
         <div>
           <p dir="ltr" className="rtl:text-right">
             <Logo name={t.brand} className="text-3xl" imageClassName="inline-block h-14" />
@@ -37,15 +50,7 @@ export async function Footer({ lang }: { lang: Lang }) {
         </div>
         <nav aria-labelledby="footer-links">
           <h2 id="footer-links" className={title}>{f.links}</h2>
-          <ul className="mt-4 space-y-2">
-            {categories.map((c) => (
-              <li key={c.id}>
-                <Link href={localePath(lang, `/${c.slug}`)} className="label-caps hover:underline">
-                  {tr(c.name, lang)}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <FooterCategories groups={groups} labels={f} />
         </nav>
         <div>
           <h2 className={title}>{f.newsletter}</h2>
@@ -54,14 +59,15 @@ export async function Footer({ lang }: { lang: Lang }) {
             <NewsletterForm lang={lang} labels={f} />
           ) : (
           /* Visual only: not a form, so nothing is submitted. */
-          <div className="mt-3 flex">
+          <div className="mt-3 flex flex-wrap gap-2">
             <input
               type="email"
+              dir="ltr"
               aria-label={f.newsletterPlaceholder}
               placeholder={f.newsletterPlaceholder}
-              className="min-w-0 flex-1 rounded-s-[3px] border border-field bg-black px-3 py-2 text-sm"
+              className="min-w-0 flex-[999_1_15rem] rounded-[3px] border border-field bg-black px-3 py-2 text-sm"
             />
-            <button type="button" aria-disabled="true" className="label-caps rounded-e-[3px] bg-white px-4 py-3 text-black">
+            <button type="button" aria-disabled="true" className="label-caps grow rounded-[3px] bg-white px-4 py-3 text-black">
               {f.subscribe}
             </button>
           </div>

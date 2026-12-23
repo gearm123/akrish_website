@@ -8,3 +8,6 @@ export const navGroups: { id: string; name: Localized; categoryIds: string[] }[]
   { id: "sea", name: { he: "ים", en: "Sea" }, categoryIds: ["jet-skis", "boat-mats"] },
   { id: "accessories", name: { he: "אביזרים", en: "Accessories" }, categoryIds: ["accessories"] },
 ];
+
+/** The footer lists the same groups, sea before branding. A group's name links to its first category. */
+export const footerGroups = ["dirt", "two-wheels", "sea", "branding", "accessories"].map((id) => navGroups.find((g) => g.id === id)!);

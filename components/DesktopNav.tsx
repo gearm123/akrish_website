@@ -141,7 +141,7 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
             )}
             {/* Inside the item, so Tab moves from the trigger straight into its panel. */}
             {hasPanel(group) && (
-              <div id={`menu-${group.id}`} hidden={open !== group.id} className="light absolute inset-x-0 top-full max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain border-b border-line shadow-xl">
+              <div id={`menu-${group.id}`} hidden={open !== group.id} className="light absolute inset-x-0 top-full max-h-[calc(100dvh-17rem)] overflow-y-auto overscroll-contain border-b border-line shadow-xl">
                 {open === group.id && (
                   <div className="wrap flex gap-8 py-7">
                     <ul className="flex min-w-0 flex-1 items-start gap-6">{group.categories.map(column)}</ul>

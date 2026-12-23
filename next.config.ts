@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // Send metadata in <head> to everyone: filtered pages render per request, and a
   // canonical streamed into <body> is ignored.
   htmlLimitedBots: /.*/,
+  // The dev badge sits on top of the page.
+  devIndicators: false,
   images: { formats: ["image/webp"] },
   // Hero videos and posters carry a content hash in their name. netlify.toml repeats this.
   async headers() {

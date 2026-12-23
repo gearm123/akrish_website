@@ -23,9 +23,10 @@ export function NewsletterForm({ lang, labels }: { lang: Lang; labels: Labels })
 
   return (
     <form onSubmit={submit}>
-      <div className="mt-3 flex">
+      <div className="mt-3 flex flex-wrap gap-2">
         <input
           type="email"
+          dir="ltr"
           required
           maxLength={120}
           autoComplete="email"
@@ -33,9 +34,9 @@ export function NewsletterForm({ lang, labels }: { lang: Lang; labels: Labels })
           onChange={(e) => setEmail(e.target.value)}
           aria-label={labels.newsletterPlaceholder}
           placeholder={labels.newsletterPlaceholder}
-          className="min-w-0 flex-1 rounded-s-[3px] border border-field bg-black px-3 py-2 text-sm"
+          className="min-w-0 flex-[999_1_15rem] rounded-[3px] border border-field bg-black px-3 py-2 text-sm"
         />
-        <button type="submit" className="label-caps cursor-pointer rounded-e-[3px] bg-white px-4 py-3 text-black">
+        <button type="submit" className="label-caps grow cursor-pointer rounded-[3px] bg-white px-4 py-3 text-black">
           {labels.subscribe}
         </button>
       </div>
