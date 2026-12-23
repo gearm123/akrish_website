@@ -4,6 +4,7 @@ import { kits } from "@/data/kits";
 import { finishAdditions, materialAdditions } from "@/data/price-additions";
 import { addBusinessDays } from "../business-days";
 import { itemKey } from "../cart";
+import { matchVariant } from "../variants";
 import { CrmError, type CrmClient } from "./client";
 import type { CartChoice, InstallationSlot, OrderStatus, PriceQuote } from "./types";
 
@@ -32,7 +33,7 @@ export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
       const lines: PriceQuote["lines"] = items.flatMap((item) => {
         const kit = kits.find((k) => k.slug === item.slug && k.designCode === item.designCode);
         if (!kit) return [];
-        const variant = kit.variants.find((v) => v.color === item.color && v.coverage === item.coverage);
+        const variant = matchVariant(kit.variants, item.color, item.coverage);
         if (kit.variants.length && !variant) return [];
         const basePrice = variant ? variant.price : kit.price;
         const materialExtra = materialAdditions[item.material ?? ""] ?? 0;

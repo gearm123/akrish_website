@@ -102,7 +102,7 @@ To be replaced by the business's own photos. The live build fails while any is i
 
 ## Demo kit renders
 
-`public/images/demo/*.webp`, the two sample decal sets SAMPLE-001 and SAMPLE-002, made by `python scripts/demo-kits/render.py` from one photo. The vehicle was cut out, put on white, lettering and stickers were removed, and artwork was drawn on its panels. CC BY-SA 4.0 asks for the credit wherever the pictures are shown (the product page has it) and shares the renders under the same licence.
+`public/images/demo/*.webp`, the two sample decal sets SAMPLE-001 and SAMPLE-002, made by `python scripts/demo-kits/render.py` from one photo. The vehicle was cut out, put on white, lettering and stickers were removed, the tan canvas and door bags were made black, and artwork was drawn on its panels in eight two-colour versions of each design. Some versions also tint the springs, arms, wheels or cage, for illustration only. CC BY-SA 4.0 asks for the credit wherever the pictures are shown (the product page has it) and shares the renders under the same licence.
 
 | Source | Author | Licence |
 | --- | --- | --- |

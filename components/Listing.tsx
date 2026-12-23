@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
+import { hasColor } from "@/lib/variants";
 import { fill, getDictionary, localePath, realKitCount, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
@@ -49,7 +50,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   const model = scope.modelId ? undefined : inScope.find((m) => m.slug === query.model && (!brand || m.brandId === brand.id));
   // Colours and styles that some kit on this page actually has.
   const stock = await getKits(scope);
-  const colors = (await getColors()).filter((c) => stock.some((kit) => kit.variants.some((v) => v.color === c.id)));
+  const colors = (await getColors()).filter((c) => stock.some((kit) => kit.variants.some((v) => hasColor(v.color, c.id))));
   const styles = (await getStyles()).filter((s) => stock.some((kit) => kit.style === s.id));
   const color = colors.find((c) => c.id === query.color);
   const style = styles.find((s) => s.id === query.style);

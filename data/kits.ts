@@ -126,18 +126,20 @@ const sample = (n: number) => ({
 
 /**
  * The two demo designs, drawn on one vehicle by scripts/demo-kits/render.py, in four
- * colours and two coverages each. Prices are samples.
+ * two-colour versions and two coverages each. Prices are samples.
  */
 const demoPrices: Record<string, Record<(typeof coverages)[number], number>> = {
   "SAMPLE-001": { full: 2390, partial: 1590 },
   "SAMPLE-002": { full: 2150, partial: 1390 },
 };
-const demoColors = ["red", "blue", "green", "orange"];
+/** "<body>-<accent>", the default first. render.py draws the same list. */
+const demoColors: Record<string, string[]> = {
+  "SAMPLE-001": ["black-red", "white-blue", "black-green", "sand-black", "gray-orange", "blue-white", "green-yellow", "red-black"],
+  "SAMPLE-002": ["white-blue", "black-yellow", "sand-red", "blue-white", "gray-orange", "green-black", "white-red", "black-green"],
+};
 
-/** The kit's own colour comes first. */
-const demoVariants = (code: string, main: string): KitVariant[] | undefined =>
-  demoPrices[code] &&
-  [main, ...demoColors.filter((color) => color !== main)].flatMap((color) =>
+const demoVariants = (code: string): KitVariant[] | undefined =>
+  demoColors[code]?.flatMap((color) =>
     coverages.map((coverage) => ({ color, coverage, image: `/images/demo/${code}_${color}_${coverage}.webp`, price: demoPrices[code][coverage] })),
   );
 
@@ -146,7 +148,7 @@ const fromVehicles: Draft[] = vehicleSamples.map(([modelId, he, en, colorGroup, 
   const { designCode } = sample(i + 1);
   // SAMPLE-021 (Sea-Doo) has no confirmed photo, so it shows the plain tile.
   const flat = designCode === "SAMPLE-021" ? "" : placeholderImage(colorGroup);
-  const variants = demoVariants(designCode, colorGroup) ?? [{ color: colorGroup, image: flat, price }];
+  const variants = demoVariants(designCode) ?? [{ color: colorGroup, image: flat, price }];
   return {
     ...sample(i + 1),
     modelId,

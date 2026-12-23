@@ -4,9 +4,10 @@
  */
 import { categories } from "@/data/categories";
 import { navGroups } from "@/data/nav";
-import { colors, finishes, materials, styles } from "@/data/options";
+import { colors, finishes, materials, styles, twoToneColors } from "@/data/options";
 import { brands, models } from "@/data/vehicles";
 import { modelOfBrand } from "./hebrew";
+import { hasColor } from "./variants";
 import { getCrm } from "./crm";
 import type { Brand, Category, Kit, Model } from "./types";
 
@@ -44,6 +45,10 @@ export const vehicleName = (brand: string, model: string) => (model.startsWith(b
 export async function getColors() {
   return colors;
 }
+/** Everything a variant's colour can be: the single colours and the two-colour versions. */
+export async function getKitColors() {
+  return [...colors, ...twoToneColors];
+}
 export async function getStyles() {
   return styles;
 }
@@ -76,7 +81,7 @@ export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
       (!filter.modelId || kit.modelId === filter.modelId) &&
       (!filter.featured || kit.isFeatured) &&
       (!filter.year || (model !== undefined && modelYears(model).includes(filter.year))) &&
-      (!filter.colorId || kit.variants.some((v) => v.color === filter.colorId)) &&
+      (!filter.colorId || kit.variants.some((v) => hasColor(v.color, filter.colorId!))) &&
       (!filter.styleId || kit.style === filter.styleId)
     );
   });

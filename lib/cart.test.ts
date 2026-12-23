@@ -50,7 +50,9 @@ describe("cart quote", () => {
     expect(he.price).toBe(kit.price);
     expect(he.name).toBe(kit.name.he);
     expect(en.name).toBe(kit.name.en);
-    expect(en.href).toBe(`/en/kits/${kit.slug}?color=red&coverage=full`);
+    // The line was stored as "red", from before the two-colour versions.
+    expect(en.href).toBe(`/en/kits/${kit.slug}?color=black-red&coverage=full`);
+    expect(en.options.map((o) => o.value)).toContain("Black-Red");
     expect(en.options.map((o) => o.value)).toContain("Gloss");
   });
 

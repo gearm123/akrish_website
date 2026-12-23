@@ -27,6 +27,16 @@ export const colors: KitColor[] = [
   { id: "purple", name: { he: "סגול", en: "Purple" }, hex: "#7b3fb5" },
 ];
 
+/** The colours a two-colour version can be made of: the body colour may also be sand. */
+const tones: KitColor[] = [...colors, { id: "sand", name: { he: "חול", en: "Sand" }, hex: "#b89a6a" }];
+
+/** Every "<body>-<accent>", as in "black-red", shown in its body colour. */
+export const twoToneColors: KitColor[] = tones.flatMap((body) =>
+  colors
+    .filter((accent) => accent.id !== body.id)
+    .map((accent) => ({ id: `${body.id}-${accent.id}`, name: { he: `${body.name.he}-${accent.name.he}`, en: `${body.name.en}-${accent.name.en}` }, hex: body.hex })),
+);
+
 export const styles: { id: KitStyle; name: Localized }[] = [
   { id: "regular", name: { he: "רגיל", en: "Regular" } },
   { id: "oem", name: { he: "תואם מקור", en: "OEM style" } },

@@ -30,7 +30,7 @@ export function StackedImage({ src, alt, others, sizes, className, priority = fa
         sizes={sizes}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? (each === src ? "high" : "low") : "auto"}
-        className={`${className} ${each === src ? "" : "opacity-0"}`}
+        className={`${className} transition-opacity duration-200 motion-reduce:transition-none ${each === src ? "" : "opacity-0"}`}
       />
     ));
 }

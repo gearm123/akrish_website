@@ -1,4 +1,4 @@
-import { findVariant } from "./variants";
+import { findVariant, matchVariant } from "./variants";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { kits } from "@/data/kits";
@@ -25,6 +25,16 @@ describe("catalog", () => {
     const around = (await getNeighbourKits("sample-001"))!;
     expect((await getNeighbourKits(around.next.slug))!.previous.slug).toBe("sample-001");
     expect(around.previous.modelId).toBe("maverick-x3");
+  });
+
+  it("keeps one-colour links and carts working, and filters by either colour", async () => {
+    for (const kit of kits.filter((k) => k.variants.length > 1)) {
+      // The four colours sold before the two-colour versions.
+      for (const color of ["red", "blue", "green", "orange"]) {
+        expect(matchVariant(kit.variants, color, "partial")?.color.endsWith(`-${color}`)).toBe(true);
+      }
+    }
+    expect((await getKits({ colorId: "yellow" })).map((k) => k.designCode)).toContain("SAMPLE-001");
   });
 
   it("filters by style", async () => {

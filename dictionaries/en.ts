@@ -182,6 +182,7 @@ export const en: Dictionary = {
     sampleAdditionsNote: "Includes sample additions for the material and finish you chose.",
     supply: "Delivery within 1-4 business days, not including shipping time",
     preview: "Illustration only; colours may vary by screen. On chrome and hologram, white areas look metallic. Glitter is not shown in the preview.",
+    previewParts: "Wheel, cage and suspension colours are for illustration only and are not part of the kit.",
     addToCart: "Add to cart",
     fits: "Fits these vehicles",
     installTitle: "Installation",

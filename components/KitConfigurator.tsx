@@ -33,7 +33,7 @@ type Props = {
   /** Installed photos, after the main picture. */
   photos: { src: string; alt: string }[];
   labels: {
-    year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string;
+    year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; previewParts: string; addToCart: string; quantity: string; increase: string; decrease: string;
     color: string; extras: string; coverage: string; coverages: Record<Coverage, string>; zoom: string; close: string;
   };
   lang: Lang;
@@ -156,6 +156,8 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
         )}
         <p data-shared className="mt-3 text-sm text-muted">
           {labels.preview}
+          {/* Only the drawn versions have tinted parts. */}
+          {variants.length > 1 && ` ${labels.previewParts}`}
         </p>
         {credit && <p data-shared dir="ltr" className="mt-1 text-xs text-muted rtl:text-right">{credit}</p>}
       </div>

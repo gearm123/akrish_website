@@ -1,10 +1,10 @@
 /** Turns catalog records into the plain, localized props that components render. */
 import { navGroups } from "@/data/nav";
-import { getBrands, getCategories, getColors, getKitDetails, getKits, getModels, getRelatedKits, modelYears } from "./catalog";
+import { getBrands, getCategories, getKitColors, getKitDetails, getKits, getModels, getRelatedKits, modelYears } from "./catalog";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
 import { kitPhoto, showsModel, type StockPhoto } from "./stock";
-import { findVariant, variantQuery } from "./variants";
+import { findVariant, hasColor, resolveColor, variantQuery } from "./variants";
 import type { Kit, Lang } from "./types";
 
 export type NavModel = { name: string; href: string; years: number[] };
@@ -79,7 +79,7 @@ export type KitCardData = {
 /** A kit's colours, each with its first (full) picture and price. */
 export async function getColorOptions(kit: Kit, lang: Lang): Promise<ColorOption[]> {
   const t = getDictionary(lang);
-  const all = await getColors();
+  const all = await getKitColors();
   // A placeholder sample has no picture of the vehicle worth showing in a small circle.
   const pictured = !kit.isSample || kit.variants.length > 1;
   return [...new Set(kit.variants.map((v) => v.color))].flatMap((id) => {
@@ -119,7 +119,9 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
       const d = (await getKitDetails(kit.slug))!;
       const name = tr(kit.name, lang);
       const colors = await getColorOptions(kit, lang);
-      const shown = colors.find((c) => c.id === color) ?? colors[0];
+      // A filter by one colour shows the version with that accent, else the first that has it at all.
+      const asked = resolveColor(kit.variants, color);
+      const shown = colors.find((c) => c.id === asked) ?? colors.find((c) => color !== undefined && hasColor(c.id, color)) ?? colors[0];
       const card: KitCardData = {
         id: kit.id,
         categoryId: d.category.id,

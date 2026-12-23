@@ -1,10 +1,10 @@
 /** Turns what a visitor chose into names, photos and CRM prices. Server only. */
 import { itemKey, toItems, type CartItem } from "./cart";
-import { getColors, getKitDetails, modelYears } from "./catalog";
+import { getKitColors, getKitDetails, modelYears } from "./catalog";
 import { getCrm } from "./crm";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { kitPhoto } from "./stock";
-import { variantQuery } from "./variants";
+import { matchVariant, variantQuery } from "./variants";
 import type { Lang } from "./types";
 
 export type CartDetails = {
@@ -21,9 +21,9 @@ export type CartDetails = {
 export async function resolveItem(item: CartItem) {
   const details = await getKitDetails(item.slug);
   if (!details || details.kit.designCode !== item.designCode) return;
-  const variant = details.kit.variants.find((v) => v.color === item.color && v.coverage === item.coverage);
+  const variant = matchVariant(details.kit.variants, item.color, item.coverage);
   if (details.kit.variants.length ? !variant : item.color || item.coverage) return;
-  const colors = await getColors();
+  const colors = await getKitColors();
   const material = details.materials.find((m) => m.id === item.material);
   const finish = details.finishes.find((f) => f.id === item.finish);
   if (details.materials.length ? !material : item.material) return;
