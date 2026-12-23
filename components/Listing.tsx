@@ -12,6 +12,7 @@ import { whatsappHref } from "@/lib/cart-message";
 import { whatsappNumber } from "@/data/site-media";
 import { categoryContent, modelContent } from "@/data/seo-content";
 import { Filters } from "./Filters";
+import { InfoStrip } from "./InfoStrip";
 import { JsonLd } from "./JsonLd";
 import { KitGrid } from "./KitGrid";
 import { PageBanner } from "./PageBanner";
@@ -32,14 +33,24 @@ type Props = {
   /** Unlocalized path of this page. */
   path: string;
   scope: Pick<KitFilter, "categoryId" | "brandId" | "modelId">;
-  query: ListingQuery;
+  /** The filters and sort order of a page that lists everything. */
+  query?: ListingQuery;
+  /** The whole list of a category, rather than its few popular sets. */
+  all?: boolean;
   links?: ComponentProps<typeof SeoContent>["links"];
 };
 
-/** Shared layout of the category, brand and model pages. */
-export async function Listing({ lang, title, description, crumbs, banner, tiles, subject, path, scope, query, links }: Props) {
+const unfiltered: ListingQuery = { sort: "newest", page: 1 };
+const POPULAR = 4;
+
+/**
+ * Shared layout of the category, brand and model pages. Category and brand pages show
+ * a few popular sets; a model page and a category's "all sets" page list everything.
+ */
+export async function Listing({ lang, title, description, crumbs, banner, tiles, subject, path, scope, query = unfiltered, all = false, links }: Props) {
   const t = getDictionary(lang);
   const action = localePath(lang, path);
+  const full = all || Boolean(scope.modelId);
 
   // Only offer the filters that can narrow this page down.
   const inScope = (await getModels({ categoryId: scope.categoryId, brandId: scope.brandId })).filter(
@@ -69,11 +80,15 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   });
   const pages = pageCount(kits.length);
   if (applied.page > pages) notFound();
-  const found = realKitCount(kits, lang) && kits.filter((kit) => !kit.isSample).length;
+  const count = kits.length === 1 ? t.listing.setCountOne : fill(t.listing.setCount, { count: String(kits.length) });
+  // The business's own picks first: the drawn demo designs, then the featured sets.
+  const popular = full ? [] : [...stock].sort((a, b) => Number(b.variants.length > 1) - Number(a.variants.length > 1) || Number(b.isFeatured) - Number(a.isFeatured)).slice(0, POPULAR);
+  // The second part of a brand page's path is its category.
+  const categoryPath = path.split("/").slice(0, 2).join("/");
   const message = fill(t.listing.requestMessage, { name: [subject.name, query.year].filter(Boolean).join(" ") });
 
   // Under the products, on the page itself only: a filtered or later page would repeat it.
-  const main = !isFiltered(applied) && applied.page === 1 && applied.sort === "newest";
+  const main = !all && !isFiltered(applied) && applied.page === 1 && applied.sort === "newest";
   const content = main && !scope.brandId ? categoryContent[scope.categoryId!]?.[lang] : undefined;
   const modelText = main && scope.modelId && stock.length > 0 ? modelContent[scope.modelId]?.[lang] : undefined;
 
@@ -87,11 +102,12 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
         title={title}
         badge={realKitCount(stock, lang)}
         text={description}
-        template={Boolean(scope.brandId)}
+        template={Boolean(scope.brandId) || all}
         image={banner}
       />
       <div className="light">
-      <div className="wrap py-10 md:py-14">
+      {/* A model page is wider than the others, so three large cards fit across. */}
+      <div className={scope.modelId || all ? "mx-auto w-full max-w-[110rem] px-4 py-6 md:px-10 md:py-8 lg:px-8" : "wrap py-10 md:py-14"}>
         {tiles && <PhotoTiles {...tiles} />}
 
         {stock.length === 0 ? (
@@ -102,9 +118,8 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
               <span className="sr-only"> ({t.media.newTab})</span>
             </a>
           </div>
-        ) : (
-          <section>
-            <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.listing.kits}</h2>
+        ) : full ? (
+          <section aria-label={t.listing.kits}>
               <Filters
                 // Back and forward navigation must reset the selects.
                 key={queryString(applied, 1)}
@@ -132,21 +147,30 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
                 styles={styles.map((s) => ({ value: s.id, label: tr(s.name, lang) }))}
                 labels={t.filters}
                 close={t.nav.close}
-              />
-              <div className="my-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                {Boolean(found) && <p className="text-muted">{fill(t.listing.count, { count: String(found) })}</p>}
+              >
+                <p>{count}</p>
                 {isFiltered(applied) && (
-                  <Link href={action} className="font-bold underline">{t.listing.clear}</Link>
+                  <Link href={action} className="block text-sm font-bold underline">{t.listing.clear}</Link>
+                )}
+              </Filters>
+              <div className="mt-5">
+                {kits.length > 0 ? (
+                  <>
+                    <KitGrid kits={await toKitCards(pageOf(kits, applied.page), lang, { exact: subject.isModel, color: applied.color })} labels={t.kit} wide />
+                    <Pagination page={applied.page} pages={pages} href={(page) => action + queryString(applied, page)} labels={t.listing} />
+                  </>
+                ) : (
+                  <p className="notch bg-panel p-6">{t.listing.noMatch}</p>
                 )}
               </div>
-              {kits.length > 0 ? (
-                <>
-                  <KitGrid kits={await toKitCards(pageOf(kits, applied.page), lang, { exact: subject.isModel, color: applied.color })} labels={t.kit} />
-                  <Pagination page={applied.page} pages={pages} href={(page) => action + queryString(applied, page)} labels={t.listing} />
-                </>
-              ) : (
-                <p className="notch bg-panel p-6">{t.listing.noMatch}</p>
-              )}
+          </section>
+        ) : (
+          <section aria-labelledby="popular" className="border-t border-paper pt-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="popular" className="text-2xl md:text-3xl">{t.listing.popular}</h2>
+              <Link href={localePath(lang, `${categoryPath}/sets`)} className="label-caps border-b-2 border-paper py-1">{t.featured.all}</Link>
+            </div>
+            <KitGrid kits={await toKitCards(popular, lang)} labels={t.kit} row framed={false} wide />
           </section>
         )}
 
@@ -158,6 +182,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
           />
         )}
       </div>
+      <InfoStrip lang={lang} />
       </div>
     </>
   );

@@ -12,7 +12,7 @@ export type KitCardLabels = { colors: string };
  * `framed` is the small card of the home page strip: the picture on white inside a
  * light grey card. The listing card is large, with its colours under the picture.
  */
-export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; labels: KitCardLabels; framed?: boolean }) {
+export function KitCard({ kit, labels, framed = false, wide = false }: { kit: KitCardData; labels: KitCardLabels; framed?: boolean; wide?: boolean }) {
   const model = framed ? kit.vehicle : (kit.vehicle ?? kit.kind);
   const [chosen, setChosen] = useState(kit.color);
   const color = kit.colors.find((c) => c.id === chosen);
@@ -21,7 +21,7 @@ export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; lab
   const src = color?.image ?? kit.image.src;
   return (
     <article className="flex h-full min-w-0 flex-col">
-      <div className={`relative ${framed ? "notch bg-panel p-4" : "border border-line bg-white"}`}>
+      <div className={`relative ${framed ? "notch bg-panel p-4" : `border border-line bg-white ${wide ? "lg:border-transparent" : ""}`}`}>
         <div className={`relative aspect-[4/3] overflow-hidden ${framed ? "bg-white" : ""}`}>
           {/* The name link covers this for keyboards and screen readers. */}
           <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
@@ -30,7 +30,7 @@ export function KitCard({ kit, labels, framed = false }: { kit: KitCardData; lab
                 src={src}
                 alt={kit.image.alt}
                 others={kit.colors.flatMap((c) => c.image ?? [])}
-                sizes={framed ? "(min-width: 1520px) 343px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" : "(min-width: 1520px) 462px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                sizes={framed ? "(min-width: 1520px) 343px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" : wide ? "(min-width: 1760px) 560px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1520px) 462px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                 className={kit.image.cover && !framed ? "object-cover" : "object-contain"}
               />
             ) : (

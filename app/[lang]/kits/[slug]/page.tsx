@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Fold } from "@/components/Fold";
+import { InfoStrip } from "@/components/InfoStrip";
 import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
@@ -108,10 +109,6 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
     finishes.length > 0 && fill(t.product.customise.finish, { list: list(finishes) }),
     t.product.customise.photos,
   ].filter((item) => typeof item === "string");
-  const strip = [
-    { title: t.product.printedTitle, text: t.why.items[1].text },
-    { title: t.product.supplyTitle, text: t.product.supply },
-  ];
   // The mock CRM quotes from the same file, so this page and the cart agree. A real CRM prices its own.
   const additions = crmMode() === "mock" ? { material: materialAdditions, finish: finishAdditions } : undefined;
   const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
@@ -279,18 +276,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
         />
       </div>
 
-      <ul className="wrap grid gap-6 border-t border-line py-10 md:grid-cols-3">
-        {strip.map((item) => (
-          <li key={item.title}>
-            <p className="label-caps">{item.title}</p>
-            <p data-shared className="mt-2 text-sm text-muted">{item.text}</p>
-          </li>
-        ))}
-        <li>
-          <p className="label-caps">{t.guides.title}</p>
-          <Link href={`${localePath(lang, "/")}#guides`} className="btn mt-3">{t.product.guidesLink}</Link>
-        </li>
-      </ul>
+      <InfoStrip lang={lang} />
     </div>
   );
 }

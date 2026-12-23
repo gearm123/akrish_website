@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 export type Option = { value: string; label: string };
 type Values = { brand: string; model: string; year: string; color: string; style: string; sort: string };
@@ -16,6 +16,8 @@ type Props = {
   styles: Option[];
   labels: Record<"title" | "brand" | "model" | "year" | "color" | "style" | "any" | "sort" | "newest" | "priceAsc" | "priceDesc" | "apply", string>;
   close: string;
+  /** Shown between the two, e.g. how many are listed. */
+  children?: ReactNode;
 };
 
 const field = "block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
@@ -24,7 +26,7 @@ const field = "block h-12 w-full rounded-[3px] border border-field bg-ink px-3 t
  * A "filter" button at one end and the sort order at the other. Both are plain GET
  * forms, and the panel is a popover, so it also opens before JavaScript loads.
  */
-export function Filters({ action, values, brands, models, years, colors, styles, labels, close }: Props) {
+export function Filters({ action, values, brands, models, years, colors, styles, labels, close, children }: Props) {
   const router = useRouter();
   const panel = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -54,8 +56,9 @@ export function Filters({ action, values, brands, models, years, colors, styles,
   }
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <button type="button" popoverTarget={panel} className="btn h-12 cursor-pointer">
+    // Equal side columns keep the middle one in the centre of the page.
+    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
+      <button type="button" popoverTarget={panel} className="btn h-12 cursor-pointer justify-self-start">
         {labels.title}
         {active > 0 && ` (${active})`}
       </button>
@@ -83,7 +86,8 @@ export function Filters({ action, values, brands, models, years, colors, styles,
           <button type="submit" className="btn h-12 cursor-pointer">{labels.apply}</button>
         </form>
       </dialog>
-      <form action={action} onSubmit={go} className="flex items-center gap-2">
+      <div className="min-w-0 text-center text-muted">{children}</div>
+      <form action={action} onSubmit={go} className="flex items-center gap-2 justify-self-end">
         {(["brand", "model", "year", "color", "style"] as const).map(
           (name) => values[name] && <input key={name} type="hidden" name={name} value={values[name]} />,
         )}

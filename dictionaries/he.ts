@@ -131,6 +131,11 @@ export const he = {
     onRequest: "מחיר לפי הצעה",
   },
   listing: {
+    popular: "סטים פופולריים",
+    setCount: "{count} סטים",
+    setCountOne: "סט אחד",
+    allHeading: "כל הסטים: {name}",
+    allDescription: "כל הסטים והמוצרים בקטגוריית {name} במקום אחד, עם סינון ומיון.",
     brands: "יצרנים",
     models: "דגמים",
     kits: "סטים ומוצרים",

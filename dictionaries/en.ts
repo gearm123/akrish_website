@@ -133,6 +133,11 @@ export const en: Dictionary = {
     onRequest: "Price on request",
   },
   listing: {
+    popular: "Popular sets",
+    setCount: "{count} sets",
+    setCountOne: "1 set",
+    allHeading: "All sets: {name}",
+    allDescription: "All sets and products in the {name} category in one place, with filters and sorting.",
     brands: "Brands",
     models: "Models",
     kits: "Sets and products",

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { formatYears, getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
-import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
 import { modelPhoto } from "@/lib/stock";
@@ -38,14 +37,12 @@ export async function generateStaticParams() {
   return all.flat();
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/[category]/[brand]">): Promise<Metadata> {
   const { lang, category, brand, path, title, description, kits } = await load(params);
-  const query = await parseQuery(searchParams as SearchParams);
-  const page = query.page > 1 ? ` (${getDictionary(lang).listing.page.replace("{page}", String(query.page))})` : "";
   return buildMetadata({
     lang,
-    path: canonicalPath(path, query),
-    title: pageTitle(title + page),
+    path,
+    title: pageTitle(title),
     image: "brand",
     description,
     english: hasEnglish(category.name, brand.name, brand.description),
@@ -53,7 +50,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   });
 }
 
-export default async function BrandPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]">) {
+export default async function BrandPage({ params }: PageProps<"/[lang]/[category]/[brand]">) {
   const { lang, category, brand, t, path, title, intro, kits } = await load(params);
   const others = (await getBrands(category.id)).filter((b) => b.id !== brand.id);
   const models = await getModels({ categoryId: category.id, brandId: brand.id });
@@ -83,7 +80,6 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/[l
       subject={{ name: tr(brand.name, lang) }}
       path={path}
       scope={{ categoryId: category.id, brandId: brand.id }}
-      query={await parseQuery(searchParams)}
       links={[
         { title: t.listing.moreBrands, links: others.map((b) => ({ name: tr(b.name, lang), href: localePath(lang, `/${category.slug}/${b.slug}`) })) },
         { title: t.listing.upLinks, links: [{ name: tr(category.heading, lang), href: localePath(lang, `/${category.slug}`) }] },
