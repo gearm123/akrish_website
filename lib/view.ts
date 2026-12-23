@@ -4,6 +4,7 @@ import { getBrands, getCategories, getColors, getKitDetails, getKits, getModels,
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
 import { kitPhoto, showsModel, type StockPhoto } from "./stock";
+import { findVariant, variantQuery } from "./variants";
 import type { Kit, Lang } from "./types";
 
 export type NavModel = { name: string; href: string; years: number[] };
@@ -48,9 +49,16 @@ export async function getNavGroups(lang: Lang): Promise<NavGroup[]> {
     .filter((group) => group.categories.length > 0);
 }
 
-export type Swatch = { name: string; hex: string };
-/** Another colour offered for the same vehicle, or this kit's own. */
-export type Sibling = Swatch & { href: string; current: boolean; image?: string };
+/** One colour of a kit: what its thumbnail shows and what choosing it changes. */
+export type ColorOption = {
+  id: string;
+  name: string;
+  hex: string;
+  href: string;
+  /** A picture of the vehicle in this colour. Without one the thumbnail is the colour itself. */
+  image?: string;
+  price: string;
+};
 export type KitCardData = {
   id: string;
   categoryId: string;
@@ -61,29 +69,31 @@ export type KitCardData = {
   kind: string;
   price: string;
   badges: string[];
-  color?: Swatch;
-  colors: Sibling[];
+  colors: ColorOption[];
+  /** The colour shown first. */
+  color?: string;
   /** `cover` for photos; flat artwork is shown whole. */
   image: { src: string; alt: string; cover?: boolean };
 };
 
-/** One kit per colour among those for the same model (or type), this one first. */
-export async function getSiblings(kit: Kit, lang: Lang, limit = 6): Promise<Sibling[]> {
-  const others = await getKits(kit.modelId ? { modelId: kit.modelId } : { categoryId: kit.categoryId });
-  const colors = await getColors();
-  const seen = new Set<string>();
-  return [kit, ...others].flatMap((k) => {
-    const color = colors.find((c) => c.id === k.colorGroup);
-    if (!color || seen.has(color.id) || seen.size >= limit) return [];
-    seen.add(color.id);
+/** A kit's colours, each with its first (full) picture and price. */
+export async function getColorOptions(kit: Kit, lang: Lang): Promise<ColorOption[]> {
+  const t = getDictionary(lang);
+  const all = await getColors();
+  // A placeholder sample has no picture of the vehicle worth showing in a small circle.
+  const pictured = !kit.isSample || kit.variants.length > 1;
+  return [...new Set(kit.variants.map((v) => v.color))].flatMap((id) => {
+    const color = all.find((c) => c.id === id);
+    const variant = findVariant(kit.variants, id)!;
+    if (!color) return [];
     return [
       {
+        id,
         name: tr(color.name, lang),
         hex: color.hex,
-        href: localePath(lang, `/kits/${k.slug}`),
-        current: k.id === kit.id,
-        // Sample artwork is a flat placeholder; the colour itself says more.
-        image: k.isSample ? undefined : k.flatImage || undefined,
+        href: localePath(lang, `/kits/${kit.slug}${variantQuery(kit, variant)}`),
+        image: pictured ? variant.image || undefined : undefined,
+        price: variant.price === undefined ? t.kit.onRequest : formatPrice(variant.price, lang),
       },
     ];
   });
@@ -101,25 +111,27 @@ export function withStockPhoto(card: KitCardData, kit: Kit, photo: StockPhoto | 
   return { ...shown, name: card.name.replace(/ ל-.*$/, "").replace(/ decal set for .*$/, " decal set"), vehicle: undefined };
 }
 
-/** `exact`: the model is named around the cards, so only photos of it will do. */
-export async function toKitCards(kits: Kit[], lang: Lang, { exact = false } = {}): Promise<KitCardData[]> {
+/** `exact`: the model is named around the cards, so only photos of it will do. `color`: the one to show first. */
+export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color }: { exact?: boolean; color?: string } = {}): Promise<KitCardData[]> {
   const t = getDictionary(lang);
   return Promise.all(
     kits.map(async (kit) => {
       const d = (await getKitDetails(kit.slug))!;
       const name = tr(kit.name, lang);
+      const colors = await getColorOptions(kit, lang);
+      const shown = colors.find((c) => c.id === color) ?? colors[0];
       const card: KitCardData = {
         id: kit.id,
         categoryId: d.category.id,
-        href: localePath(lang, `/kits/${kit.slug}`),
+        href: shown?.href ?? localePath(lang, `/kits/${kit.slug}`),
         name,
         vehicle: d.brand && d.model ? [tr(d.brand.name, lang), d.model.wholeBrand ? "" : tr(d.model.name, lang)].join(" ").trim() : undefined,
         kind: tr(d.category.name, lang),
-        price: kit.price === undefined ? t.kit.onRequest : formatPrice(kit.price, lang),
+        price: shown?.price ?? (kit.price === undefined ? t.kit.onRequest : formatPrice(kit.price, lang)),
         badges: [...(kit.isSample ? [t.kit.sample] : []), ...(kit.isCustomMade ? [t.kit.customMade] : [])],
-        color: d.color && { name: tr(d.color.name, lang), hex: d.color.hex },
-        colors: await getSiblings(kit, lang),
-        image: { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
+        colors,
+        color: shown?.id,
+        image: { src: shown?.image ?? kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
       };
       return withStockPhoto(card, kit, await kitPhoto(kit, { exact }));
     }),

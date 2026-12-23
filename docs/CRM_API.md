@@ -57,10 +57,10 @@ All kits on sale. The site caches the answer for 5 minutes. Categories, vehicle 
 | `categoryId`, `modelId?` | string | No `modelId` for products not made for one vehicle. |
 | `name`, `description`, `seoTitle`, `seoDescription` | `{ he, en? }` | Without `en` the English page is not indexed. |
 | `designCode` | string | Unique. |
-| `colorGroup?` | string | Colour id. |
+| `variants` | object[] | The ways the kit is sold: `{ color, coverage?, image, price? }`. `color` is a colour id, `coverage` is `full` or `partial` (left out when there is no choice), `image` is that variant's picture, `price` its price. The first is the default. Empty for a product without colours. |
 | `style?` | `regular` `oem` `carbon` `special` `partial` | |
-| `flatImage`, `installedPhotos` | string, string[] | Paths on the website (`/images/...`); `flatImage` is `""` while there is no picture. Images hosted elsewhere need a website change first. |
-| `price?` | number | Leave out for "price on request". |
+| `flatImage`, `installedPhotos` | string, string[] | Paths on the website (`/images/...`); `flatImage` is the default variant's picture, `""` while there is none. Images hosted elsewhere need a website change first. |
+| `price?` | number | The default variant's price. Leave out for "price on request". |
 | `isSample`, `isCustomMade`, `isFeatured` | boolean | |
 | `createdAt` | string | ISO date, for "newest". |
 | `materialIds`, `finishIds` | string[] | Empty when there is nothing to choose. |
@@ -76,8 +76,12 @@ Request: `GET /v1/catalog`
       "description": { "he": "תיאור", "en": "Description" },
       "seoTitle": { "he": "ערכת להב | AKRISH", "en": "Blade kit | AKRISH" },
       "seoDescription": { "he": "בחירת חומר וגימור.", "en": "Choose your material and finish." },
-      "designCode": "AKR-101", "colorGroup": "red", "style": "regular",
-      "flatImage": "/images/kit-red.jpg", "installedPhotos": [],
+      "designCode": "AKR-101", "style": "regular",
+      "variants": [
+        { "color": "red", "coverage": "full", "image": "/images/kits/yfz-450r/akr-101_red_full.webp", "price": 990 },
+        { "color": "red", "coverage": "partial", "image": "/images/kits/yfz-450r/akr-101_red_partial.webp", "price": 690 }
+      ],
+      "flatImage": "/images/kits/yfz-450r/akr-101_red_full.webp", "installedPhotos": [],
       "price": 990, "isSample": false, "isCustomMade": false, "isFeatured": true,
       "createdAt": "2027-01-01",
       "materialIds": ["white", "chrome"], "finishIds": ["gloss", "matte"]
@@ -92,17 +96,17 @@ Errors: 401, 500.
 
 The only source of cart and order prices.
 
-Request: `items` (1 to 50), each `{ slug, designCode, color?, material?, finish?, year?, colorChange?, lettering?, quantity (1-99) }`. `year` is the vehicle's model year; `colorChange` (up to 200 characters) and `lettering` (logo, name or number, up to 100) are plain text from the customer.
+Request: `items` (1 to 50), each `{ slug, designCode, color?, coverage?, material?, finish?, year?, colorChange?, lettering?, quantity (1-99) }`. `year` is the vehicle's model year; `colorChange` (up to 200 characters) and `lettering` (logo, name or number, up to 100) are plain text from the customer.
 
 ```json
-{ "items": [{ "slug": "akr-101", "designCode": "AKR-101", "color": "red", "material": "white", "finish": "gloss", "quantity": 2 }] }
+{ "items": [{ "slug": "akr-101", "designCode": "AKR-101", "color": "red", "coverage": "full", "material": "white", "finish": "gloss", "quantity": 2 }] }
 ```
 
 Response: one line per item sold. Leave out items that are not sold.
 
 | Field | Notes |
 | --- | --- |
-| `lines[].key` | `slug\|designCode\|color\|material\|finish`, with an empty string for a missing part. When any of `year`, `colorChange` or `lettering` is given, `\|year\|colorChange\|lettering` follows (again empty when missing). |
+| `lines[].key` | `slug\|designCode\|color\|coverage\|material\|finish`, with an empty string for a missing part. When any of `year`, `colorChange` or `lettering` is given, `\|year\|colorChange\|lettering` follows (again empty when missing). |
 | `lines[].slug`, `lines[].quantity` | As sent. |
 | `lines[].price?` | `{ basePrice, materialExtra, finishExtra, unitPrice, total }`; `total = unitPrice × quantity`. Leave out for price on request. |
 | `subtotal` | Sum of the priced lines. |
@@ -113,7 +117,7 @@ Response: one line per item sold. Leave out items that are not sold.
   "currency": "ILS",
   "lines": [
     {
-      "key": "akr-101|AKR-101|red|white|gloss", "slug": "akr-101", "quantity": 2,
+      "key": "akr-101|AKR-101|red|full|white|gloss", "slug": "akr-101", "quantity": 2,
       "price": { "basePrice": 990, "materialExtra": 0, "finishExtra": 0, "unitPrice": 990, "total": 1980 }
     }
   ],
@@ -168,7 +172,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
 | --- | --- |
 | `idempotencyKey`, `language` | |
 | `customer` | `{ name (2-80), phone (9-15 digits), email }` |
-| `items[]` | `{ slug, kitName, designCode, vehicle?, color?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `material`, `finish` are `{ id, name }`; `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`; `price` as in a quote. Names are in the order's language. |
+| `items[]` | `{ slug, kitName, designCode, vehicle?, color?, coverage?, image?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `coverage`, `material`, `finish` are `{ id, name }`; `image` is the picture of the chosen colour and coverage, a path on the website (`/images/...`); `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`; `price` as in a quote. Names are in the order's language. |
 | `price` | `{ currency, subtotal, unpricedCount, deliveryFee? }`. The website sends no `deliveryFee`; the CRM sets it. |
 | `delivery` | `{ method, address?, slotId? }`. `method`: `pickup`, `shipping`, `shop-install`, `home-install`. `address` `{ street, city, postalCode? }` is required for `shipping` and `home-install`. |
 | `photos[]` | 2 to 6, each a different `angle` (`front` `rear` `left` `right` `top` `detail`): `{ uploadId, angle, fileName, contentType, size }` |
@@ -187,6 +191,8 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
       "slug": "akr-101", "kitName": "ערכת להב", "designCode": "AKR-101",
       "vehicle": { "categoryId": "atv", "category": "טרקטורונים", "brandId": "yamaha", "brand": "Yamaha", "modelId": "yfz-450r", "model": "YFZ 450R" },
       "color": { "id": "red", "name": "אדום" },
+      "coverage": { "id": "full", "name": "מלא" },
+      "image": "/images/kits/yfz-450r/akr-101_red_full.webp",
       "material": { "id": "white", "name": "לבן" },
       "finish": { "id": "gloss", "name": "מבריק" },
       "quantity": 1,

@@ -43,7 +43,6 @@ export const he = {
     cta: "דברו איתנו",
     imageAlt: "תמונה זמנית של עבודת עיצוב",
   },
-  threeD: { title: "מעצבים בתלת-ממד", text: "בקרוב תוכלו לראות את העיצוב על דגם תלת-ממדי", soon: "בקרוב" },
   media: {
     stockTitle: "הסרטונים שלנו",
     stockEyebrow: "מטיקטוק",
@@ -164,6 +163,9 @@ export const he = {
   },
   product: {
     material: "חומר",
+    coverage: "כיסוי",
+    coverages: { full: "מלא", partial: "חלקי" },
+    zoom: "הגדלת התמונה",
     finish: "גימור",
     color: "צבע",
     gallery: "גלריית תמונות",

@@ -52,7 +52,8 @@ describe("kit cards with a temporary photo", () => {
   it("give every sample kit its own photo, but those left plain", async () => {
     // Their only photos showed another maker's vehicle.
     const plain = ["SAMPLE-021", "SAMPLE-039"];
-    const samples = (await getKits()).filter((kit) => kit.isSample && !plain.includes(kit.designCode));
+    // A kit drawn in several colours has its own pictures.
+    const samples = (await getKits()).filter((kit) => kit.isSample && kit.variants.length < 2 && !plain.includes(kit.designCode));
     const photos = await Promise.all(samples.map(async (kit) => (await kitPhoto(kit))?.src));
     expect(photos).not.toContain(undefined);
     expect(new Set(photos).size).toBe(samples.length);

@@ -45,7 +45,6 @@ export const en: Dictionary = {
     cta: "Talk to us",
     imageAlt: "Placeholder image of design work",
   },
-  threeD: { title: "Design in 3D", text: "Soon you will be able to see the design on a 3D model", soon: "Coming soon" },
   media: {
     stockTitle: "Our videos",
     stockEyebrow: "From TikTok",
@@ -166,6 +165,9 @@ export const en: Dictionary = {
   },
   product: {
     material: "Material",
+    coverage: "Coverage",
+    coverages: { full: "Full", partial: "Partial" },
+    zoom: "Zoom in",
     finish: "Finish",
     color: "Colour",
     gallery: "Image gallery",

@@ -45,6 +45,19 @@ export type KitColor = { id: string; name: Localized; hex: string };
 export const styleIds = ["regular", "oem", "carbon", "special", "partial"] as const;
 export type KitStyle = (typeof styleIds)[number];
 
+export const coverages = ["full", "partial"] as const;
+export type Coverage = (typeof coverages)[number];
+
+/** One way a kit is sold: a colour, and for some kits how much of the vehicle it covers. */
+export type KitVariant = {
+  color: string;
+  coverage?: Coverage;
+  /** "" while there is no picture. */
+  image: string;
+  /** Price in ILS. Omitted while unknown. */
+  price?: number;
+};
+
 export type Kit = {
   id: string;
   slug: string;
@@ -57,14 +70,15 @@ export type Kit = {
   seoDescription: Localized;
   /** Unique across the catalog, e.g. "YFZ450R-14-16300". */
   designCode: string;
-  colorGroup?: string;
+  /** The first is shown by default. Empty for a product without colours. */
+  variants: KitVariant[];
   style?: KitStyle;
-  /** The flat artwork. Shown whole, never cropped. */
+  /** The default variant's picture. Shown whole, never cropped. */
   flatImage: string;
   installedPhotos: string[];
   /** A made-up entry that stands in until the real catalog is loaded. */
   isSample: boolean;
-  /** Price in ILS. Omitted while unknown. */
+  /** The default variant's price in ILS. Omitted while unknown. */
   price?: number;
   isCustomMade: boolean;
   isFeatured: boolean;

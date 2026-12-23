@@ -25,7 +25,6 @@ add("category-atv", 900, 1200, "atv quad");
 add("category-jet-skis", 900, 1200, "jet ski");
 add("category-motorcycles", 900, 1200, "motocross", "sport motorcycle");
 add("custom", 1440, 1200, "vinyl wrap car");
-add("3d", 1440, 1200, "car design computer");
 const work = ["polaris rzr", "can-am maverick", "jet ski", "motocross", "atv quad", "polaris rzr", "sport motorcycle", "sport motorcycle"];
 work.forEach((query, i) => add(`work-${i + 1}`, 900, 675, query));
 const kits = {
@@ -69,7 +68,6 @@ async function own() {
     ...Object.keys(media.categories).map((slug) => `category-${slug}`),
     ...Object.keys(media.work).map((n) => `work-${n}`),
     ...(media.custom ? ["custom"] : []),
-    ...(media.threeD ? ["3d"] : []),
   ]);
 }
 
@@ -160,9 +158,12 @@ async function save() {
   }
   await writeFile(join(root, "data", "temp-images.json"), `${JSON.stringify(images, null, 2)}\n`);
   const rows = Object.entries(images).map(([slot, i]) => `| ${slot} | ${i.source} | ${i.licence} |`);
+  // The demo kit renders are made by another script; their entry is kept.
+  const log = join(root, "TEMP_IMAGES.md");
+  const demo = existsSync(log) ? ((await readFile(log, "utf8")).match(/\r?\n## Demo kit renders[\s\S]*$/)?.[0] ?? "") : "";
   await writeFile(
-    join(root, "TEMP_IMAGES.md"),
-    `# Temporary images\n\nTo be replaced by the business's own photos. The live build fails while any is in use.\n\n| Slot | Source | Licence |\n| --- | --- | --- |\n${rows.join("\n")}\n`,
+    log,
+    `# Temporary images\n\nTo be replaced by the business's own photos. The live build fails while any is in use.\n\n| Slot | Source | Licence |\n| --- | --- | --- |\n${rows.join("\n")}\n${demo}`,
   );
   const empty = Object.keys(slots).filter((slot) => !images[slot] && !skip.has(slot));
   console.log(`Saved ${rows.length}.${empty.length ? ` Without a photo: ${empty.join(", ")}` : ""}`);

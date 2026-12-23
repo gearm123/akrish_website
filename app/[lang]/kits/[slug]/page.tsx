@@ -5,7 +5,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
-import { Swatches } from "@/components/Swatches";
 import { finishAdditions, materialAdditions } from "@/data/price-additions";
 import { formatYears, getKitDetails, getKits, getRelatedKits, modelYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
@@ -14,7 +13,7 @@ import { breadcrumbList } from "@/lib/jsonld";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { kitPhoto } from "@/lib/stock";
-import { getSiblings, toKitCards } from "@/lib/view";
+import { getColorOptions, toKitCards } from "@/lib/view";
 
 const textures = ["white", "chrome", "holographic"];
 
@@ -43,8 +42,12 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/kits/[slug
   });
 }
 
-export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]">) {
-  const { lang, path, kit, model, brand, category, materials, finishes, color, style } = await load(params);
+export default async function KitPage({ params, searchParams }: PageProps<"/[lang]/kits/[slug]">) {
+  const { lang, path, kit, model, brand, category, materials, finishes, style } = await load(params);
+  // The colour and coverage of a shared link.
+  const query = await searchParams;
+  const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
+  const initial = { color: one(query.color), coverage: one(query.coverage) };
   const t = getDictionary(lang);
   const name = tr(kit.name, lang);
   // Products that are not made for a specific vehicle have no model or brand, and a
@@ -55,22 +58,20 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
   ];
   const vehicle = trail && { name: trail.map((c) => c.name).join(" "), path: trail[trail.length - 1].path };
   const years = model && formatYears(model, t.kit.present);
-  const own = [
-    { src: kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
-    ...kit.installedPhotos.map((src, i) => ({
-      src,
-      alt: fill(kit.isSample ? t.product.sampleOnVehicle : t.product.onVehicle, { name: vehicle?.name ?? name, number: String(i + 1) }),
-      cover: true,
-    })),
-  ];
+  const alt = fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name });
+  const installed = kit.installedPhotos.map((src, i) => ({
+    src,
+    alt: fill(kit.isSample ? t.product.sampleOnVehicle : t.product.onVehicle, { name: vehicle?.name ?? name, number: String(i + 1) }),
+  }));
   // Before launch one temporary photo stands in for a sample kit's placeholder pictures.
   // Only a photo of this very model: the page is headed by its name.
   const photo = await kitPhoto(kit, { exact: true });
-  const images = photo ? [{ src: photo.src, alt: fill(t.kit.sampleAlt, { name }), cover: true }] : kit.isSample ? own.slice(0, 1) : own;
-  const colors = await getSiblings(kit, lang);
+  const drawn = [...new Set([kit.flatImage, ...kit.variants.map((v) => v.image)])].filter(Boolean);
+  // The demo renders are drawn on a CC BY-SA photo, which has to be credited where it is shown.
+  const credit = drawn.some((src) => src.startsWith("/images/demo/")) ? "Photo: Calreyn88, CC BY-SA 4.0, edited" : undefined;
+  const colors = await getColorOptions(kit, lang);
   const facts = [
     { label: t.product.designCode, value: kit.designCode },
-    { label: t.product.color, value: color && tr(color.name, lang) },
     { label: t.filters.style, value: style && tr(style.name, lang) },
   ].filter((fact) => fact.value);
   const crumbs = [
@@ -97,7 +98,7 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
             description: tr(kit.description, lang),
             sku: kit.designCode,
             inLanguage: lang,
-            image: own.flatMap((image) => (image.src ? [`${siteUrl}${image.src}`] : [])),
+            image: [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${src}`),
             brand: { "@type": "Brand", name: t.brand },
             // No offer without a real price.
             ...(kit.price === undefined ? {} : { offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) } }),
@@ -107,13 +108,21 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
           <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
         </div>
         <KitConfigurator
-          kit={{ slug: kit.slug, designCode: kit.designCode, color: kit.colorGroup }}
+          // Another kit's address starts afresh.
+          key={kit.slug}
+          kit={{ slug: kit.slug, designCode: kit.designCode }}
+          variants={kit.variants}
+          colors={colors}
+          initial={initial}
+          picture={photo ? { src: photo.src, cover: true } : kit.variants.length ? undefined : { src: kit.flatImage }}
+          alt={alt}
+          photos={kit.isSample ? [] : installed}
+          credit={credit}
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
-          images={images}
           years={model ? modelYears(model) : []}
-          labels={{ ...t.product, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease }}
-          intro={
+          labels={{ ...t.product, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease, close: t.nav.close }}
+          heading={
             <>
               <h1 className="text-3xl md:text-5xl">{name}</h1>
               {kit.isSample && <p className="label-caps me-2 mt-4 inline-block border-2 border-current px-3 py-1">{t.kit.sample}</p>}
@@ -134,12 +143,6 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
                   </div>
                 ))}
               </dl>
-              {colors.length > 0 && (
-                <div className="mt-4">
-                  <h2 className="label-caps mb-2 font-sans">{t.product.color}</h2>
-                  <Swatches colors={colors} label={t.kit.colors} large />
-                </div>
-              )}
             </>
           }
         >

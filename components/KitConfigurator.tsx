@@ -6,36 +6,54 @@ import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
 import { formatPrice } from "@/lib/price";
-import type { Lang } from "@/lib/types";
+import type { Coverage, KitVariant, Lang } from "@/lib/types";
+import { findVariant, variantQuery } from "@/lib/variants";
+import type { ColorOption } from "@/lib/view";
 import { QuantityInput } from "./CartContents";
+import { StackedImage } from "./StackedImage";
+import { Swatches } from "./Swatches";
+import { ZoomButton } from "./ZoomButton";
 
 export type Choice = { id: string; name: string };
 type Props = {
   /** What goes into the cart besides the choices made here. */
-  kit: { slug: string; designCode: string; color?: string };
+  kit: { slug: string; designCode: string };
+  /** The colours and coverages on sale, and which of them the address asked for. */
+  variants: KitVariant[];
+  colors: ColorOption[];
+  initial: { color?: string; coverage?: string };
   materials: (Choice & { texture?: string })[];
   finishes: Choice[];
   /** Model years, newest first. Empty while unknown, and then there is no year to choose. */
   years: number[];
-  /** The kit first, then installed photos. `cover` marks a photo; flat artwork is shown whole. */
-  images: { src: string; alt: string; cover?: boolean }[];
-  labels: { year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string };
+  /** Replaces the variant's own picture: a temporary photo, or the plain picture of a product without colours. */
+  picture?: { src: string; cover?: boolean };
+  alt: string;
+  /** Installed photos, after the main picture. */
+  photos: { src: string; alt: string }[];
+  labels: {
+    year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string;
+    color: string; coverage: string; coverages: Record<Coverage, string>; zoom: string; close: string;
+  };
   lang: Lang;
-  /** One unit's base price. Omitted for kits sold by quote. */
+  /** The base price of a product without colours. Omitted for kits sold by quote. */
   price?: number;
   /** What a chosen material or finish adds, by id. Omitted when the CRM sets prices. */
   additions?: { material: Record<string, number>; finish: Record<string, number> };
   priceLabels: { price: string; note: string; onRequest: string };
-  /** Server-rendered text above the price, between it and the selectors, and below them. */
-  intro: ReactNode;
+  /** Server-rendered name, facts below the price, and text below the selectors. */
+  heading: ReactNode;
   facts: ReactNode;
   children: ReactNode;
+  /** Credit under the picture, when its licence asks for one. */
+  credit?: string;
 };
 
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, materials, finishes, years, images, labels, lang, price, additions, priceLabels, intro, facts, children }: Props) {
+export function KitConfigurator({ kit, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, additions, priceLabels, heading, facts, children, credit }: Props) {
+  const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
   const [view, setView] = useState(0);
@@ -44,11 +62,25 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
   const [colorChange, setColorChange] = useState("");
   const [lettering, setLettering] = useState("");
 
-  const unitPrice = price === undefined ? undefined : price + (additions?.material[material ?? ""] ?? 0) + (additions?.finish[finish ?? ""] ?? 0);
+  const main = { src: picture?.src ?? variant?.image ?? "", alt, cover: picture?.cover };
+  const images = [main, ...photos.map((photo) => ({ ...photo, cover: true }))];
+  const offered = variants.filter((v) => v.color === variant?.color && v.coverage);
+  const basePrice = variant ? variant.price : price;
+  const unitPrice = basePrice === undefined ? undefined : basePrice + (additions?.material[material ?? ""] ?? 0) + (additions?.finish[finish ?? ""] ?? 0);
+
+  function choose(color: string, coverage?: string) {
+    const next = findVariant(variants, color, coverage)!;
+    setVariant(next);
+    setView(0);
+    // The address follows the choice, so it can be shared; no new step in the browser's history.
+    window.history.replaceState(null, "", `${window.location.pathname}${variantQuery({ variants }, next)}`);
+  }
 
   function add() {
     updateCart((items) => addItem(items, {
       ...kit,
+      color: variant?.color,
+      coverage: variant?.coverage,
       material,
       finish,
       year: Number(year) || undefined,
@@ -84,16 +116,17 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
         {/* The box keeps its shape, so switching pictures moves nothing. */}
         <div className="relative aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] w-full overflow-hidden border border-line bg-white">
           {images[view].src ? (
-            <Image
-              key={view}
-              src={images[view].src}
-              alt={images[view].alt}
-              fill
-              loading="eager"
-              fetchPriority="high"
-              sizes="(min-width: 768px) 60vw, 100vw"
-              className={fit(view)}
-            />
+            <>
+              <StackedImage
+                src={images[view].src}
+                alt={images[view].alt}
+                others={picture ? [] : variants.map((v) => v.image)}
+                sizes="(min-width: 768px) 60vw, 100vw"
+                className={fit(view)}
+                priority
+              />
+              <ZoomButton src={images[view].src} alt={images[view].alt} label={labels.zoom} close={labels.close} />
+            </>
           ) : (
             <span role="img" aria-label={images[view].alt} className="dark-texture absolute inset-0 bg-[#101014]" />
           )}
@@ -118,9 +151,20 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
         <p data-shared className="mt-3 text-sm text-muted">
           {labels.preview}
         </p>
+        {credit && <p data-shared dir="ltr" className="mt-1 text-xs text-muted rtl:text-right">{credit}</p>}
       </div>
       <div className="min-w-0">
-        {intro}
+        {colors.length > 0 && (
+          <div>
+            <p className="label-caps mb-2">
+              {labels.color}: <span aria-live="polite">{colors.find((c) => c.id === variant?.color)?.name}</span>
+            </p>
+            <Swatches colors={colors} selected={variant?.color} onSelect={(id) => choose(id, variant?.coverage)} label={labels.color} large />
+          </div>
+        )}
+        {offered.length > 1 &&
+          group(labels.coverage, "coverage", offered.map((v) => ({ id: v.coverage!, name: labels.coverages[v.coverage!] })), variant?.coverage, (id) => choose(variant!.color, id))}
+        <div className="mt-5">{heading}</div>
         <p aria-live="polite" className="mt-4 border-t border-line pt-4 text-3xl font-bold">
           <span className="sr-only">{priceLabels.price}: </span>
           {unitPrice === undefined ? priceLabels.onRequest : formatPrice(unitPrice, lang)}

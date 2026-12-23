@@ -43,13 +43,26 @@ describe("import-kits", () => {
 
     const catalog = JSON.parse(await readFile(catalogPath(), "utf8"));
     expect(catalog.kits).toHaveLength(1);
-    expect(catalog.kits[0]).toMatchObject({ model: "yfz-450r", colorGroup: "red", style: "regular" });
+    expect(catalog.kits[0]).toMatchObject({ model: "yfz-450r", style: "regular", variants: [{ color: "red" }] });
     expect(catalog.installed["yfz-450r"]).toHaveLength(1);
 
-    for (const url of [catalog.kits[0].flatImage, catalog.installed["yfz-450r"][0].src]) {
+    for (const url of [catalog.kits[0].variants[0].image, catalog.installed["yfz-450r"][0].src]) {
       const meta = await sharp(await readFile(join(dir, "public", url))).metadata();
       expect(meta).toMatchObject({ format: "webp", width: 2000 });
       expect(meta.exif).toBeUndefined();
     }
+  });
+
+  it("gathers finished pictures of one design into one kit", async () => {
+    for (const name of ["AKR-7_blue_partial", "AKR-7_blue_full", "AKR-7_red_full", "AKR-8_pink_half"]) await add(`kits/raptor-700/${name}.png`);
+    const result = await importKits({ source: source(), target: dir, write: true });
+    expect(result.added).toEqual(["AKR-7"]);
+    expect(result.unmatched.map((u) => u.file)).toContain("kits/raptor-700/AKR-8_pink_half.png");
+
+    const catalog = JSON.parse(await readFile(catalogPath(), "utf8"));
+    const kit = catalog.kits.find((k: { designCode: string }) => k.designCode === "AKR-7");
+    expect(kit.variants.map((v: { color: string; coverage: string }) => `${v.color} ${v.coverage}`)).toEqual(["blue full", "blue partial", "red full"]);
+    expect(kit.variants[0].image).toBe("/images/kits/raptor-700/akr-7_blue_full.webp");
+    expect(existsSync(join(dir, "public", kit.variants[2].image))).toBe(true);
   });
 });

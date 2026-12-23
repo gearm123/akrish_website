@@ -10,7 +10,7 @@ import { buildOrder } from "./order";
 import { termsVersion } from "./terms";
 
 const kit = kits.find((k) => k.price !== undefined && k.materialIds.length > 0)!;
-const item: CartItem = { slug: kit.slug, designCode: kit.designCode, color: kit.colorGroup, material: "white", finish: "gloss", quantity: 1 };
+const item: CartItem = { slug: kit.slug, designCode: kit.designCode, color: kit.variants[0].color, coverage: kit.variants[0].coverage, material: "white", finish: "gloss", quantity: 1 };
 const matte: CartItem = { ...item, finish: "matte" };
 
 describe("cart", () => {
@@ -50,7 +50,7 @@ describe("cart quote", () => {
     expect(he.price).toBe(kit.price);
     expect(he.name).toBe(kit.name.he);
     expect(en.name).toBe(kit.name.en);
-    expect(en.href).toBe(`/en/kits/${kit.slug}`);
+    expect(en.href).toBe(`/en/kits/${kit.slug}?color=red&coverage=full`);
     expect(en.options.map((o) => o.value)).toContain("Gloss");
   });
 
@@ -79,7 +79,7 @@ describe("personal texts", () => {
 
   it("keeps different texts on separate lines and leaves the plain key as it was", () => {
     expect(addItem([item], personal)).toHaveLength(2);
-    expect(itemKey(item).split("|")).toHaveLength(5);
+    expect(itemKey(item).split("|")).toHaveLength(6);
     expect(toItems([{ ...personal, lettering: "  DANA 7 " }])).toEqual([personal]);
     expect(toItems([{ ...item, lettering: "x".repeat(101) }])).toEqual([item]);
   });

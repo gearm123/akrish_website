@@ -1,17 +1,32 @@
 // Turns media-source/ into WebP files under public/images and entries in
 // data/imported-kits.json. Without --write it only reports what it would do.
 //
-//   media-source/kits/<model>/<color>/<designCode>.<ext>   the flat artwork
+//   media-source/kits/<model>/<designCode>_<colour>_<full|partial>.<ext>   a finished picture of one
+//                                             colour and coverage; one design code is one kit
+//   media-source/kits/<model>/<color>/<designCode>.<ext>   the flat artwork of a kit in one colour
 //   media-source/installed/<model>/*                       photos of installed kits
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
-import { categories } from "../data/categories.ts";
-import { colors } from "../data/options.ts";
-import { models } from "../data/vehicles.ts";
+
+// The data files import each other without ".ts", as the site's bundler allows; plain Node needs telling.
+registerHooks?.({
+  resolve(specifier, context, next) {
+    try {
+      return next(specifier, context);
+    } catch (error) {
+      if (!specifier.startsWith(".")) throw error;
+      return next(`${specifier}.ts`, context);
+    }
+  },
+});
+const { categories } = await import("../data/categories.ts");
+const { colors } = await import("../data/options.ts");
+const { models } = await import("../data/vehicles.ts");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const MAX = 2000;
@@ -69,38 +84,69 @@ export async function importKits({ source = join(root, "media-source"), target =
     }
   }
 
-  // Design codes must be unique, so two files with one code are both rejected.
-  const kitFiles = await files(join(source, "kits"));
-  const codeOf = (file) => basename(file, extname(file));
-  const uses = new Map();
-  for (const file of kitFiles) {
-    if (images.has(extname(file).toLowerCase())) uses.set(slug(codeOf(file)), (uses.get(slug(codeOf(file))) ?? 0) + 1);
+  /** What a file's place and name say, or why it cannot be used. */
+  function read(file) {
+    if (!images.has(extname(file).toLowerCase())) return { reason: "unsupported file type" };
+    const parts = relative(join(source, "kits"), file).split(/[\\/]/);
+    const name = basename(file, extname(file));
+    const finished = parts.length === 2 ? name.match(/^(.+)_([^_]+)_(full|partial)$/i) : null;
+    if (!finished && parts.length !== 3) return { reason: "expected kits/<model>/<designCode>_<colour>_<full|partial>" };
+    const code = finished ? finished[1] : name;
+    const colorName = finished ? finished[2] : parts[1];
+    const coverage = finished?.[3].toLowerCase();
+    const owner = findOwner(parts[0]);
+    const color = findColor(colorName);
+    if (!owner) return { reason: `unknown model "${parts[0]}"` };
+    if (!color) return { reason: `unknown colour "${colorName}"` };
+    if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(code)) return { reason: "design code must use English letters, digits, - _ ." };
+    if (/^sample-/.test(slug(code))) return { reason: "design codes starting with SAMPLE are reserved" };
+    return { code, owner, color: color.id, coverage };
   }
 
-  for (const file of kitFiles) {
-    const parts = relative(join(source, "kits"), file).split(/[\\/]/);
-    const code = codeOf(file);
-    if (!images.has(extname(file).toLowerCase())) { skip(file, "unsupported file type"); continue; }
-    if (parts.length !== 3) { skip(file, "expected kits/<model>/<color>/<designCode>"); continue; }
-    const owner = findOwner(parts[0]);
-    const color = findColor(parts[1]);
-    if (!owner) { skip(file, `unknown model "${parts[0]}"`); continue; }
-    if (!color) { skip(file, `unknown colour "${parts[1]}"`); continue; }
-    if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(code)) { skip(file, "design code must use English letters, digits, - _ ."); continue; }
-    if (uses.get(slug(code)) > 1) { skip(file, `design code "${code}" is used by more than one file`); continue; }
-    if (/^sample-/.test(slug(code))) { skip(file, "design codes starting with SAMPLE are reserved"); continue; }
+  // One design code is one kit: it may repeat only as other colours or coverages of the same model.
+  const kitFiles = (await files(join(source, "kits"))).map((file) => ({ file, ...read(file) }));
+  const designs = new Map();
+  for (const entry of kitFiles.filter((e) => !e.reason)) {
+    const list = designs.get(slug(entry.code)) ?? [];
+    designs.set(slug(entry.code), [...list, entry]);
+  }
+  const clashes = (list) =>
+    new Set(list.map((e) => e.owner.folder)).size > 1 ||
+    (list.length > 1 && list.some((e) => !e.coverage)) ||
+    new Set(list.map((e) => `${e.color} ${e.coverage}`)).size < list.length;
 
-    const url = `/images/kits/${owner.folder}/${slug(code)}.webp`;
-    if (!(await convert(file, url))) continue;
-    const index = catalog.kits.findIndex((kit) => slug(kit.designCode) === slug(code));
+  for (const { file, reason } of kitFiles) if (reason) skip(file, reason);
+
+  for (const [key, list] of designs) {
+    if (clashes(list)) {
+      for (const { file, code } of list) skip(file, `design code "${code}" is used by more than one file`);
+      continue;
+    }
+    const index = catalog.kits.findIndex((kit) => slug(kit.designCode) === key);
     const before = catalog.kits[index];
+    const variants = [...(before?.variants ?? [])];
+    let changed = false;
+    for (const { file, owner, color, coverage } of list) {
+      const url = `/images/kits/${owner.folder}/${[key, ...(coverage ? [color, coverage] : [])].join("_")}.webp`;
+      if (!(await convert(file, url))) continue;
+      const variant = { color, ...(coverage ? { coverage } : {}), image: url };
+      // A kit in one flat colour is replaced by its picture, not joined by it.
+      const at = variants.findIndex((v) => !coverage || !v.coverage || (v.color === color && v.coverage === coverage));
+      if (at < 0) variants.push(variant);
+      else variants[at] = variant;
+      changed = true;
+    }
+    if (!changed) continue;
+    const { code, owner } = list[0];
+    // Full before partial, so a full set is what a kit shows first. The first colour stays first.
+    const order = [...new Set(variants.map((v) => v.color))];
+    variants.sort((a, b) => order.indexOf(a.color) - order.indexOf(b.color) || (a.coverage ?? "").localeCompare(b.coverage ?? ""));
     // A hand-edited style and the first import date survive a second import.
     const entry = {
       designCode: code,
       ...(owner.model ? { model: owner.model } : { category: owner.category }),
-      colorGroup: color.id,
       style: before?.style ?? "regular",
-      flatImage: url,
+      variants,
       createdAt: before?.createdAt ?? today,
     };
     if (before) { catalog.kits[index] = entry; updated.push(code); }

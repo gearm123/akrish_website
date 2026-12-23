@@ -15,7 +15,7 @@ const checkout: Checkout = {
   idempotencyKey: "0123456789abcdef0123456789abcdef",
   language: "en",
   customer: { name: "Test Person", phone: "050-123-4567", email: "test@example.com" },
-  items: [{ slug: kit.slug, designCode: kit.designCode, color: kit.colorGroup, material: "white", finish: "gloss", quantity: 2 }],
+  items: [{ slug: kit.slug, designCode: kit.designCode, color: kit.variants[0].color, coverage: kit.variants[0].coverage, material: "white", finish: "gloss", quantity: 2 }],
   delivery: { method: "pickup" },
   photos: [photo("front"), photo("rear")],
   termsAccepted: true,

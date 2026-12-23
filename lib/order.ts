@@ -4,7 +4,7 @@ import { resolveItem } from "./cart-quote";
 import { CrmError } from "./crm/client";
 import { getCrm } from "./crm";
 import type { Checkout, Order, OrderItem, Vehicle } from "./crm/types";
-import { tr } from "./i18n";
+import { getDictionary, tr } from "./i18n";
 import { termsVersion } from "./terms";
 
 export async function buildOrder(checkout: Checkout): Promise<Order> {
@@ -20,7 +20,7 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
       const quoted = quote.lines.find((line) => line.key === itemKey(item));
       // Never order something other than what the visitor saw.
       if (!found || !quoted) throw new CrmError("conflict", `${item.designCode} is no longer offered`, 409);
-      const { kit, category, brand, model, color, chosenMaterial, chosenFinish } = found;
+      const { kit, category, brand, model, variant, color, chosenMaterial, chosenFinish } = found;
       const vehicle: Vehicle | undefined = model && {
         categoryId: category.id,
         category: tr(category.name, language),
@@ -35,6 +35,8 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
         designCode: kit.designCode,
         vehicle,
         color: named(color),
+        coverage: variant?.coverage && { id: variant.coverage, name: getDictionary(language).product.coverages[variant.coverage] },
+        image: (variant?.image ?? kit.flatImage) || undefined,
         material: named(chosenMaterial),
         finish: named(chosenFinish),
         year: item.year,

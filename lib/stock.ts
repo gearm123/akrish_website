@@ -7,7 +7,8 @@ export type StockPhoto = { src: string; shows?: string };
 
 /** Sample kits of a type take its `kit-<type>-<n>` photos in design code order. */
 export async function kitPhoto(kit: Kit, { exact = false } = {}): Promise<StockPhoto | undefined> {
-  if (!kit.isSample) return undefined;
+  // A kit drawn in several colours has its own pictures.
+  if (!kit.isSample || kit.variants.length > 1) return undefined;
   const samples = (await getKits({ categoryId: kit.categoryId })).filter((k) => k.isSample);
   const n = samples.map((k) => k.designCode).sort().indexOf(kit.designCode) + 1;
   const photo = tempEntry(`kit-${kit.categoryId}-${n}`);

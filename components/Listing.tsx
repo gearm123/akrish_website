@@ -49,7 +49,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   const model = scope.modelId ? undefined : inScope.find((m) => m.slug === query.model && (!brand || m.brandId === brand.id));
   // Colours and styles that some kit on this page actually has.
   const stock = await getKits(scope);
-  const colors = (await getColors()).filter((c) => stock.some((kit) => kit.colorGroup === c.id));
+  const colors = (await getColors()).filter((c) => stock.some((kit) => kit.variants.some((v) => v.color === c.id)));
   const styles = (await getStyles()).filter((s) => stock.some((kit) => kit.style === s.id));
   const color = colors.find((c) => c.id === query.color);
   const style = styles.find((s) => s.id === query.style);
@@ -140,7 +140,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
               </div>
               {kits.length > 0 ? (
                 <>
-                  <KitGrid kits={await toKitCards(pageOf(kits, applied.page), lang, { exact: subject.isModel })} labels={t.kit} />
+                  <KitGrid kits={await toKitCards(pageOf(kits, applied.page), lang, { exact: subject.isModel, color: applied.color })} labels={t.kit} />
                   <Pagination page={applied.page} pages={pages} href={(page) => action + queryString(applied, page)} labels={t.listing} />
                 </>
               ) : (

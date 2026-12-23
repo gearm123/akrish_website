@@ -1,6 +1,6 @@
 /** Everything the site and the CRM exchange. Documented for the CRM in docs/CRM_API.md. */
 import { maxColorChange, maxLettering } from "../cart";
-import { styleIds } from "../types";
+import { coverages, styleIds } from "../types";
 import { bool, list, literal, num, object, oneOf, optional, refine, text, textRecord, type Infer, type Schema } from "./schema";
 
 const language = oneOf(["he", "en"]);
@@ -21,7 +21,7 @@ export const catalogKitSchema = object({
   seoTitle: localized,
   seoDescription: localized,
   designCode: id,
-  colorGroup: optional(id),
+  variants: list(object({ color: id, coverage: optional(oneOf(coverages)), image: text({ min: 0, max: 500 }), price: optional(money) }), { max: 100 }),
   style: optional(oneOf(styleIds)),
   /** "" while there is no picture yet. */
   flatImage: text({ min: 0, max: 500 }),
@@ -65,6 +65,7 @@ export const cartChoiceSchema = object({
   slug: id,
   designCode: id,
   color: optional(id),
+  coverage: optional(oneOf(coverages)),
   material: optional(id),
   finish: optional(id),
   year: optional(num({ min: 1950, max: 2100, int: true })),
@@ -95,6 +96,9 @@ export const orderItemSchema = object({
   designCode: id,
   vehicle: optional(vehicleSchema),
   color: optional(namedChoice),
+  coverage: optional(namedChoice),
+  /** Picture of the chosen colour and coverage, a path on the website. */
+  image: optional(text({ max: 500 })),
   material: optional(namedChoice),
   finish: optional(namedChoice),
   year: optional(num({ min: 1950, max: 2100, int: true })),

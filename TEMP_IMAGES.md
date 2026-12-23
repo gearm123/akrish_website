@@ -9,7 +9,6 @@ To be replaced by the business's own photos. The live build fails while any is i
 | category-jet-skis | https://www.pexels.com/photo/12407258/ | Pexels License (https://www.pexels.com/license/) |
 | category-motorcycles | https://www.pexels.com/photo/356289/ | Pexels License (https://www.pexels.com/license/) |
 | custom | https://www.pexels.com/photo/10126665/ | Pexels License (https://www.pexels.com/license/) |
-| 3d | https://www.pexels.com/photo/4889302/ | Pexels License (https://www.pexels.com/license/) |
 | work-1 | https://www.pexels.com/photo/37039913/ | Pexels License (https://www.pexels.com/license/) |
 | work-2 | https://www.pexels.com/photo/11098154/ | Pexels License (https://www.pexels.com/license/) |
 | work-3 | https://www.pexels.com/photo/14088842/ | Pexels License (https://www.pexels.com/license/) |
@@ -100,3 +99,11 @@ To be replaced by the business's own photos. The live build fails while any is i
 | brand-jet-skis-kawasaki | https://www.pexels.com/photo/12702747/ | Pexels License (https://www.pexels.com/license/) |
 | kit-electric-atvs-1 | https://www.pexels.com/photo/16959272/ | Pexels License (https://www.pexels.com/license/) |
 | brand-electric-atvs-tom-ride | https://www.pexels.com/photo/12915513/ | Pexels License (https://www.pexels.com/license/) |
+
+## Demo kit renders
+
+`public/images/demo/*.webp`, the two sample decal sets SAMPLE-001 and SAMPLE-002, made by `python scripts/demo-kits/render.py` from one photo. The vehicle was cut out, put on white, lettering and stickers were removed, and artwork was drawn on its panels. CC BY-SA 4.0 asks for the credit wherever the pictures are shown (the product page has it) and shares the renders under the same licence.
+
+| Source | Author | Licence |
+| --- | --- | --- |
+| https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_X3_Turbo_Talos_T2S.jpg | Calreyn88 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |

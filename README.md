@@ -9,7 +9,9 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch.
 - Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` are made up.
 - Models and years: `data/vehicles.ts`. Leave years out while unknown. Models without kits are noindex and out of the menu and sitemap.
-- Real kits: put files in `media-source/kits/<model>/<color>/<designCode>.jpg` and `media-source/installed/<model>/`,
+- Demo kit pictures (SAMPLE-001 and -002) are drawn offline by `python scripts/demo-kits/render.py`.
+- Real kits: put finished pictures in `media-source/kits/<model>/<designCode>_<colour>_<full|partial>.jpg` (one design code is
+  one kit), or flat artwork in `media-source/kits/<model>/<color>/<designCode>.jpg` and `media-source/installed/<model>/`,
   run `npm run import-kits` to see what would happen, then `npm run import-kits -- --write`. Commit `data/imported-kits.json`
   and `public/images/`. New kits get style `regular` and no price; edit the style in the JSON file.
   An installed photo with a design code in its name shows on that design only, others on every kit of the model.

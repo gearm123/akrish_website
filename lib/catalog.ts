@@ -74,7 +74,7 @@ export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
       (!filter.modelId || kit.modelId === filter.modelId) &&
       (!filter.featured || kit.isFeatured) &&
       (!filter.year || (model !== undefined && modelYears(model).includes(filter.year))) &&
-      (!filter.colorId || kit.colorGroup === filter.colorId) &&
+      (!filter.colorId || kit.variants.some((v) => v.color === filter.colorId)) &&
       (!filter.styleId || kit.style === filter.styleId)
     );
   });
@@ -134,7 +134,6 @@ export async function getKitDetails(slug: string) {
     category: categories.find((c) => c.id === kit.categoryId)!,
     materials: materials.filter((m) => kit.materialIds.includes(m.id)),
     finishes: finishes.filter((f) => kit.finishIds.includes(f.id)),
-    color: colors.find((c) => c.id === kit.colorGroup),
     style: styles.find((s) => s.id === kit.style),
   };
 }

@@ -32,13 +32,16 @@ export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
       const lines: PriceQuote["lines"] = items.flatMap((item) => {
         const kit = kits.find((k) => k.slug === item.slug && k.designCode === item.designCode);
         if (!kit) return [];
+        const variant = kit.variants.find((v) => v.color === item.color && v.coverage === item.coverage);
+        if (kit.variants.length && !variant) return [];
+        const basePrice = variant ? variant.price : kit.price;
         const materialExtra = materialAdditions[item.material ?? ""] ?? 0;
         const finishExtra = finishAdditions[item.finish ?? ""] ?? 0;
-        const unitPrice = (kit.price ?? 0) + materialExtra + finishExtra;
+        const unitPrice = (basePrice ?? 0) + materialExtra + finishExtra;
         const price =
-          kit.price === undefined
+          basePrice === undefined
             ? undefined
-            : { basePrice: kit.price, materialExtra, finishExtra, unitPrice, total: unitPrice * item.quantity };
+            : { basePrice, materialExtra, finishExtra, unitPrice, total: unitPrice * item.quantity };
         return [{ key: itemKey(item), slug: item.slug, quantity: item.quantity, price }];
       });
       return {

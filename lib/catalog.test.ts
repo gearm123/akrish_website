@@ -1,3 +1,4 @@
+import { findVariant } from "./variants";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { kits } from "@/data/kits";
@@ -41,5 +42,17 @@ describe("catalog", () => {
     expect(modelYears(rxt)).not.toContain(2010);
     expect(formatYears(rxt, "now")).toBe("2005–2009, 2011–2017, 2018–2024");
     expect(modelYears(models.find((m) => m.slug === "spark")!)).toEqual([]);
+  });
+});
+
+describe("findVariant", () => {
+  const variants = ["red", "blue"].flatMap((color) => (["full", "partial"] as const).map((coverage) => ({ color, coverage })));
+
+  it("keeps what was asked for, and falls back to the default", () => {
+    expect(findVariant(variants, "blue", "partial")).toEqual({ color: "blue", coverage: "partial" });
+    expect(findVariant(variants, "blue")).toEqual({ color: "blue", coverage: "full" });
+    expect(findVariant(variants, "pink", "partial")).toEqual({ color: "red", coverage: "partial" });
+    expect(findVariant(variants)).toEqual({ color: "red", coverage: "full" });
+    expect(findVariant([], "red")).toBeUndefined();
   });
 });

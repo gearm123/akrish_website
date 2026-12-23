@@ -1,4 +1,4 @@
-import type { Kit, KitStyle, Localized } from "@/lib/types";
+import { coverages, type Kit, type KitStyle, type KitVariant, type Localized } from "@/lib/types";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
 import imported from "./imported-kits.json";
 import { colors } from "./options";
@@ -6,7 +6,7 @@ import { brands, models } from "./vehicles";
 
 /** Written by scripts/import-kits.mjs. */
 type Imported = {
-  kits: { designCode: string; model?: string; category?: string; colorGroup: string; style: string; flatImage: string; createdAt: string }[];
+  kits: { designCode: string; model?: string; category?: string; style: string; variants: KitVariant[]; createdAt: string }[];
   /** Photos per model. One named after a design code belongs to that design only. */
   installed: Record<string, { src: string; designCode?: string }[]>;
 };
@@ -36,12 +36,12 @@ function seo(name: Localized, he: string[], en: string[]) {
 
 const colorName = (id: string) => colors.find((c) => c.id === id)!.name;
 
-/** For a decal set: what can be chosen, and how to order. */
-const setSeo = (name: Localized, colorGroup: string, code: string) =>
+/** For a decal set: what can be chosen, and how to order. Without one main colour it says there are several. */
+const setSeo = (name: Localized, colorGroup: string | undefined, code: string) =>
   seo(
     name,
-    [`צבע ראשי ${colorName(colorGroup).he}.`, "בוחרים חומר וגימור, מבקשים שינוי צבעים או לוגו ומצרפים 2 תמונות.", "אספקה תוך 1-4 ימי עסקים.", `קוד ${code}.`],
-    [`Main colour: ${colorName(colorGroup).en!.toLowerCase()}.`, "Choose material and finish, ask for colour or logo changes, add 2 photos.", "Supply in 1-4 business days.", `Code ${code}.`],
+    [colorGroup ? `צבע ראשי ${colorName(colorGroup).he}.` : "כמה צבעים לבחירה.", "בוחרים חומר וגימור, מבקשים שינוי צבעים או לוגו ומצרפים 2 תמונות.", "אספקה תוך 1-4 ימי עסקים.", `קוד ${code}.`],
+    [colorGroup ? `Main colour: ${colorName(colorGroup).en!.toLowerCase()}.` : "Several colours to choose from.", "Choose material and finish, ask for colour or logo changes, add 2 photos.", "Supply in 1-4 business days.", `Code ${code}.`],
   );
 
 const modelById = (id: string) => models.find((m) => m.id === id)!;
@@ -123,21 +123,41 @@ const sample = (n: number) => ({
   isSample: true,
 });
 
+/**
+ * The two demo designs, drawn on one vehicle by scripts/demo-kits/render.py, in four
+ * colours and two coverages each. Prices are samples.
+ */
+const demoPrices: Record<string, Record<(typeof coverages)[number], number>> = {
+  "SAMPLE-001": { full: 2390, partial: 1590 },
+  "SAMPLE-002": { full: 2150, partial: 1390 },
+};
+const demoColors = ["red", "blue", "green", "orange"];
+
+/** The kit's own colour comes first. */
+const demoVariants = (code: string, main: string): KitVariant[] | undefined =>
+  demoPrices[code] &&
+  [main, ...demoColors.filter((color) => color !== main)].flatMap((color) =>
+    coverages.map((coverage) => ({ color, coverage, image: `/images/demo/${code}_${color}_${coverage}.webp`, price: demoPrices[code][coverage] })),
+  );
+
 const fromVehicles: Draft[] = vehicleSamples.map(([modelId, he, en, colorGroup, style, price], i) => {
   const name = { he: `סט מדבקות ${he} ל-${modelName(modelId).he}`, en: `${en} decal set for ${modelName(modelId).en}` };
+  const { designCode } = sample(i + 1);
+  // SAMPLE-021 (Sea-Doo) has no confirmed photo, so it shows the plain tile.
+  const flat = designCode === "SAMPLE-021" ? "" : placeholderImage(colorGroup);
+  const variants = demoVariants(designCode, colorGroup) ?? [{ color: colorGroup, image: flat, price }];
   return {
     ...sample(i + 1),
     modelId,
     categoryId: modelById(modelId).categoryId,
     name,
     description: fitting(name, modelId),
-    ...setSeo(name, colorGroup, sample(i + 1).designCode),
-    colorGroup,
+    ...setSeo(name, variants.length > 1 ? undefined : colorGroup, designCode),
+    variants,
     style,
-    // SAMPLE-021 (Sea-Doo) has no confirmed photo, so it shows the plain tile.
-    flatImage: sample(i + 1).designCode === "SAMPLE-021" ? "" : placeholderImage(colorGroup),
+    flatImage: variants[0].image,
     installedPhotos: ["/images/vehicle.jpg", "/images/banner.jpg"],
-    price,
+    price: variants[0].price,
     isCustomMade: i % 5 === 1,
     materialIds: vehicleMaterials,
     finishIds: vehicleFinishes,
@@ -159,7 +179,7 @@ const fromProducts: Draft[] = productSamples.map(([categoryId, he, en, colorGrou
         [`צבע ${colorName(colorGroup).he}.`, "מוצר לדוגמה מהקטלוג של AKRISH.", "לפרטים, להתאמה ולמחיר שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח."],
         [`Colour: ${colorName(colorGroup).en!.toLowerCase()}.`, "A sample product in the AKRISH catalogue.", "For details, fit and price, message us on WhatsApp.", "Pickup or shipping."],
       )),
-  colorGroup,
+  variants: [{ color: colorGroup, image: placeholderImage(colorGroup), price }],
   flatImage: placeholderImage(colorGroup),
   installedPhotos: [],
   price,
@@ -183,10 +203,10 @@ const fromImport: Draft[] = importedKits.map((entry) => {
     categoryId: entry.model ? modelById(entry.model).categoryId : entry.category!,
     name,
     description: fitting(name, entry.model),
-    ...setSeo(name, entry.colorGroup, entry.designCode),
-    colorGroup: entry.colorGroup,
+    ...setSeo(name, entry.variants.length > 1 ? undefined : entry.variants[0].color, entry.designCode),
+    variants: entry.variants,
     style: entry.style as KitStyle,
-    flatImage: entry.flatImage,
+    flatImage: entry.variants[0].image,
     installedPhotos: (installed[folder] ?? [])
       .filter((photo) => !photo.designCode || photo.designCode === entry.designCode)
       .map((photo) => photo.src),
@@ -211,6 +231,7 @@ const fromReal: Draft[] = realProducts.map(([designCode, categoryId, he, en]) =>
     ["מוצר של AKRISH, עם מחיר לפי הצעה.", "לפרטים, להתאמה ולמחיר שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח.", `קוד ${designCode}.`],
     ["An AKRISH product, priced on request.", "For details, fit and a price, message us on WhatsApp.", "Pickup or shipping.", `Code ${designCode}.`],
   ),
+  variants: [],
   flatImage: "",
   installedPhotos: [],
   isCustomMade: false,

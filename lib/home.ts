@@ -14,7 +14,6 @@ type HomeMedia = {
   categories: Record<string, string>;
   work: Record<string, string>;
   custom: string | null;
-  threeD: string | null;
   hero: HeroSlide[];
 };
 

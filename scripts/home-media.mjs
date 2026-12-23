@@ -2,7 +2,7 @@
 //   logo.(svg|png)            header and footer logo
 //   category-<slug>.jpg       vehicle type tiles, e.g. category-atv.jpg
 //   work-1.jpg ... work-8.jpg "Recent work" 
-//   custom.jpg, 3d.jpg        "Custom design" and "Design in 3D" tiles
+//   custom.jpg                "Custom design" tile
 //   hero-1.* ... hero-4.*     hero slides, photo or video (video needs ffmpeg):
 //                             one vehicle, large and close, filling the frame
 //                             A video's crop and loop point are set in CLIPS below.
@@ -48,7 +48,7 @@ async function photo(name, size = 2000) {
   return { src: `/images/home/${name}.webp`, width: info.width, height: info.height };
 }
 
-const media = { logo: (await photo("logo", 800)) ?? null, categories: {}, work: {}, custom: null, threeD: null, hero: [] };
+const media = { logo: (await photo("logo", 800)) ?? null, categories: {}, work: {}, custom: null, hero: [] };
 for (const { slug } of categories) {
   const image = await photo(`category-${slug}`, 1200);
   if (image) media.categories[slug] = image.src;
@@ -58,7 +58,6 @@ for (let n = 1; n <= 8; n++) {
   if (image) media.work[n] = image.src;
 }
 media.custom = (await photo("custom"))?.src ?? null;
-media.threeD = (await photo("3d"))?.src ?? null;
 
 // Hero slides, in number order. Their old files go first, so none linger.
 for (const dir of [out, videos]) {

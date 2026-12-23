@@ -46,7 +46,6 @@ function tempImagesInUse() {
     ...Object.keys(homeMedia.categories).map((slug) => `category-${slug}`),
     ...Object.keys(homeMedia.work).map((n) => `work-${n}`),
     ...(homeMedia.custom ? ["custom"] : []),
-    ...(homeMedia.threeD ? ["3d"] : []),
   ];
   return Object.keys(tempImages).filter((slot) => !own.includes(slot));
 }
