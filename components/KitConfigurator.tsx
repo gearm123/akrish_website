@@ -231,7 +231,7 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
         )}
         <div className="mt-3 flex gap-3">
           <QuantityInput value={quantity} label={labels.quantity} labels={labels} onChange={setQuantity} />
-          <button type="button" onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
+          <button type="button" data-wa-avoid onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
             {labels.addToCart}
           </button>
         </div>

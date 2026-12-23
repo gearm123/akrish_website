@@ -74,7 +74,7 @@ export async function Footer({ lang }: { lang: Lang }) {
           )}
         </div>
       </div>
-      <p className="label-caps border-t border-line px-4 py-5 text-center text-[0.6875rem] text-muted">
+      <p className="label-caps border-t border-line px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] text-center text-[0.6875rem] text-muted">
         {fill(f.rights, { year: String(new Date().getFullYear()) })}
         {" · "}
         <Link href={localePath(lang, "/terms")} className="underline">{t.terms.title}</Link>

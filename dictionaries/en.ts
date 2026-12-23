@@ -60,7 +60,7 @@ export const en: Dictionary = {
     social: "Social media",
     newTab: "opens in a new tab",
     watchOnTikTok: "Watch on TikTok",
-    chat: "Chat with us",
+    chat: "Chat on WhatsApp",
   },
   eyebrows: { types: "Pick your ride", finder: "Fitment", featured: "New and popular", guides: "Support" },
   featured: { title: "Featured decal sets", tabs: "Filter by vehicle type", all: "All sets" },

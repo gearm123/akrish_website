@@ -56,7 +56,7 @@
 html {
   color-scheme: dark;
   scroll-padding-top: calc(var(--header-h) + 1rem);
-  /* Keeps focused controls above the WhatsApp strip. */
+  /* Keeps focused controls above the WhatsApp button. */
   scroll-padding-bottom: 5rem;
 }
 
@@ -93,6 +93,11 @@ h1, h2, h3 {
   text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+
+/* Out of the way of the cart drawer, the menu, the filters and the zoom. */
+body:has(dialog[open]) .whatsapp-float {
+  display: none;
 }
 
 dialog::backdrop {

@@ -58,7 +58,7 @@ export const he = {
     social: "רשתות חברתיות",
     newTab: "נפתח בכרטיסייה חדשה",
     watchOnTikTok: "לצפייה בטיקטוק",
-    chat: "דברו איתנו",
+    chat: "דברו איתנו בוואטסאפ",
   },
   eyebrows: { types: "בוחרים כלי", finder: "התאמה לדגם", featured: "חדש ופופולרי", guides: "תמיכה" },
   featured: { title: "סטים נבחרים", tabs: "סינון לפי סוג כלי", all: "לכל הסטים" },

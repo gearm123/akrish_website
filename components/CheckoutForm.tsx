@@ -328,12 +328,12 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
         {failed && <p className={error}>{failed}</p>}
       </div>
       {closed || failed ? (
-        <a href={whatsappHref(whatsapp, message())} target="_blank" rel="noopener noreferrer" className="label-caps grid min-h-14 place-items-center rounded-[3px] bg-[#ffe600] px-4 text-center text-sm text-[#111]">
+        <a data-wa-avoid href={whatsappHref(whatsapp, message())} target="_blank" rel="noopener noreferrer" className="label-caps grid min-h-14 place-items-center rounded-[3px] bg-[#ffe600] px-4 text-center text-sm text-[#111]">
           <span>{cartLabels.whatsapp} <span className="sr-only">({newTab})</span></span>
         </a>
       ) : null}
       {!closed && (
-        <button type="submit" aria-disabled={sending} className="label-caps min-h-14 w-full cursor-pointer rounded-[3px] bg-paper px-4 text-sm text-ink aria-disabled:cursor-wait aria-disabled:opacity-70">
+        <button type="submit" data-wa-avoid aria-disabled={sending} className="label-caps min-h-14 w-full cursor-pointer rounded-[3px] bg-paper px-4 text-sm text-ink aria-disabled:cursor-wait aria-disabled:opacity-70">
           {sending ? labels.sending : labels.submit}
         </button>
       )}
