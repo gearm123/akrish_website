@@ -1,7 +1,7 @@
 /** What the site shows from data/site-media.ts, following the live flag. */
 import { installVideos, realInstalls, social } from "@/data/site-media";
 import { getCategory } from "./catalog";
-import { toEmbed, type Embed } from "./embed";
+import { toEmbed } from "./embed";
 import { fill, getDictionary, tr } from "./i18n";
 import { tempImage } from "./temp";
 import { placeholderFor, siteLive } from "./seo";
@@ -9,7 +9,7 @@ import type { Lang } from "./types";
 
 /** An empty `thumbnail` renders a plain brand card. */
 /** `isStock` marks a thumbnail that is a temporary photo, not a frame of the video. */
-export type VideoCard = { title: string; label?: string; thumbnail: string; embed?: Embed; isStock?: boolean };
+export type VideoCard = { title: string; label?: string; thumbnail: string; link?: { href: string; tiktok: boolean }; steps?: string[]; note?: string; isStock?: boolean };
 export type SocialId = keyof typeof social;
 export type SocialItem = { id: SocialId; name: string; href?: string };
 
@@ -30,13 +30,13 @@ export async function getInstallCards(lang: Lang): Promise<VideoCard[]> {
     const embed = toEmbed(video.url);
     if (!embed) continue;
     const category = await getCategory(video.category);
-    cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || (tempImage(`guide-${i + 1}`) ?? placeholderFor("/images/guide.jpg")), embed });
+    cards.push({ title: tr(video.title, lang), label: category && tr(category.name, lang), thumbnail: video.thumbnail || (tempImage(`guide-${i + 1}`) ?? placeholderFor("/images/guide.jpg")), link: { href: video.url, tiktok: !!embed.tiktok } });
   }
   if (cards.length || siteLive) return cards;
   const t = getDictionary(lang);
   return t.guides.items.map((title, i) => {
     const photo = tempImage(`guide-${i + 1}`);
-    return { title, label: photo ? undefined : t.media.placeholder, thumbnail: photo ?? "/images/guide.jpg" };
+    return { title, label: photo ? undefined : t.media.placeholder, thumbnail: photo ?? "/images/guide.jpg", steps: t.guides.steps[i], note: t.guides.note };
   });
 }
 
@@ -52,7 +52,7 @@ export function getRealInstallCards(lang: Lang): VideoCard[] {
         label: video.handle,
         thumbnail: video.thumbnail || (stock ?? placeholderFor("/images/vehicle.jpg")),
         isStock: !!stock,
-        embed,
+        link: { href: video.url, tiktok: !!embed.tiktok },
       },
     ];
   });

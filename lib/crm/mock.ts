@@ -1,19 +1,22 @@
 /** Stands in for the CRM: today's catalog, sample answers, nothing stored or sent. */
 import { createHash, randomUUID } from "node:crypto";
 import { kits } from "@/data/kits";
+import { finishAdditions, materialAdditions } from "@/data/price-additions";
+import { addBusinessDays } from "../business-days";
 import { itemKey } from "../cart";
 import { CrmError, type CrmClient } from "./client";
 import type { CartChoice, InstallationSlot, OrderStatus, PriceQuote } from "./types";
 
 const testId = (prefix: string, from: string) => `${prefix}-${createHash("sha256").update(from).digest("hex").slice(0, 10).toUpperCase()}`;
 
-/** Fixed sample values. A real CRM works these out; the site never does. */
+/** Sample values. A real CRM works these out; the site never does. */
+const supplyDays = 4;
 const sampleStatus = (orderId: string): OrderStatus => ({
   orderId,
   status: "new",
-  dueDate: "2030-01-06",
-  daysLeft: 4,
-  updatedAt: "2030-01-01T09:00:00Z",
+  dueDate: addBusinessDays(new Date(), supplyDays),
+  daysLeft: supplyDays,
+  updatedAt: `${addBusinessDays(new Date(), 0)}T09:00:00Z`,
 });
 
 export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
@@ -29,10 +32,13 @@ export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
       const lines: PriceQuote["lines"] = items.flatMap((item) => {
         const kit = kits.find((k) => k.slug === item.slug && k.designCode === item.designCode);
         if (!kit) return [];
+        const materialExtra = materialAdditions[item.material ?? ""] ?? 0;
+        const finishExtra = finishAdditions[item.finish ?? ""] ?? 0;
+        const unitPrice = (kit.price ?? 0) + materialExtra + finishExtra;
         const price =
           kit.price === undefined
             ? undefined
-            : { basePrice: kit.price, materialExtra: 0, finishExtra: 0, unitPrice: kit.price, total: kit.price * item.quantity };
+            : { basePrice: kit.price, materialExtra, finishExtra, unitPrice, total: unitPrice * item.quantity };
         return [{ key: itemKey(item), slug: item.slug, quantity: item.quantity, price }];
       });
       return {

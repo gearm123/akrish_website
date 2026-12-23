@@ -6,10 +6,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
 import { Swatches } from "@/components/Swatches";
+import { finishAdditions, materialAdditions } from "@/data/price-additions";
 import { formatYears, getKitDetails, getKits, getRelatedKits, modelYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { crmMode } from "@/lib/crm";
 import { breadcrumbList } from "@/lib/jsonld";
-import { defaultCurrency, formatPrice } from "@/lib/price";
+import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { kitPhoto } from "@/lib/stock";
 import { getSiblings, toKitCards } from "@/lib/view";
@@ -78,6 +80,8 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
     { name, path },
   ];
   const related = await toKitCards(await getRelatedKits(kit.slug, 3), lang, { exact: true });
+  // The mock CRM quotes from the same file, so this page and the cart agree. A real CRM prices its own.
+  const additions = crmMode() === "mock" ? { material: materialAdditions, finish: finishAdditions } : undefined;
   const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
 
   return (
@@ -114,11 +118,14 @@ export default async function KitPage({ params }: PageProps<"/[lang]/kits/[slug]
               <h1 className="text-3xl md:text-5xl">{name}</h1>
               {kit.isSample && <p className="label-caps me-2 mt-4 inline-block border-2 border-current px-3 py-1">{t.kit.sample}</p>}
               {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
-              <p className="mt-4 border-t border-line pt-4 text-3xl font-bold">
-                <span className="sr-only">{t.kit.price}: </span>
-                {kit.price === undefined ? t.kit.onRequest : formatPrice(kit.price, lang)}
-              </p>
-              {kit.price !== undefined && <p className="mt-1 text-sm text-muted">{t.product.priceNote}</p>}
+            </>
+          }
+          lang={lang}
+          price={kit.price}
+          additions={additions}
+          priceLabels={{ price: t.kit.price, note: additions ? t.product.sampleAdditionsNote : t.product.priceNote, onRequest: t.kit.onRequest }}
+          facts={
+            <>
               <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 {facts.map((fact) => (
                   <div key={fact.label} className="flex gap-1.5">

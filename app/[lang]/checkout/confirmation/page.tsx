@@ -60,7 +60,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
           )}
           <p className="notch mt-6 bg-panel p-5 font-bold">{c.supply}</p>
           <Link href={localePath(lang, "/")} className="btn mt-6">{t.notFound.back}</Link>
-          {!test && typeof order === "string" && <OrderPlaced orderId={order} />}
+          {typeof order === "string" && <OrderPlaced orderId={order} />}
         </div>
       </div>
     </div>

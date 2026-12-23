@@ -5,6 +5,8 @@ import { useState, type ReactNode } from "react";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
+import { formatPrice } from "@/lib/price";
+import type { Lang } from "@/lib/types";
 import { QuantityInput } from "./CartContents";
 
 export type Choice = { id: string; name: string };
@@ -18,15 +20,22 @@ type Props = {
   /** The kit first, then installed photos. `cover` marks a photo; flat artwork is shown whole. */
   images: { src: string; alt: string; cover?: boolean }[];
   labels: { year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; addToCart: string; quantity: string; increase: string; decrease: string };
-  /** Server-rendered text above and below the selectors. */
+  lang: Lang;
+  /** One unit's base price. Omitted for kits sold by quote. */
+  price?: number;
+  /** What a chosen material or finish adds, by id. Omitted when the CRM sets prices. */
+  additions?: { material: Record<string, number>; finish: Record<string, number> };
+  priceLabels: { price: string; note: string; onRequest: string };
+  /** Server-rendered text above the price, between it and the selectors, and below them. */
   intro: ReactNode;
+  facts: ReactNode;
   children: ReactNode;
 };
 
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, materials, finishes, years, images, labels, intro, children }: Props) {
+export function KitConfigurator({ kit, materials, finishes, years, images, labels, lang, price, additions, priceLabels, intro, facts, children }: Props) {
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
   const [view, setView] = useState(0);
@@ -34,6 +43,8 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
   const [year, setYear] = useState("");
   const [colorChange, setColorChange] = useState("");
   const [lettering, setLettering] = useState("");
+
+  const unitPrice = price === undefined ? undefined : price + (additions?.material[material ?? ""] ?? 0) + (additions?.finish[finish ?? ""] ?? 0);
 
   function add() {
     updateCart((items) => addItem(items, {
@@ -110,6 +121,12 @@ export function KitConfigurator({ kit, materials, finishes, years, images, label
       </div>
       <div className="min-w-0">
         {intro}
+        <p aria-live="polite" className="mt-4 border-t border-line pt-4 text-3xl font-bold">
+          <span className="sr-only">{priceLabels.price}: </span>
+          {unitPrice === undefined ? priceLabels.onRequest : formatPrice(unitPrice, lang)}
+        </p>
+        {unitPrice !== undefined && <p className="mt-1 text-sm text-muted">{priceLabels.note}</p>}
+        {facts}
         {materials.length > 0 && (
           <fieldset className="mt-4">
             <legend className="label-caps mb-2">{labels.material}</legend>

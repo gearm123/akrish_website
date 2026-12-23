@@ -40,7 +40,6 @@ To be replaced by the business's own photos. The live build fails while any is i
 | kit-e-scooters-4 | https://www.pexels.com/photo/38451962/ | Pexels License (https://www.pexels.com/license/) |
 | kit-jet-skis-1 | https://www.pexels.com/photo/10364376/ | Pexels License (https://www.pexels.com/license/) |
 | kit-jet-skis-3 | https://www.pexels.com/photo/40019158/ | Pexels License (https://www.pexels.com/license/) |
-| kit-jet-skis-4 | https://www.pexels.com/photo/11481549/ | Pexels License (https://www.pexels.com/license/) |
 | kit-kids-1 | https://www.pexels.com/photo/11520009/ | Pexels License (https://www.pexels.com/license/) |
 | kit-kids-2 | https://www.pexels.com/photo/19364601/ | Pexels License (https://www.pexels.com/license/) |
 | kit-kids-3 | https://www.pexels.com/photo/26574430/ | Pexels License (https://www.pexels.com/license/) |
