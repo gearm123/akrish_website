@@ -41,7 +41,7 @@ export function LanguageSwitcher({ current, label, short = false }: Props) {
         aria-expanded={open}
         aria-controls={`language-${form}`}
         aria-label={`${label}: ${names[current].full}`}
-        className={`flex h-10 items-center gap-1.5 text-[0.6875rem] font-normal tracking-(--track) normal-case ${short ? "w-[4.25rem] justify-center" : "justify-end"}`}
+        className={`flex h-10 items-center gap-1.5 text-xs lg:text-[0.6875rem] font-normal tracking-(--track) normal-case ${short ? "w-[4.25rem] justify-center" : "justify-end"}`}
         onClick={(e) => {
           // Safari does not focus clicked buttons, and blur is what closes the menu.
           e.currentTarget.focus();
@@ -65,7 +65,7 @@ export function LanguageSwitcher({ current, label, short = false }: Props) {
               hrefLang={lang}
               lang={lang}
               aria-current={lang === current ? "true" : undefined}
-              className="flex min-h-10 items-center justify-between gap-4 px-4 text-[0.6875rem] tracking-(--track) normal-case hover:bg-panel focus-visible:-outline-offset-3 aria-[current]:font-bold"
+              className="flex min-h-10 items-center justify-between gap-4 px-4 text-xs lg:text-[0.6875rem] tracking-(--track) normal-case hover:bg-panel focus-visible:-outline-offset-3 aria-[current]:font-bold"
             >
               {names[lang].full}
               {lang === current && <span aria-hidden="true">✓</span>}

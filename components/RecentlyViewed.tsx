@@ -6,7 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { localePath, tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 import { LogoMark } from "./PhotoSoon";
-import { addViewed, toViewed, type Viewed } from "@/lib/viewed";
+import { addViewed, pruneViewed, toViewed, type Viewed } from "@/lib/viewed";
 
 const storageKey = "akrish-viewed";
 const changed = "akrish:viewed";
@@ -42,18 +42,18 @@ function subscribe(onChange: () => void) {
 }
 
 /** Remembers this page and shows the ones seen before it; nothing at all on a first visit. */
-export function RecentlyViewed({ current, lang, title, photoSoon }: { current: Viewed; lang: Lang; title: string; photoSoon: string }) {
+export function RecentlyViewed({ current, slugs, lang, title, photoSoon }: { current: Viewed; slugs: string[]; lang: Lang; title: string; photoSoon: string }) {
   const seen = useSyncExternalStore(subscribe, read, () => none);
   const entry = JSON.stringify(current);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(addViewed(read(), JSON.parse(entry))));
+      window.localStorage.setItem(storageKey, JSON.stringify(addViewed(pruneViewed(read(), slugs), JSON.parse(entry))));
       window.dispatchEvent(new Event(changed));
     } catch {}
-  }, [entry]);
+  }, [entry, slugs]);
 
-  const others = seen.filter((v) => v.slug !== current.slug).slice(0, 4);
+  const others = pruneViewed(seen, slugs).filter((v) => v.slug !== current.slug).slice(0, 4);
   if (others.length === 0) return null;
   return (
     <section aria-labelledby="recent" className="mx-auto mt-16 max-w-[88.75rem]">

@@ -38,7 +38,7 @@ export function SocialLinks({ items, labels, className = "" }: Props) {
         );
         return (
           <li key={id}>
-            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} (${labels.newTab})`} className="grid size-9 place-items-center hover:text-paper">
+            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} (${labels.newTab})`} className="tap grid size-9 place-items-center hover:text-paper">
               {icon}
             </a>
           </li>

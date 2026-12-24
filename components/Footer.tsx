@@ -40,17 +40,17 @@ export async function Footer({ lang }: { lang: Lang }) {
         </div>
         <div>
           <h2 className={title}>{f.contact}</h2>
-          <dl className="mt-4 space-y-2 text-sm text-muted">
-            <div className="flex gap-2">
+          <dl className="mt-4 text-sm text-muted lg:space-y-2">
+            <div className="flex gap-2 max-lg:min-h-10 max-lg:items-center">
               <dt>{f.phoneLabel}:</dt>
               <dd dir="ltr">
-                <a href={phoneHref} className="hover:underline">{phone}</a>
+                <a href={phoneHref} className="tap hover:underline">{phone}</a>
               </dd>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 max-lg:min-h-10 max-lg:items-center">
               <dt>{f.addressLabel}:</dt>
               <dd>
-                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="tap-text underline">
                   {tr(addressLine, lang)}
                   <span className="sr-only"> ({t.media.newTab})</span>
                 </a>
@@ -84,10 +84,10 @@ export async function Footer({ lang }: { lang: Lang }) {
           )}
         </div>
       </div>
-      <p className="label-caps border-t border-line px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] text-center text-[0.6875rem] text-muted">
+      <p className="label-caps border-t border-line px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] text-center text-xs lg:text-[0.6875rem] text-muted">
         {fill(f.rights, { year: String(new Date().getFullYear()) })}
         {" · "}
-        <Link href={localePath(lang, "/terms")} className="underline">{t.terms.title}</Link>
+        <Link href={localePath(lang, "/terms")} className="tap-text underline">{t.terms.title}</Link>
       </p>
     </footer>
   );

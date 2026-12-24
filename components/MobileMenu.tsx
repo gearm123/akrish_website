@@ -32,29 +32,29 @@ export function MobileMenu({ social, socialLabels, groups, labels }: Props) {
   function models(category: NavCategory) {
     return (
       <>
-        <Link href={category.href} onClick={close} className="block py-2 underline">
+        <Link href={category.href} onClick={close} className="block py-2.5 underline">
           {fill(labels.allIn, { name: category.name })}
         </Link>
         {category.brands.map((brand) =>
           brand.models.length === 0 ? (
-            <Link key={brand.href} href={brand.href} onClick={close} className="block py-2 font-bold">
+            <Link key={brand.href} href={brand.href} onClick={close} className="block py-2.5 font-bold">
               {brand.name}
             </Link>
           ) : (
           <details key={brand.href} className="group/brand">
-            <summary className="flex cursor-pointer items-center justify-between py-2 font-bold">
+            <summary className="flex cursor-pointer items-center justify-between py-2.5 font-bold">
               {brand.name}
               <span aria-hidden="true" className="me-4 size-2 rotate-45 border-b border-r border-current group-open/brand:rotate-[225deg]" />
             </summary>
             <ul className="ps-4">
               <li>
-                <Link href={brand.href} onClick={close} className="block py-2 underline">
+                <Link href={brand.href} onClick={close} className="block py-2.5 underline">
                   {fill(labels.allIn, { name: brand.name })}
                 </Link>
               </li>
               {brand.models.map((model) => (
                 <li key={model.href}>
-                  <Link href={model.href} onClick={close} className="block py-2 text-muted">
+                  <Link href={model.href} onClick={close} className="block py-2.5 text-muted">
                     {model.name}
                   </Link>
                 </li>
@@ -102,12 +102,12 @@ export function MobileMenu({ social, socialLabels, groups, labels }: Props) {
                       {group.categories.map((category) => (
                         <li key={category.id}>
                           {category.brands.length === 0 ? (
-                            <Link href={category.href} onClick={close} className="block py-2 font-bold">
+                            <Link href={category.href} onClick={close} className="block py-2.5 font-bold">
                               {category.name}
                             </Link>
                           ) : (
                             <details className="group/category">
-                              <summary className="flex cursor-pointer items-center justify-between py-2 font-bold">
+                              <summary className="flex cursor-pointer items-center justify-between py-2.5 font-bold">
                                 {category.name}
                                 <span aria-hidden="true" className="me-4 size-2 rotate-45 border-b border-r border-current group-open/category:rotate-[225deg]" />
                               </summary>

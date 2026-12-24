@@ -27,7 +27,7 @@ export function PhotoTiles({ title, items, compact = false }: { title: string; i
                 </>
               )}
               <span className={`block min-w-0 p-3 group-hover:underline ${tile.image ? "md:p-5" : "md:px-5 md:py-3"}`}>
-                {tile.count && <span className="label-caps mb-1 block text-[0.625rem] text-white/80">{tile.count}</span>}
+                {tile.count && <span className="label-caps mb-1 block text-xs lg:text-[0.625rem] text-white/80">{tile.count}</span>}
                 <span className={`font-heading block font-black uppercase leading-tight ${compact ? "text-lg md:text-2xl" : "text-xl md:text-3xl"}`}>
                   <bdi>{tile.name}</bdi>
                 </span>

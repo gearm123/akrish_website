@@ -43,7 +43,7 @@ export function LineInfo({ line, quantity, lang, onRequest, onNavigate, children
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <Link href={line.href} onClick={onNavigate} className="font-bold underline-offset-2 hover:underline">
+        <Link href={line.href} onClick={onNavigate} className="tap-text font-bold underline-offset-2 hover:underline">
           <bdi>{line.name}</bdi>
         </Link>
         <dl className="mt-1 text-sm text-muted">

@@ -4,7 +4,7 @@ Bilingual storefront for vehicle graphic kits: Hebrew (RTL, no URL prefix) and E
 Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 
 - Setup: `npm install`, copy `.env.example` to `.env.local`, then `npm run dev`.
-- Checks: `npm run lint`, `npm test`, `npm run build`.
+- Checks: `npm run lint`, `npm test`, `npm run build`. `npm test` also opens the main pages in Chrome or Edge and fails if one is wider than the screen; it uses the running dev server, or starts one.
 - Builds fail without `NEXT_PUBLIC_SITE_URL` (canonicals and sitemap use it). Set it on Netlify too.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch.
 - Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` have made-up pictures.

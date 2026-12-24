@@ -18,7 +18,7 @@ export function SeoContent({ text, faq, links = [] }: Props) {
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
         {group.links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="inline-block py-1 font-bold underline">
+            <Link href={link.href} className="inline-block py-1 max-lg:py-2.5 font-bold underline">
               <bdi>{link.name}</bdi>
             </Link>
           </li>

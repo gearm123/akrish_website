@@ -23,7 +23,7 @@ export function FeaturedTabs({ tabs, label, labels }: { tabs: Tab[]; label: stri
 
   return (
     <>
-      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="mb-4 flex flex-wrap border-b border-paper">
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="no-scrollbar mb-4 flex overflow-x-auto border-b border-paper lg:flex-wrap">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -33,8 +33,12 @@ export function FeaturedTabs({ tabs, label, labels }: { tabs: Tab[]; label: stri
             aria-selected={tab.id === active}
             aria-controls={`panel-${tab.id}`}
             tabIndex={tab.id === active ? 0 : -1}
-            onClick={() => setActive(tab.id)}
-            className="label-caps px-4 py-3 text-muted hover:text-paper focus-visible:-outline-offset-3 aria-selected:bg-paper aria-selected:text-ink aria-selected:[clip-path:polygon(0_0,calc(100%-0.6rem)_0,100%_0.6rem,100%_100%,0_100%)]"
+            onClick={(e) => {
+              setActive(tab.id);
+              // A tab half off the edge of the row comes fully into view.
+              e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }}
+            className="label-caps shrink-0 whitespace-nowrap px-4 py-3 text-muted hover:text-paper focus-visible:-outline-offset-3 aria-selected:bg-paper aria-selected:text-ink aria-selected:[clip-path:polygon(0_0,calc(100%-0.6rem)_0,100%_0.6rem,100%_100%,0_100%)]"
           >
             {tab.name}
           </button>

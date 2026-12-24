@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
 import { hasColor } from "@/lib/variants";
-import { fill, getDictionary, localePath, realKitCount, tr } from "@/lib/i18n";
+import { fill, getDictionary, kitCount, localePath, realKitCount, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
 import type { Kit, Lang } from "@/lib/types";
@@ -87,7 +87,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   // A model's page shows everything it has at once, in groups; other full lists are paged.
   const pages = scope.modelId ? 1 : pageCount(kits.length);
   if (applied.page > pages) notFound();
-  const count = kits.length === 1 ? t.listing.setCountOne : fill(t.listing.setCount, { count: String(kits.length) });
+  const count = kitCount(kits.length, lang);
   // The business's own picks first: the drawn demo designs, then the featured sets.
   const rank = (kit: Kit) => (kit.variants.length > 1 ? 0 : kit.isFeatured ? 1 : kit.type === "set" ? 2 : kit.type === "oem" ? 3 : 4);
   const popular = full ? [] : (await photosFirst(stock.filter((kit) => !kit.brandId).sort((a, b) => rank(a) - rank(b)))).slice(0, POPULAR);
@@ -116,7 +116,8 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
         crumbs={crumbs}
         breadcrumbsLabel={t.breadcrumbs}
         title={title}
-        badge={realKitCount(stock, lang)}
+        // A full list has a count in its toolbar too, and the two are the same one.
+        badge={full && stock.length > 0 ? count : realKitCount(stock, lang)}
         text={description}
         template={Boolean(scope.brandId) || all}
         image={banner}
@@ -126,7 +127,15 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
       <div className={scope.modelId || all ? "mx-auto w-full max-w-[110rem] px-4 py-6 md:px-10 md:py-8 lg:px-8" : "wrap py-10 md:py-14"}>
         {tiles && <PhotoTiles {...tiles} />}
 
-        {(stock.length === 0 || noProduct) && (
+        {stock.length === 0 && !scope.brandId && !scope.modelId ? (
+          <div data-shared className="notch mb-8 bg-panel p-6 md:p-8">
+            <p className="max-w-2xl text-lg">{t.listing.emptyCategory}</p>
+            <a href={quoteHref(subject.name, lang)} target="_blank" rel="noopener noreferrer" className="btn mt-5">
+              {t.kit.quote}
+              <span className="sr-only"> ({t.media.newTab})</span>
+            </a>
+          </div>
+        ) : (stock.length === 0 || noProduct) && (
           <div data-shared className="notch mb-8 bg-panel p-6 md:p-8">
             <p className="max-w-2xl text-lg">{subject.isModel ? fill(t.listing.emptyModel, { name: subject.name }) : t.listing.empty}</p>
             <a
@@ -207,7 +216,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
           <section aria-labelledby="popular" className="border-t border-paper pt-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 id="popular" className="text-2xl md:text-3xl">{t.listing.popular}</h2>
-              <Link href={localePath(lang, `${categoryPath}/sets`)} className="label-caps border-b-2 border-paper py-1">{t.featured.all}</Link>
+              <Link href={localePath(lang, `${categoryPath}/sets`)} className="tap label-caps border-b-2 border-paper py-1">{t.featured.all}</Link>
             </div>
             <KitGrid kits={await toKitCards(popular, lang)} labels={t.kit} row framed={false} wide />
           </section>

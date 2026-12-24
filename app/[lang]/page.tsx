@@ -144,7 +144,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <SectionHeading id="finder-title" eyebrow={t.eyebrows.finder} title={t.finder.title} />
           <div className="-mt-4 mb-6 flex flex-wrap items-baseline justify-between gap-3">
             <p className="text-muted">{t.finder.intro}</p>
-            <a href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="label-caps border-b-2 border-accent py-1">
+            <a href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="tap label-caps border-b-2 border-accent py-1">
               {t.finder.unsure}
               <span className="sr-only"> ({t.media.newTab})</span>
             </a>

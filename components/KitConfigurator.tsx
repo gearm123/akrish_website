@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
@@ -83,10 +83,23 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
   const [missing, setMissing] = useState(false);
   const [doorId, setDoorId] = useState(initialDoor === "with" ? "with" : "without");
   const door = doors?.find((d) => d.id === doorId);
+  // The page's own add or quote button. While it is off screen, a bar at the bottom stands in.
+  const main = useRef<HTMLElement | null>(null);
+  const [away, setAway] = useState(false);
+  const setMain = (element: HTMLElement | null) => {
+    main.current = element;
+  };
+  useEffect(() => {
+    // Behind the sticky header counts as off screen.
+    const header = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+    const observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting), { rootMargin: `-${header}px 0px 0px 0px` });
+    observer.observe(main.current!);
+    return () => observer.disconnect();
+  }, []);
   const versionField = useRef<HTMLSelectElement>(null);
 
-  const main = { src: picture?.src ?? variant?.image ?? "", alt, cover: picture?.cover };
-  const images = [main, ...photos.map((photo) => ({ ...photo, cover: true }))];
+  const cover = { src: picture?.src ?? variant?.image ?? "", alt, cover: picture?.cover };
+  const images = [cover, ...photos.map((photo) => ({ ...photo, cover: true }))];
   const offered = variants.filter((v) => v.color === variant?.color && v.coverage);
   const basePrice = door ? door.price : variant ? variant.price : price;
   const added = extras.filter((extra) => chosen.includes(extra.slug));
@@ -140,7 +153,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
   const fit = (index: number) => (images[index].cover ? "object-cover" : "object-contain");
   // The drawn versions have white at both sides of the vehicle. On desktop one 6:5 crop takes it off
   // all of them alike. The width follows the height limit, so the box keeps that shape.
-  const cropped = main.src.startsWith("/images/demo/");
+  const cropped = cover.src.startsWith("/images/demo/");
   const crop = cropped ? "lg:mx-auto lg:aspect-[6/5] lg:w-full lg:max-w-[calc((100dvh-var(--header-h)-8rem)*6/5)]" : "";
   const textField = "mt-2 block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
 
@@ -162,7 +175,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
   }
 
   // Nothing to show: a light panel stands in, and nothing is said about a preview.
-  const bare = !main.src && images.length === 1;
+  const bare = !cover.src && images.length === 1;
 
   return (
     <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,815fr)_minmax(0,540fr)]">
@@ -183,7 +196,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
                 className={cropped && view === 0 ? `${fit(view)} lg:object-cover` : fit(view)}
                 priority
               />
-              {view === 0 && picture?.note && <p className="label-caps absolute start-3 top-3 bg-paper px-2.5 py-1 text-[0.625rem] text-ink">{picture.note}</p>}
+              {view === 0 && picture?.note && <p className="label-caps absolute start-3 top-3 bg-paper px-2.5 py-1 text-xs lg:text-[0.625rem] text-ink">{picture.note}</p>}
               <ZoomButton src={images[view].src} alt={images[view].alt} label={labels.zoom} close={labels.close} />
             </>
           ) : (
@@ -241,7 +254,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
         {facts}
         {doors && group(labels.doors.legend, "doors", doors.map((d) => ({ id: d.id, name: `${d.label} · ${formatPrice(d.price, lang)}` })), doorId, chooseDoor)}
         {quoteHref ? (
-          <a data-wa-avoid href={quoteHref} target="_blank" rel="noopener noreferrer" className="label-caps mt-4 grid min-h-14 place-items-center rounded-[3px] bg-paper px-3 text-center text-sm text-ink">
+          <a ref={setMain} data-wa-avoid href={quoteHref} target="_blank" rel="noopener noreferrer" className="label-caps mt-4 grid min-h-14 place-items-center rounded-[3px] bg-paper px-3 text-center text-sm text-ink">
             {priceLabels.quote}
           </a>
         ) : (
@@ -320,7 +333,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
                             className="size-5 shrink-0"
                           />
                           <span className="min-w-0 flex-1">
-                            <Link href={extra.href} className="underline">{extra.name}</Link>
+                            <Link href={extra.href} className="tap-text underline">{extra.name}</Link>
                           </span>
                         </label>
                         <bdi className="font-bold">{extra.price === undefined ? priceLabels.quote : formatPrice(extra.price, lang)}</bdi>
@@ -338,7 +351,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
             )}
             <div className="mt-3 flex gap-3">
               <QuantityInput value={quantity} label={labels.quantity} labels={labels} onChange={setQuantity} />
-              <button type="button" data-wa-avoid onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
+              <button ref={setMain} type="button" data-wa-avoid onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
                 {labels.addToCart}
               </button>
             </div>
@@ -347,6 +360,26 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
         {children}
         <ShareButtons url={`${share.url}${variantQuery({ variants }, variant) || doorQuery(door?.id)}`} title={share.title} labels={share.labels} />
       </div>
+      {/* Phones and tablets only: from lg up the options sit beside the picture. */}
+      {away && (
+        <div data-buy-bar className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-line bg-ink px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden">
+          {total !== undefined && (
+            <p className="text-xl font-bold">
+              <span className="sr-only">{priceLabels.price}: </span>
+              <bdi>{formatPrice(total, lang)}</bdi>
+            </p>
+          )}
+          {quoteHref ? (
+            <a href={quoteHref} target="_blank" rel="noopener noreferrer" className="label-caps grid min-h-12 flex-1 place-items-center rounded-[3px] bg-paper px-3 text-center text-sm text-ink">
+              {priceLabels.quote}
+            </a>
+          ) : (
+            <button type="button" onClick={add} className="label-caps min-h-12 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
+              {labels.addToCart}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

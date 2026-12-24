@@ -278,7 +278,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
                 {fitted.map((link, i) => (
                   <Fragment key={link.path}>
                     {i > 0 && ", "}
-                    <Link href={localePath(lang, link.path)} className="font-bold underline">
+                    <Link href={localePath(lang, link.path)} className="tap-text font-bold underline">
                       <bdi>{link.name}</bdi>
                     </Link>
                     {link.years && fitted.length > 1 && <bdi className="text-muted">{` (${link.years})`}</bdi>}
@@ -318,6 +318,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           lang={lang}
           title={t.product.recent}
           photoSoon={t.kit.photoSoon}
+          slugs={(await getKits()).map((other) => other.slug)}
           current={{ slug: kit.slug, name: kit.name, image: photo?.src ?? realPicture(kit.flatImage) }}
         />
       </div>

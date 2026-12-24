@@ -25,7 +25,7 @@ export function Swatches({ colors, selected, onSelect, label, large = false, max
             title={color.name}
             aria-pressed={color.id === selected}
             onClick={() => onSelect(color.id)}
-            className={`block ${size} cursor-pointer rounded-full border-2 border-transparent p-0.5 hover:border-field aria-pressed:border-paper`}
+            className={`tap block ${size} cursor-pointer rounded-full border-2 border-transparent p-0.5 hover:border-field aria-pressed:border-paper`}
           >
             <span className="relative block size-full overflow-hidden rounded-full border border-black/20 bg-white" style={color.image ? undefined : { backgroundColor: color.hex }}>
               {color.image && <Image src={color.image} alt="" fill sizes={large ? "64px" : "48px"} className="object-cover" />}
@@ -35,7 +35,7 @@ export function Swatches({ colors, selected, onSelect, label, large = false, max
       ))}
       {more > 0 && moreHref && (
         <li>
-          <Link href={moreHref} className="block px-1 text-sm font-bold hover:underline">
+          <Link href={moreHref} className="tap block px-1 text-sm font-bold hover:underline">
             <bdi dir="ltr">+{more}</bdi>
           </Link>
         </li>

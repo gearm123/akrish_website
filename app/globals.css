@@ -102,6 +102,13 @@ body:has(dialog[open]) .whatsapp-float {
   display: none;
 }
 
+/* WhatsApp sits above the buy bar of a product page, which shows only below this width. */
+@media (width < 64rem) {
+  body:has([data-buy-bar]) .whatsapp-float {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
 dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
 }
@@ -124,6 +131,38 @@ summary::-webkit-details-marker {
   }
   @media (min-width: 64rem) {
     padding-inline: 50px;
+  }
+}
+
+/*
+ * Phones and tablets: a tap area at least 40px high that changes nothing to look at.
+ * `tap` lays an invisible one over a button or a link on its own line; `tap-text` pads a
+ * link inside running text, where padding moves nothing. In a layer under the utilities,
+ * so that an `absolute` button stays absolute.
+ */
+@layer components {
+  @media (width < 64rem) {
+    /* Over the padding of a `tap-text` link next to it. */
+    .tap {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: max(100%, 2.5rem);
+      translate: 0 -50%;
+    }
+
+    .tap-text {
+      /* Above the line under it, which would otherwise take the lower half. */
+      position: relative;
+      padding-block: 0.7rem;
+    }
   }
 }
 

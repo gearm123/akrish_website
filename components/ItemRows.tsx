@@ -35,7 +35,7 @@ function Row({ row, labels }: { row: ItemRow; labels: Labels }) {
       )}
       <div className="min-w-0 flex-1 basis-40">
         <h3 className="font-sans text-base leading-tight font-bold normal-case">
-          <Link href={row.href} className="hover:underline">{row.name}</Link>
+          <Link href={row.href} className="tap-text hover:underline">{row.name}</Link>
         </h3>
         {row.versions && (
           <p className="text-[0.8125rem] text-muted">

@@ -13,5 +13,8 @@ export function toViewed(value: unknown): Viewed[] {
     .slice(0, keep);
 }
 
+/** Without the products that no longer exist. */
+export const pruneViewed = (list: Viewed[], slugs: string[]) => list.filter((v) => slugs.includes(v.slug));
+
 /** Newest first, each kit once. */
 export const addViewed = (list: Viewed[], entry: Viewed) => [entry, ...list.filter((v) => v.slug !== entry.slug)].slice(0, keep);

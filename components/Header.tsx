@@ -34,7 +34,7 @@ export async function Header({ lang }: { lang: Lang }) {
       <div dir="ltr" className="hidden bg-panel md:block">
         <div className="wrap">
           <div className="flex h-10 items-center justify-between border-b border-line text-muted [--track:0.2em]">
-            <a href="#contact" lang={lang} className="label-caps text-[0.6875rem] hover:text-paper">{t.footer.contact}</a>
+            <a href="#contact" lang={lang} className="label-caps text-xs lg:text-[0.6875rem] hover:text-paper">{t.footer.contact}</a>
             <div className="flex items-center gap-4">
               {/* Only real links up here, as in the footer; the menu also shows what is still missing. */}
               <SocialLinks items={social.filter((item) => item.href)} labels={t.media} className="flex-nowrap [&_li>*]:size-8" />

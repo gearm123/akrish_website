@@ -81,7 +81,7 @@ export function VideoCards({ cards, layout, labelledBy, labels, heading, action 
           <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10" />
           {badge(card, "top-1/2 left-1/2 -translate-1/2")}
           <span className="absolute inset-x-0 bottom-0 p-3">
-            {card.label && <span dir="ltr" className="label-caps block text-[0.625rem] text-white/75 rtl:text-right">{card.label}</span>}
+            {card.label && <span dir="ltr" className="label-caps block text-xs lg:text-[0.625rem] text-white/75 rtl:text-right">{card.label}</span>}
             <span className="mt-1 block text-[0.8125rem] leading-tight font-bold">
               <bdi>{card.title}</bdi>
             </span>
@@ -107,7 +107,7 @@ export function VideoCards({ cards, layout, labelledBy, labels, heading, action 
           )}
           {badge(card, "start-3 bottom-6")}
         </span>
-        {card.label && <span className="label-caps mt-3 block text-[0.6875rem] text-muted">{card.label}</span>}
+        {card.label && <span className="label-caps mt-3 block text-xs lg:text-[0.6875rem] text-muted">{card.label}</span>}
         <span className="label-caps mt-1 block text-[0.9375rem]">
           <bdi>{card.title}</bdi>
         </span>

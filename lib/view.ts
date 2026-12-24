@@ -1,6 +1,6 @@
 /** Turns catalog records into the plain, localized props that components render. */
 import { navGroups } from "@/data/nav";
-import { getBrands, getCategories, getKitColors, getKitDetails, getKits, getModels, getRelatedKits, modelYears } from "./catalog";
+import { getBrands, getCategories, getKitColors, getKitDetails, getModels, getRelatedKits, modelYears } from "./catalog";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
 import { kitPhoto, photosFirst, realPicture, showsModel, type StockPhoto } from "./stock";
@@ -15,7 +15,6 @@ export type NavCategory = { id: string; name: string; href: string; brands: NavB
 
 /** Every brand and model the business works on, whether or not it has kits yet. */
 export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
-  const kits = await getKits();
   const tree: NavCategory[] = [];
   for (const category of await getCategories()) {
     const brands: NavBrand[] = [];
@@ -31,7 +30,6 @@ export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
         })),
       });
     }
-    if (brands.length === 0 && !kits.some((kit) => kit.categoryId === category.id)) continue;
     tree.push({ id: category.id, name: tr(category.name, lang), href: localePath(lang, `/${category.slug}`), brands });
   }
   return tree;

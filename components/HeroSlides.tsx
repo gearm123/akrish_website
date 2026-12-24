@@ -66,7 +66,7 @@ export function HeroSlides({ slides, alt, labels }: Props) {
           type="button"
           aria-label={paused ? labels.playSlides : labels.pauseSlides}
           onClick={() => setPaused(!paused)}
-          className="absolute end-3 bottom-3 z-10 grid size-9 place-items-center rounded-full bg-black/60 text-white md:end-6 md:bottom-6"
+          className="tap absolute end-3 bottom-3 z-10 grid size-9 place-items-center rounded-full bg-black/60 text-white md:end-6 md:bottom-6"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
             <path d={paused ? "M7 4l13 8-13 8z" : "M6 4h4v16H6zM14 4h4v16h-4z"} />

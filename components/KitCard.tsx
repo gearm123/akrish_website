@@ -23,7 +23,7 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
   const price = color?.price ?? kit.price;
   const src = color?.image ?? kit.image.src;
   const badges = kit.badges.map((badge) => (
-    <span key={badge} className="label-caps bg-paper px-2.5 py-1 text-[0.625rem] text-ink">{badge}</span>
+    <span key={badge} className="label-caps bg-paper px-2.5 py-1 text-xs lg:text-[0.625rem] text-ink">{badge}</span>
   ));
   const cost = kit.doors ? (
     <dl className="text-sm">
@@ -62,7 +62,7 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
               {badges}
             </p>
             <h3 className="text-lg leading-tight">
-              <Link href={href} className="hover:underline">{kit.name}</Link>
+              <Link href={href} className="tap-text hover:underline">{kit.name}</Link>
             </h3>
             {model && <p className="text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
             {versions}
@@ -76,7 +76,8 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
   }
 
   return (
-    <article className="flex h-full min-w-0 flex-col">
+    // Positioned, so the screen-reader text stays in the card and a swipe row can clip it.
+    <article className="relative flex h-full min-w-0 flex-col">
       <div className={`relative ${framed ? "notch bg-panel p-4" : `border border-line bg-white ${wide ? "lg:border-transparent" : ""}`}`}>
         <div className={`relative aspect-[4/3] overflow-hidden ${framed ? "bg-white" : ""}`}>
           {/* The name link covers this for keyboards and screen readers. */}
@@ -99,13 +100,13 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
         </div>
         {badges.length > 0 && <p className="absolute start-3 top-3 flex gap-1">{badges}</p>}
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 pt-3">
+      <div className="flex flex-1 flex-col gap-1.5 pt-3 max-lg:gap-3">
         {/* Holds the swatches' row, so cards with and without them are equally high. */}
         {framed && kit.colors.length === 0 && <div aria-hidden="true" className="h-8 sm:h-9" />}
         <Swatches colors={kit.colors} selected={chosen} onSelect={setChosen} label={labels.colors} max={6} moreHref={kit.href} />
         {/* The small card keeps two lines for the name (three below desktop width) and one for the vehicle, so prices line up across cards. */}
         <h3 className={`min-w-0 leading-tight ${framed ? "line-clamp-3 min-h-[3lh] text-lg xl:line-clamp-2 xl:min-h-[2lh]" : "text-xl"}`}>
-          <Link href={href} className="hover:underline">{kit.name}</Link>
+          <Link href={href} className="tap-text hover:underline">{kit.name}</Link>
         </h3>
         {(model || framed) && <p className="min-h-[1lh] text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
         {!src && <p className="sr-only">{labels.photoSoon}</p>}
