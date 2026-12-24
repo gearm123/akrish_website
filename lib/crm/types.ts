@@ -141,6 +141,8 @@ const orderPhotos: Schema<OrderPhoto[]> = refine(list(orderPhotoSchema, { min: 2
 );
 
 export const deliveryMethods = ["pickup", "shipping", "shop-install", "home-install"] as const;
+/** The customer comes to us. */
+export const atBusiness = (method: (typeof deliveryMethods)[number]) => method === "pickup" || method === "shop-install";
 export type DeliveryMethod = (typeof deliveryMethods)[number];
 export const needsAddress = (method: DeliveryMethod) => method === "shipping" || method === "home-install";
 export const installMethods = ["shop-install", "home-install"] as const;

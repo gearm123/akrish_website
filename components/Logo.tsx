@@ -1,9 +1,13 @@
 import Image from "next/image";
-import { homeMedia } from "@/lib/home";
+import Link from "next/link";
+import { localePath } from "@/lib/i18n";
+import type { Lang } from "@/lib/types";
 
-/** The logo file once there is one, the name in type until then. Size it with `className`. */
-export function Logo({ name, className, imageClassName }: { name: string; className: string; imageClassName: string }) {
-  const { logo } = homeMedia;
-  if (!logo) return <span className={`font-[family-name:var(--font-heebo)] font-black italic tracking-wider ${className}`}>{name}</span>;
-  return <Image src={logo.src} alt={name} width={logo.width} height={logo.height} sizes="200px" className={`w-auto ${imageClassName}`} />;
+/** The customer's logo, linking home: 42px high on phones, 56px from tablets up. */
+export function Logo({ lang, name, className = "" }: { lang: Lang; name: string; className?: string }) {
+  return (
+    <Link href={localePath(lang, "/")} dir="ltr" className={`shrink-0 ${className}`}>
+      <Image src="/images/brand/akrish-logo-header.svg" alt={name} width={552} height={274} loading="eager" className="h-[42px] w-auto md:h-14" />
+    </Link>
+  );
 }

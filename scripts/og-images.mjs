@@ -4,7 +4,7 @@
  * The fonts (Heebo, as on the site) are fetched once into media-source/fonts.
  */
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 
@@ -18,6 +18,11 @@ if (!existsSync(fontFile)) {
   await writeFile(fontFile, Buffer.from(await response.arrayBuffer()));
 }
 await mkdir(out, { recursive: true });
+
+const yellow = /--color-brand:\s*(#[0-9a-f]{6})/i.exec(await readFile(join("app", "globals.css"), "utf8"))[1];
+// The default cards carry the customer's logo in place of the name in type.
+const withLogo = ["home", "page"];
+const logoImage = await sharp(join("public", "images", "brand", "akrish-logo-full.png")).resize({ height: 230 }).toBuffer({ resolveWithObject: true });
 
 /** [Hebrew, English] headline per card. */
 const cards = {
@@ -65,19 +70,20 @@ const background = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1
   </pattern></defs>
   <rect width="1200" height="630" fill="#08070d"/>
   <rect width="1200" height="630" fill="url(#track)"/>
-  <rect y="606" width="1200" height="24" fill="#ffe600"/>
+  <rect y="606" width="1200" height="24" fill="${yellow}"/>
 </svg>`);
 
 for (const [name, titles] of Object.entries(cards)) {
   for (const [i, lang] of ["he", "en"].entries()) {
     const rtl = lang === "he";
-    const logo = await text("AKRISH", { color: "#ffe600", size: 52, weight: 900, rtl: false });
-    const title = await text(titles[i], { color: "#ffffff", size: 88, weight: 900, rtl });
+    const full = withLogo.includes(name);
+    const logo = full ? logoImage : await text("AKRISH", { color: yellow, size: 52, weight: 900, rtl: false });
+    const title = await text(titles[i], { color: "#ffffff", size: full ? 68 : 88, weight: 900, rtl });
     const line = await text(rtl ? "עיצוב, הדפסה והתקנה בישראל" : "Designed, printed and installed in Israel", { color: "#bdbdc2", size: 34, weight: 400, rtl });
     // Everything hangs from the reading edge: right in Hebrew, left in English.
     const at = (image, top) => ({ input: image.data, top, left: rtl ? 1120 - image.info.width : 80 });
     await sharp(background)
-      .composite([at(logo, 70), at(title, Math.round(330 - title.info.height / 2)), at(line, 510)])
+      .composite([at(logo, full ? 40 : 70), at(title, Math.round((full ? 410 : 330) - title.info.height / 2)), at(line, full ? 535 : 510)])
       .png({ palette: true })
       .toFile(join(out, `${name}-${lang}.png`));
   }

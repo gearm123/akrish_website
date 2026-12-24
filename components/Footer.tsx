@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { addressLine, mapsUrl, phone, phoneHref } from "@/data/business";
 import { footerGroups } from "@/data/nav";
 import { getCategories } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
@@ -32,8 +33,8 @@ export async function Footer({ lang }: { lang: Lang }) {
     <footer id="contact" className="dark-texture border-t-2 border-accent bg-ink">
       <div className="wrap grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_1.6fr]">
         <div>
-          <p dir="ltr" className="rtl:text-right">
-            <Logo name={t.brand} className="text-3xl" imageClassName="inline-block h-14" />
+          <p dir="ltr" className="flex rtl:justify-end">
+            <Logo lang={lang} name={t.brand} />
           </p>
           <SocialLinks items={socialItems().filter((item) => item.href)} labels={t.media} className="mt-4" />
         </div>
@@ -43,7 +44,16 @@ export async function Footer({ lang }: { lang: Lang }) {
             <div className="flex gap-2">
               <dt>{f.phoneLabel}:</dt>
               <dd dir="ltr">
-                <a href={`tel:+972${f.phone.replace(/\D/g, "").slice(1)}`} className="hover:underline">{f.phone}</a>
+                <a href={phoneHref} className="hover:underline">{phone}</a>
+              </dd>
+            </div>
+            <div className="flex gap-2">
+              <dt>{f.addressLabel}:</dt>
+              <dd>
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  {tr(addressLine, lang)}
+                  <span className="sr-only"> ({t.media.newTab})</span>
+                </a>
               </dd>
             </div>
           </dl>

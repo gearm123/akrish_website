@@ -1,5 +1,4 @@
 // Turns media-source/home/ into the home page's files. Run it again after adding files:
-//   logo.(svg|png)            header and footer logo
 //   category-<slug>.jpg       vehicle type tiles, e.g. category-atv.jpg
 //   work-1.jpg ... work-8.jpg "Recent work" 
 //   custom.jpg                "Custom design" tile
@@ -46,7 +45,7 @@ async function photo(name, size = 2000) {
   return { src: `/images/home/${name}.webp`, width: info.width, height: info.height };
 }
 
-const media = { logo: (await photo("logo", 800)) ?? null, categories: {}, work: {}, custom: null, hero: [] };
+const media = { categories: {}, work: {}, custom: null, hero: [] };
 for (const { slug } of categories) {
   const image = await photo(`category-${slug}`, 1200);
   if (image) media.categories[slug] = image.src;

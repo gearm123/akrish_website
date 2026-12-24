@@ -10,7 +10,6 @@ import { tempImage } from "./temp";
 import type { Lang } from "./types";
 
 type HomeMedia = {
-  logo: { src: string; width: number; height: number } | null;
   categories: Record<string, string>;
   work: Record<string, string>;
   custom: string | null;

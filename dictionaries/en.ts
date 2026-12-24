@@ -106,7 +106,7 @@ export const en: Dictionary = {
   footer: {
     contact: "Contact",
     phoneLabel: "Phone",
-    phone: "052-396-5752",
+    addressLabel: "Address",
     links: "Categories",
     showAll: "Show all",
     showLess: "Show less",

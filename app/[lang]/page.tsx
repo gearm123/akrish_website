@@ -10,6 +10,7 @@ import { VideoCards } from "@/components/VideoCards";
 import { InstallGuides } from "@/components/InstallGuides";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories, getKits } from "@/lib/catalog";
+import { address } from "@/data/business";
 import { installVideo, social } from "@/data/site-media";
 import { toEmbed } from "@/lib/embed";
 import { homeTiles } from "@/data/home-tiles";
@@ -77,7 +78,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription, ...(profiles.length ? { sameAs: profiles } : {}) },
+            { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription, logo: `${siteUrl}/images/brand/akrish-logo-full.png`, address: { "@type": "PostalAddress", streetAddress: tr(address.street, lang), addressLocality: tr(address.city, lang), postalCode: address.postalCode, addressCountry: address.country }, ...(profiles.length ? { sameAs: profiles } : {}) },
             { "@type": "WebSite", name: t.brand, url: absoluteUrl(lang, "/"), inLanguage: lang, publisher: { "@id": `${siteUrl}/#organization` } },
           ],
         }}

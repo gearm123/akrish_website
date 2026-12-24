@@ -38,7 +38,7 @@ export const installVideo: string = "";
 
 /** Full https:// URLs. For WhatsApp use https://wa.me/<number>. */
 export const social = {
-  facebook: "",
+  facebook: "https://www.facebook.com/profile.php?id=100042845113978",
   instagram: "",
   tiktok: "https://www.tiktok.com/@akrish.1",
   youtube: "",

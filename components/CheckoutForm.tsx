@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- previews are local object URLs */
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { addressLine } from "@/data/business";
 import type { Dictionary } from "@/dictionaries/he";
 import { ApiError, postJson } from "@/lib/api-client";
 import { itemKey, type CartItem } from "@/lib/cart";
@@ -10,6 +11,7 @@ import type { CartDetails } from "@/lib/cart-quote";
 import { parse, ValidationError, type Schema } from "@/lib/crm/schema";
 import {
   addressSchema,
+  atBusiness,
   customerSchema,
   deliveryMethods,
   isInstall,
@@ -24,7 +26,7 @@ import {
   type PhotoAngle,
   type UploadTarget,
 } from "@/lib/crm/types";
-import { fill, localePath } from "@/lib/i18n";
+import { fill, localePath, tr } from "@/lib/i18n";
 import { readReferrer } from "@/lib/referral";
 import type { Lang } from "@/lib/types";
 import type { CartLabels } from "./CartContents";
@@ -242,10 +244,13 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
       <fieldset>
         <legend className={`${heading} mb-2`}>{labels.delivery}</legend>
         {deliveryMethods.map((option) => (
-          <label key={option} className="flex min-h-11 cursor-pointer items-center gap-3">
-            <input type="radio" name="method" value={option} checked={method === option} onChange={() => onMethod(option)} className="size-5 accent-paper" />
-            {labels.methods[option]}
-          </label>
+          <div key={option}>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3">
+              <input type="radio" name="method" value={option} checked={method === option} onChange={() => onMethod(option)} aria-describedby={atBusiness(option) ? `${option}-address` : undefined} className="size-5 accent-paper" />
+              {labels.methods[option]}
+            </label>
+            {atBusiness(option) && <p id={`${option}-address`} className="-mt-2 ps-8 pb-1 text-sm text-muted">{tr(addressLine, lang)}</p>}
+          </div>
         ))}
         {needsAddress(method) && (
           <div className="mt-3 space-y-4">
@@ -368,7 +373,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
         {failed && <p className={error}>{failed}</p>}
       </div>
       {closed || failed ? (
-        <a data-wa-avoid href={whatsappHref(whatsapp, message())} target="_blank" rel="noopener noreferrer" className="label-caps grid min-h-14 place-items-center rounded-[3px] bg-[#ffe600] px-4 text-center text-sm text-[#111]">
+        <a data-wa-avoid href={whatsappHref(whatsapp, message())} target="_blank" rel="noopener noreferrer" className="label-caps grid min-h-14 place-items-center rounded-[3px] bg-brand px-4 text-center text-sm text-[#111]">
           <span>{cartLabels.whatsapp} <span className="sr-only">({newTab})</span></span>
         </a>
       ) : null}

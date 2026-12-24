@@ -45,9 +45,7 @@ export async function Header({ lang }: { lang: Lang }) {
       </div>
       <header className="site-header sticky top-0 z-30 h-(--header-h) border-b border-line bg-ink">
         <div className="wrap flex h-full items-center gap-1 xl:gap-6">
-          <Link href={localePath(lang, "/")} dir="ltr" className="shrink-0">
-            <Logo name={t.brand} className="text-2xl" imageClassName="h-9 xl:h-11" />
-          </Link>
+          <Logo lang={lang} name={t.brand} />
           <DesktopNav
             groups={groups}
             labels={t.nav}

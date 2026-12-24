@@ -2,9 +2,11 @@
 
 /** What was just ordered, kept in this tab only: no personal details, and nothing in the address. */
 import { useSyncExternalStore } from "react";
+import { addressLine } from "@/data/business";
 import type { Dictionary } from "@/dictionaries/he";
 import type { CartDetails } from "@/lib/cart-quote";
-import type { DeliveryMethod, PaymentMethod } from "@/lib/crm/types";
+import { atBusiness, type DeliveryMethod, type PaymentMethod } from "@/lib/crm/types";
+import { tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 import { LineInfo, type CartLabels } from "./CartContents";
 import { OrderTotals } from "./OrderTotals";
@@ -55,6 +57,7 @@ export function PlacedSummary({ orderId, lang, labels, cartLabels }: Props) {
       <dl className="space-y-2">
         {[
           { label: labels.delivery, value: labels.methods[order.method] },
+          ...(atBusiness(order.method) ? [{ label: labels.address, value: tr(addressLine, lang) }] : []),
           { label: labels.payment, value: labels.paymentMethods[order.payment] },
         ].map((row) => (
           <div key={row.label} className="flex flex-wrap gap-x-2">

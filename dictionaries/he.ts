@@ -15,7 +15,7 @@ export const he = {
   },
   languageMenu: "בחירת שפה",
   hero: {
-    title: "משדרגים את הכלי שלך",
+    title: "משדרגים את הכלי המוטורי שלך",
     text: "מדבקות וסטים גרפיים בהתאמה אישית",
     cta: "מצאו את סט המדבקות שלכם",
     slideAlt: "רכב שטח מקרוב",
@@ -104,7 +104,7 @@ export const he = {
   footer: {
     contact: "צרו קשר",
     phoneLabel: "טלפון",
-    phone: "052-396-5752",
+    addressLabel: "כתובת",
     links: "קטגוריות",
     showAll: "הצגת הכול",
     showLess: "הצגת פחות",

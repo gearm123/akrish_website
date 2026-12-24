@@ -21,7 +21,7 @@ export function Hero({ t }: { t: Dictionary }) {
       </div>
       <div className="wrap relative pb-16 md:pb-14">
         {/* The slogan stays big; the line under it says what is sold, so that is the H1. */}
-        <p className="font-heading text-[2.75rem] leading-[1.05] font-black text-balance uppercase md:text-5xl md:whitespace-nowrap lg:text-7xl xl:text-[5rem]">{t.hero.title}</p>
+        <p className="font-heading text-[min(2.75rem,11vw)] leading-[1.05] font-black text-balance uppercase md:text-5xl lg:text-7xl xl:text-[5rem]">{t.hero.title}</p>
         <h1 className="mt-3 font-sans! text-lg leading-[1.45]! font-normal! normal-case! md:text-xl">{t.hero.text}</h1>
         <a href="#finder" className="btn mt-6">{t.hero.cta}</a>
       </div>

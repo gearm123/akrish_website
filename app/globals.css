@@ -8,8 +8,10 @@
   --color-field: #7c7c84;
   --color-paper: #ffffff;
   --color-muted: #bdbdc2;
-  --color-accent: #ffe600;
-  --color-focus: #ffd400;
+  /* The one brand yellow; scripts/og-images.mjs reads it too. */
+  --color-brand: #fcee21;
+  --color-accent: var(--color-brand);
+  --color-focus: var(--color-brand);
 }
 
 @theme inline {

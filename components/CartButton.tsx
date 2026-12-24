@@ -32,7 +32,7 @@ export function CartButton({ lang, labels, name, closeLabel }: { lang: Lang; lab
           <path d="M5 8h14v13H5zM9 8V6a3 3 0 0 1 6 0v2" />
         </svg>
         {count > 0 && (
-          <span aria-hidden="true" className="absolute end-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-[#ffe600] px-1 text-[0.6875rem] font-bold text-[#111]">
+          <span aria-hidden="true" className="absolute end-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-bold text-[#111]">
             {count > 99 ? "99+" : count}
           </span>
         )}
