@@ -247,6 +247,8 @@ export const he = {
     printedTitle: "מודפס בישראל",
     guidesLink: "לצפייה במדריכים",
     supplyTitle: "1-4 ימי עסקים",
+    quotedTitle: "מועד אספקה",
+    quotedSupply: "המועד נקבע יחד עם הצעת המחיר",
   },
   cart: {
     vat: "כולל מע״מ",

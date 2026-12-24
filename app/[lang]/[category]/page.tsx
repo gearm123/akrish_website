@@ -4,6 +4,7 @@ import { Listing } from "@/components/Listing";
 import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { homeMedia } from "@/lib/home";
 import { getDictionary, hasEnglish, isLang, realKitCount, localePath, tr } from "@/lib/i18n";
+import { quotedCategories } from "@/lib/model-content";
 import { buildMetadata } from "@/lib/seo";
 import { tempImage } from "@/lib/temp";
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[category]
     image: `category-${category.slug}`,
     description: tr(category.seoDescription, lang),
     english: hasEnglish(category.name, category.description, category.seoTitle, category.seoDescription),
-    noindex: kits.length === 0,
+    noindex: kits.length === 0 && !quotedCategories.has(category.id),
   });
 }
 

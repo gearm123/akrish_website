@@ -4,7 +4,7 @@ import { Listing } from "@/components/Listing";
 import { formatYears, getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
-import { fitDescription, pageTitle } from "@/lib/seo-text";
+import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
 import { modelPhoto } from "@/lib/stock";
 import { tempImage } from "@/lib/temp";
 
@@ -15,6 +15,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
   if (!isLang(lang) || !category || !brand) notFound();
 
   const t = getDictionary(lang);
+  const kits = await getKits({ categoryId: category.id, brandId: brand.id });
   const names = { brand: tr(brand.name, lang), kind: category.kind ? tr(category.kind, lang) : "" };
   const title = fill(t.listing.brandHeading, names);
   return {
@@ -24,9 +25,9 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
     t,
     path: `/${category.slug}/${brand.slug}`,
     title,
-    description: fitDescription(fill(t.listing.brandDescription, names), ...t.listing.descriptionExtras),
     intro: fill(brand.alias ? t.listing.brandIntroAlias : t.listing.brandIntro, { ...names, alias: brand.alias ?? "" }),
-    kits: await getKits({ categoryId: category.id, brandId: brand.id }),
+    kits,
+    description: fitDescription(fill(t.listing.brandDescription, names), ...descriptionExtras(t, kits)),
   };
 }
 

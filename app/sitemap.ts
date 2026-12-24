@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
 import { getBrands, getCategories, getKitDetails, getKits, getModels } from "@/lib/catalog";
 import { hasEnglish, langs } from "@/lib/i18n";
-import { hasOwnContent } from "@/lib/model-content";
+import { hasOwnContent, quotedCategories } from "@/lib/model-content";
 import { absoluteUrl, languageAlternates } from "@/lib/seo";
 
-/** Categories with anything in them; brands and kits where real kits exist; models also with text of their own. */
+/** Categories with anything in them or offered by quote; brands and kits where real kits exist; models also with text of their own. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: { path: string; english: boolean }[] = [{ path: "/", english: true }];
 
   for (const c of await getCategories()) {
-    if ((await getKits({ categoryId: c.id })).length > 0) {
+    if (quotedCategories.has(c.id) || (await getKits({ categoryId: c.id })).length > 0) {
       pages.push({ path: `/${c.slug}`, english: hasEnglish(c.name, c.description, c.seoTitle, c.seoDescription) });
     }
     for (const b of await getBrands(c.id)) {

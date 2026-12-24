@@ -10,6 +10,7 @@ import type { Kit, Lang } from "@/lib/types";
 import { photosFirst } from "@/lib/stock";
 import { quoteHref, toItemRows, toKitCards } from "@/lib/view";
 import { whatsappHref } from "@/lib/cart-message";
+import { fillValues } from "@/lib/text-values";
 import { whatsappNumber } from "@/data/site-media";
 import { brandText, categoryText } from "@/data/page-text";
 import { categoryContent, modelContent } from "@/data/seo-content";
@@ -115,6 +116,8 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
       : scope.brandId
         ? brandText[`${scope.categoryId}/${scope.brandId}`]
         : categoryText[scope.categoryId!];
+  const catalog = content || own ? await getKits() : [];
+  const values = (text: string) => fillValues(text, catalog, lang);
 
   return (
     <>
@@ -239,13 +242,13 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
 
         {main && (
           <SeoContent
-            text={content ? { heading: content.heading, paragraphs: content.text } : own ? { paragraphs: own[lang].split("\n") } : undefined}
+            text={content ? { heading: content.heading, paragraphs: content.text.map(values) } : own ? { paragraphs: values(own[lang]).split("\n") } : undefined}
             faq={content && { heading: t.listing.faq, items: content.faq }}
             links={links}
           />
         )}
       </div>
-      <InfoStrip lang={lang} />
+      <InfoStrip lang={lang} quoted={!stock.some((kit) => kit.price !== undefined)} />
       </div>
     </>
   );

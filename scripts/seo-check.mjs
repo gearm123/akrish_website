@@ -55,6 +55,7 @@ async function read(path) {
     noindex: /<meta name="robots" content="noindex/.test(html),
     links: [...html.matchAll(/<a\b[^>]*?href="(\/[^"#?]*)/g)].map((m) => m[1]),
     noProduct: html.includes("data-no-product"),
+    main: decode(main) + decode(/<meta name="description" content="(.*?)"/s.exec(html)?.[1] ?? ""),
     ownText: html.includes("data-page-text"),
     title: decode(/<title>(.*?)<\/title>/s.exec(html)?.[1] ?? ""),
     description: decode(/<meta name="description" content="(.*?)"/s.exec(html)?.[1] ?? ""),
@@ -130,11 +131,12 @@ for (const [path, page] of pages) {
   const latin = crumbs(pages.get(`/en${kind(path)}`))[2]?.name;
   if (!latin) problems.push(`no English page to take the brand from: ${path}`);
   const hebrew = path.startsWith("/en/") ? undefined : (HEBREW_ALIASES[latin] ?? (brand === latin ? undefined : brand));
-  for (const [where, text] of [["title", page.title], ["H1", page.h1[0] ?? ""]]) {
-    for (const name of [latin, hebrew].filter(Boolean)) {
-      if (times(text, name) !== 1) problems.push(`${where} names ${name} ${times(text, name)} times: ${path}`);
-    }
+  const h1 = page.h1[0] ?? "";
+  for (const [where, text] of [["title", page.title], ["H1", h1]]) {
+    if (times(text, latin) !== 1) problems.push(`${where} names ${latin} ${times(text, latin)} times: ${path}`);
   }
+  if (hebrew && !page.title.includes(`(${hebrew})`)) problems.push(`title lacks (${hebrew}): ${path}`);
+  if (hebrew && h1.includes(hebrew)) problems.push(`H1 has the Hebrew brand: ${path}`);
   const empty = page.noProduct && !page.ownText;
   if (empty && !page.noindex) problems.push(`empty model page is indexable: ${path}`);
   if (empty && sitemap.has(path)) problems.push(`empty model page is in the sitemap: ${path}`);
@@ -142,6 +144,15 @@ for (const [path, page] of pages) {
   if (!empty && live && page.noindex) problems.push(`model page is noindex: ${path}`);
 }
 if (!modelPages) problems.push("no model pages found");
+
+// Services offered by quote are indexed, and promise no supply time.
+for (const slug of ["vehicle-branding", "scooters", "e-scooters", "kids", "accessories"]) {
+  for (const path of [`/${slug}`, `/en/${slug}`]) {
+    if (!sitemap.has(path)) problems.push(`not in the sitemap: ${path}`);
+    if (live && pages.get(path)?.noindex) problems.push(`service page is noindex: ${path}`);
+    if (/1-4/.test(pages.get(path)?.main ?? "1-4")) problems.push(`quoted service promises 1-4 days: ${path}`);
+  }
+}
 
 // Structured data: the business is a store, and products are made to order.
 for (const path of ["/", "/en"]) {

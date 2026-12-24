@@ -7,7 +7,7 @@ import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i
 import { hasOwnContent } from "@/lib/model-content";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
-import { fitDescription, pageTitle } from "@/lib/seo-text";
+import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
 import { modelPhoto } from "@/lib/stock";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
@@ -22,11 +22,12 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
   const vehicle = vehicleName(names.brand, names.model);
   // The wording for the places that read "ל-<vehicle>".
   const target = modelOfBrand(names.brand, names.model);
-  // The title and H1 name the brand in English, and in Hebrew pages also once in Hebrew.
+  // The brand is named in English; the Hebrew title adds its Hebrew name in brackets.
   const latin = tr(brand.name, "en");
   const hebrew = brand.alias ?? (brand.name.he === latin ? undefined : brand.name.he);
   const heading = fill(t.listing.modelHeading, { model: vehicleName(latin, names.model) });
-  const title = lang === "he" && hebrew ? `${heading} של ${hebrew}` : heading;
+  const seoTitle = lang === "he" && hebrew ? `${heading} (${hebrew})` : heading;
+  const kits = await getKits({ modelId: model.id });
   return {
     lang,
     category,
@@ -34,12 +35,13 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
     model,
     t,
     path: `/${category.slug}/${brand.slug}/${model.slug}`,
-    title,
+    title: heading,
+    seoTitle,
     vehicle,
     target,
-    description: fitDescription(fill(t.listing.modelDescription, { vehicle: target }), ...t.listing.descriptionExtras),
+    description: fitDescription(fill(t.listing.modelDescription, { vehicle: target }), ...descriptionExtras(t, kits)),
     intro: brand.alias ? fill(t.listing.modelIntroAlias, { model: names.model }) : fill(t.listing.modelIntro, { vehicle: target }),
-    kits: await getKits({ modelId: model.id }),
+    kits,
   };
 }
 
@@ -58,13 +60,13 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">): Promise<Metadata> {
-  const { lang, category, brand, model, path, title, description, kits } = await load(params);
+  const { lang, category, brand, model, path, seoTitle, description, kits } = await load(params);
   const query = await parseQuery(searchParams as SearchParams);
   const page = query.page > 1 ? ` (${getDictionary(lang).listing.page.replace("{page}", String(query.page))})` : "";
   return buildMetadata({
     lang,
     path: canonicalPath(path, query),
-    title: pageTitle(title + page),
+    title: pageTitle(seoTitle + page),
     image: "model",
     description,
     english: hasEnglish(category.name, brand.name, model.name, model.description),

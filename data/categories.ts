@@ -57,16 +57,18 @@ export const categories: Category[] = [
     name: text("קטנועים", "Scooters"),
     heading: text("מדבקות לקטנוע", "Scooter decals"),
     kind: text("לקטנוע", "scooter"),
+    seoTitle: text("מדבקות לקטנוע | AKRISH", "Scooter decals | AKRISH"),
     description: text("מדבקות וסטים גרפיים לקטנוע, לפי יצרן ודגם.", "Decals and graphic sets for scooters, by brand and model."),
     seoDescription: text(
-      "מדבקות לקטנוע של ימאהה, הונדה ווספה: סט מדבקות לפי דגם, בלבן, כרום או הולוגרמה, עם שינוי צבעים ולוגו. אספקה תוך 1-4 ימי עסקים.",
-      "Scooter decals for Yamaha, Honda and Vespa: a decal set by model in white, chrome or hologram, with colour and logo changes. Supply in 1-4 business days.",
+      "מדבקות לקטנוע של ימאהה, הונדה ווספה: סט מדבקות לפי דגם, בלבן, כרום או הולוגרמה, עם שינוי צבעים, שם או לוגו. שלחו לנו את הדגם ותמונות, ונחזור עם הצעת מחיר.",
+      "Scooter decals for Yamaha, Honda and Vespa: a decal set by model in white, chrome or hologram, with colour and logo changes. Send photos for a quote.",
     ),
   }),
   make({
     slug: "e-scooters",
     name: text("קורקינטים", "E-scooters"),
     heading: text("מדבקות לקורקינט חשמלי", "Electric scooter decals"),
+    seoTitle: text("מדבקות לקורקינט חשמלי | AKRISH", "Electric scooter decals | AKRISH"),
     description: text("מדבקות וסטים לקורקינט חשמלי בעיצוב אישי.", "Decals and sets for electric scooters, in your own style."),
     seoDescription: text(
       "מדבקות לקורקינט חשמלי בעיצוב אישי: סט מדבקות עם שינוי צבעים, שם או לוגו, בלבן, כרום או הולוגרמה, בגימור מבריק או מאט. משלוח או איסוף.",
@@ -77,6 +79,7 @@ export const categories: Category[] = [
     slug: "vehicle-branding",
     name: text("מיתוג רכבים", "Vehicle branding"),
     heading: text("מדבקות למיתוג רכבים", "Vehicle branding decals"),
+    seoTitle: text("מדבקות למיתוג רכבים | AKRISH", "Vehicle branding decals | AKRISH"),
     description: text("מדבקות למיתוג רכבים לעסקים, מרכב בודד ועד צי.", "Decals for business vehicles, from one car to a fleet."),
     seoDescription: text(
       "מדבקות למיתוג רכבים לעסקים, מרכב מסחרי בודד ועד צי שלם: עיצוב עם הלוגו והצבעים של העסק, הדפסה והתקנה בישראל. שלחו פרטים בוואטסאפ.",

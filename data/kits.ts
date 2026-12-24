@@ -178,8 +178,8 @@ function fromProduct(product: (typeof products)[number]): Draft {
     description: type === "set" || type === "oem" ? fitting(name, own) : { he: `${name.he}. לפרטים ולהתאמה דברו איתנו.`, en: `${name.en}. Contact us for details and fit.` },
     seoTitle: { he: shortTitle(name.he), en: shortTitle(name.en!) },
     seoDescription: {
-      he: fitDescription(`${name.he}.`, price === undefined ? "מחיר לפי הצעה." : `${priceHe}.`, "לפרטים, להתאמה ולהזמנה שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח.", "אספקה תוך 1-4 ימי עסקים.", `קוד ${designCode}.`, "מבית AKRISH."),
-      en: fitDescription(`${name.en}.`, price === undefined ? "Price on request." : `${priceEn}.`, "For details, fit and ordering, message us on WhatsApp.", "Pickup or shipping.", "Supply in 1-4 business days.", `Code ${designCode}.`, "By AKRISH."),
+      he: fitDescription(`${name.he}.`, price === undefined ? "מחיר לפי הצעה." : `${priceHe}.`, "לפרטים, להתאמה ולהזמנה שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח.", ...(price === undefined ? [] : ["אספקה תוך 1-4 ימי עסקים."]), `קוד ${designCode}.`, "מבית AKRISH."),
+      en: fitDescription(`${name.en}.`, price === undefined ? "Price on request." : `${priceEn}.`, "For details, fit and ordering, message us on WhatsApp.", "Pickup or shipping.", ...(price === undefined ? [] : ["Supply in 1-4 business days."]), `Code ${designCode}.`, "By AKRISH."),
     },
     variants: [],
     style: type === "oem" ? "oem" : type === "set" ? "regular" : undefined,

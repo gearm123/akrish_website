@@ -3,11 +3,12 @@ import { getDictionary, localePath } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
 /** Printing, supply time and the guides: above the footer of the product and listing pages. */
-export function InfoStrip({ lang }: { lang: Lang }) {
+/** `quoted`: nothing here has a price, so no supply time is promised. */
+export function InfoStrip({ lang, quoted = false }: { lang: Lang; quoted?: boolean }) {
   const t = getDictionary(lang);
   const items = [
     { title: t.product.printedTitle, text: t.why.items[1].text },
-    { title: t.product.supplyTitle, text: t.product.supply },
+    quoted ? { title: t.product.quotedTitle, text: t.product.quotedSupply } : { title: t.product.supplyTitle, text: t.product.supply },
   ];
   return (
     <ul className="wrap grid gap-6 border-t border-line py-10 md:grid-cols-3">

@@ -249,6 +249,8 @@ export const en: Dictionary = {
     printedTitle: "Printed in Israel",
     guidesLink: "See the guides",
     supplyTitle: "1-4 business days",
+    quotedTitle: "Supply date",
+    quotedSupply: "The date is set together with the price quote",
   },
   cart: {
     vat: "including VAT",

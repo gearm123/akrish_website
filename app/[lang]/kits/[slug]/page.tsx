@@ -237,7 +237,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
         >
           <div className="mt-6 border-t border-line">
             <Fold title={t.product.shippingTitle}>
-              <p>{t.product.supply}</p>
+              <p>{kit.price === undefined ? t.product.quotedSupply : t.product.supply}</p>
               <p className="mt-2">{t.product.shippingText}</p>
             </Fold>
             {/* Only a decal set has something to apply. */}
@@ -326,7 +326,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
         />
       </div>
 
-      <InfoStrip lang={lang} />
+      <InfoStrip lang={lang} quoted={kit.price === undefined} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
   without original names, descriptions, hold reasons or held products. A new vehicle name needs a line in `data/product-models.ts`.
 - Models: `data/vehicles.ts`. A model's years come only from its sets and factory-match sets (`yearFrom`/`yearTo`), and only when all of them have years. Sets sold with and without doors are paired in `data/doors.json`. A model with no product and no text of its own is noindex and out of the sitemap; models without kits are out of the menu.
 - Product addresses: `/kits/<name>-<catalog number>`. `data/kit-slugs.json` pins the published ones and `next.config.ts` redirects the old `/kits/<code>` to them.
-- Page text of brand pages, the other category pages and the top models: `data/page-text.ts`.
+- Page text of brand pages, the other category pages and the top models: `data/page-text.ts`. Prices and years in it are placeholders filled from the catalog.
 - Demo kit pictures (SAMPLE-001 and -002) are drawn offline by `python scripts/demo-kits/render.py`.
 - Real kits: put finished pictures in `media-source/kits/<model>/<designCode>_<colour>_<full|partial>.jpg` (one design code is
   one kit), or flat artwork in `media-source/kits/<model>/<color>/<designCode>.jpg` and `media-source/installed/<model>/`,

@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { brandText, categoryText, modelText } from "@/data/page-text";
 import { categoryContent, modelContent } from "@/data/seo-content";
 import { getBrands, getCategories, getKits, getModels } from "./catalog";
+import { catalogValue, placeholders } from "./text-values";
 
 const langs = ["he", "en"] as const;
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 const pages = [...Object.entries(categoryText), ...Object.entries(brandText), ...Object.entries(modelText)];
-const prices = /(\d+) (?:₪|ILS)|ILS (\d+)/g;
 
 describe("page text", () => {
   it("gives every text 120-200 words", () => {
@@ -35,25 +35,23 @@ describe("page text", () => {
     expect(Object.keys(modelContent)).toEqual(expect.arrayContaining(Object.keys(modelText)));
   });
 
-  it("names only prices of the catalog, or their sums", async () => {
-    const all = await getKits();
-    const unknown: string[] = [];
-    for (const [key, text] of pages) {
-      const [first, brand] = key.split("/");
-      const kits = brand
-        ? await getKits({ categoryId: first, brandId: brand })
-        : modelText[key]
-          ? await getKits({ modelId: key })
-          : all;
-      const known = new Set(kits.flatMap((kit) => [kit.price, ...(kit.doors ?? []).map((door) => door.price)]).filter((price) => price !== undefined));
-      const sums = new Set([...known].flatMap((a) => [...known].flatMap((b) => [a + b, ...[...known].map((c) => a + b + c)])));
-      for (const lang of langs) {
-        for (const [, after, before] of text[lang].matchAll(prices)) {
-          const price = Number(after ?? before);
-          if (!known.has(price) && !(modelText[key] && sums.has(price))) unknown.push(`${key} ${lang} ${price}`);
-        }
-      }
-    }
-    expect(unknown).toEqual([]);
+  it("types no price and no year, in any text", () => {
+    const texts = [
+      ...pages.flatMap(([key, text]) => langs.map((lang) => [key, text[lang]])),
+      ...Object.entries(modelContent).flatMap(([key, text]) => langs.map((lang) => [key, text[lang]])),
+      ...Object.entries(categoryContent).flatMap(([key, content]) =>
+        langs.map((lang) => [key, [content[lang].title, content[lang].description, ...content[lang].text, ...content[lang].faq.flat()].join(" ")]),
+      ),
+    ];
+    const typed = /\d\s*(₪|ש״ח|ILS|NIS)|(₪|ILS|NIS)\s*\d|\b(19[89]\d|20[0-4]\d)\b/;
+    expect(texts.filter(([, text]) => typed.test(text)).map(([key, text]) => `${key}: ${typed.exec(text)![0]}`)).toEqual([]);
+  });
+
+  it("takes every price and year it names from the catalog", async () => {
+    const kits = await getKits();
+    const missing = [...Object.entries(modelContent), ...pages].flatMap(([key, text]) =>
+      langs.flatMap((lang) => [...text[lang].matchAll(placeholders)].filter(([, kind, id]) => !catalogValue(kind, Number(id), kits, lang)).map(([found]) => `${key} ${found}`)),
+    );
+    expect(missing).toEqual([]);
   });
 });
