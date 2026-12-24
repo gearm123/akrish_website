@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import { useRef } from "react";
 import { VideoPopup, type PopupVideo } from "./VideoPopup";
 

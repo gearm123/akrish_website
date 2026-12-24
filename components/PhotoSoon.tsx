@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 
 /** The business's logo, faint, behind a product that has no photo yet. */
 export function LogoMark({ className }: { className: string }) {

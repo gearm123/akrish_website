@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FeaturedTabs } from "@/components/FeaturedTabs";
@@ -11,6 +11,7 @@ import { InstallGuides } from "@/components/InstallGuides";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories, getKits } from "@/lib/catalog";
 import { address, phoneHref } from "@/data/business";
+import { versioned } from "@/lib/asset";
 import { installVideo, social } from "@/data/site-media";
 import { toEmbed } from "@/lib/embed";
 import { homeTiles } from "@/data/home-tiles";
@@ -62,7 +63,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const realInstalls = getRealInstallCards(lang);
   const stockInstalls = realInstalls.some((card) => card.isStock);
   const profiles = sameAs();
-  const logo = `${siteUrl}/images/brand/akrish-logo-full.png`;
+  const logo = `${siteUrl}${versioned("/images/brand/akrish-logo-full.png")}`;
 
   // One entry per brand, with its models grouped by vehicle type.
   const finder = new Map<string, FinderBrand>();

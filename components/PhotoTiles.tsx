@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import Link from "next/link";
 
 export type Tile = { name: string; href: string; image?: string; count?: string; years?: string };

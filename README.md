@@ -7,6 +7,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Checks: `npm run lint`, `npm test`, `npm run build`. `npm test` also opens the main pages in Chrome or Edge and fails if one is wider than the screen; it uses the running dev server, or starts one.
 - Builds fail without `NEXT_PUBLIC_SITE_URL` (canonicals and sitemap use it). Set it on Netlify too.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch.
+- Pictures: show them with `components/VersionedImage` (or `lib/asset` for a plain `<img>`), which adds the file's content hash as `?v=`. A replaced file gets a new address at the next build; a running `npm run dev` needs a restart.
 - Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` have made-up pictures.
 - Products: put the CRM export at `media-source/catalog/akrish-products.json` and run `npm run import-products`; it writes `data/products.json`
   without original names, descriptions, hold reasons or held products. A new vehicle name needs a line in `data/product-models.ts`.

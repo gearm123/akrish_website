@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import type { ColorOption } from "@/lib/view";
 

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import type { Crumb } from "@/lib/jsonld";
 import type { Lang } from "@/lib/types";
 import { Breadcrumbs } from "./Breadcrumbs";

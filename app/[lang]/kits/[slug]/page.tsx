@@ -13,6 +13,7 @@ import { VideoPopup } from "@/components/VideoPopup";
 import { demoRenders } from "@/data/demo-renders";
 import { formatYears, getKitDetails, getKits, getModels, getNeighbourKits, kitYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { versioned } from "@/lib/asset";
 import { breadcrumbList } from "@/lib/jsonld";
 import { lamed } from "@/lib/hebrew";
 import { getGuideVideo } from "@/lib/media";
@@ -106,7 +107,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   // A demo picture is drawn on a photo that may have to be credited where it is shown.
   const demo = demoRenders[kit.designCode];
   const colors = await getColorOptions(kit, lang);
-  const images = [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${src}`);
+  const images = [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${versioned(src)}`);
   const availability = "https://schema.org/MadeToOrder";
   const facts = [
     { label: t.product.designCode, value: kit.doors?.map((o) => o.designCode).join(" / ") ?? kit.designCode },

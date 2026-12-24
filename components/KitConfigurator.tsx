@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { pictureWith } from "@/data/demo-renders";
+import { versioned } from "@/lib/asset";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
@@ -278,7 +279,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
                         {m.texture ? (
                           // A tiny local SVG: nothing for the image optimizer to do.
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={m.texture} alt="" width={60} height={60} className="aspect-square w-full border border-black/15" />
+                          <img src={versioned(m.texture)} alt="" width={60} height={60} className="aspect-square w-full border border-black/15" />
                         ) : (
                           <span className="block aspect-square w-full bg-panel" />
                         )}

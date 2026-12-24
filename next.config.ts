@@ -4,6 +4,7 @@ import doorPairs from "./data/doors.json";
 import homeMedia from "./data/home-media.json";
 import kitSlugs from "./data/kit-slugs.json";
 import tempImages from "./data/temp-images.json";
+import { imageVersions } from "./lib/image-versions";
 
 /** The sample kits that were removed, by number, under the category each was in. */
 const removedSamples: Record<string, number[]> = {
@@ -43,7 +44,8 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   // The dev badge sits on top of the page.
   devIndicators: false,
-  images: { formats: ["image/webp"] },
+  // Pictures carry their content hash as ?v=, which the optimizer only takes where listed here.
+  images: { formats: ["image/webp"], localPatterns: [{ pathname: "/images/**" }] },
   // Hero videos and posters carry a content hash in their name. netlify.toml repeats this.
   async headers() {
     return [{ source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
@@ -100,5 +102,5 @@ export default function config(phase: string): NextConfig {
   if (phase === PHASE_PRODUCTION_BUILD && process.env.NEXT_PUBLIC_SITE_LIVE === "true" && temp.length > 0) {
     throw new Error(`The site is live but still uses ${temp.length} temporary images (${temp.slice(0, 5).join(", ")}…). See TEMP_IMAGES.md.`);
   }
-  return nextConfig;
+  return { ...nextConfig, env: { IMAGE_VERSIONS: JSON.stringify(imageVersions()) } };
 }

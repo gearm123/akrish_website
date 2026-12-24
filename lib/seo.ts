@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { versioned } from "./asset";
 import { getDictionary, localePath } from "./i18n";
 import type { Lang } from "./types";
 
@@ -20,7 +21,7 @@ export const languageAlternates = (path: string, english: boolean) => ({
   "x-default": absoluteUrl("he", path),
 });
 
-export const ogImage = (name: string, lang: Lang) => `/images/og/${name}-${lang}.png`;
+export const ogImage = (name: string, lang: Lang) => versioned(`/images/og/${name}-${lang}.png`);
 
 export function buildMetadata(options: {
   lang: Lang;

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import { useLoaded } from "@/lib/use-loaded";
 
 type Props = {

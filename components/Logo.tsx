@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { localePath } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";

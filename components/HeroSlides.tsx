@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import { useEffect, useRef, useState } from "react";
 import type { HeroSlide, HeroSource } from "@/lib/home";
 

@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- the zoom shows the file itself, at its full size */
 import { useRef, useState, type MouseEvent } from "react";
+import { versioned } from "@/lib/asset";
 
 /** A button on the picture that opens it large; a tap on the large picture moves closer to that spot. */
 export function ZoomButton({ src, alt, label, close }: { src: string; alt: string; label: string; close: string }) {
@@ -53,7 +54,7 @@ export function ZoomButton({ src, alt, label, close }: { src: string; alt: strin
         </button>
         <div ref={scroller} className="size-full overflow-auto">
           {open && (
-            <img src={src} alt={alt} onClick={toggle} className={near ? "w-[250%] max-w-none cursor-zoom-out" : "size-full cursor-zoom-in object-contain"} />
+            <img src={versioned(src)} alt={alt} onClick={toggle} className={near ? "w-[250%] max-w-none cursor-zoom-out" : "size-full cursor-zoom-in object-contain"} />
           )}
         </div>
       </dialog>

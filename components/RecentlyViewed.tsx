@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { localePath, tr } from "@/lib/i18n";

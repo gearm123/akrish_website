@@ -1,7 +1,7 @@
 "use client";
 
 /** The lines, subtotal and states shared by the drawer, /cart and /checkout. */
-import Image from "next/image";
+import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { itemKey, maxQuantity, removeItem, setQuantity, totals, type CartItem } from "@/lib/cart";
