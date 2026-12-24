@@ -209,7 +209,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   cards={realInstalls}
                   layout="strip"
                   labelledBy="real"
-                  labels={t.media}
+                  labels={{ ...t.media, close: t.nav.close }}
                   heading={
                     <div>
                       <h2 id="real" className="text-2xl">{stockInstalls ? t.media.stockTitle : t.media.realTitle}</h2>

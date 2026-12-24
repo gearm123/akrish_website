@@ -8,7 +8,7 @@ import type { Lang } from "./types";
 
 /** An empty `thumbnail` renders a plain brand card. */
 /** `isStock` marks a thumbnail that is a temporary photo, not a frame of the video. */
-export type VideoCard = { title: string; label?: string; thumbnail: string; link?: { href: string; tiktok: boolean }; steps?: string[]; note?: string; isStock?: boolean };
+export type VideoCard = { title: string; label?: string; thumbnail: string; link?: { href: string; tiktok: boolean; player?: string }; steps?: string[]; note?: string; isStock?: boolean };
 export type SocialId = keyof typeof social;
 export type SocialItem = { id: SocialId; name: string; href?: string };
 
@@ -34,7 +34,7 @@ export function getRealInstallCards(lang: Lang): VideoCard[] {
         label: video.handle,
         thumbnail: video.thumbnail || (stock ?? placeholderFor("/images/vehicle.jpg")),
         isStock: !!stock,
-        link: { href: video.url, tiktok: !!embed.tiktok },
+        link: { href: video.url, tiktok: !!embed.tiktok, player: embed.tiktok ? embed.src : undefined },
       },
     ];
   });
