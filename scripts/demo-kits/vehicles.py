@@ -4,8 +4,10 @@ The demo kit images of the other vehicles, drawn offline like render.py's X3:
 Needs: pip install numpy opencv-python-headless pillow
 
 One photo per vehicle (see TEMP_IMAGES.md), put on white, with one original design in four
-two-colour versions, warped onto its painted panels. Nothing else on the vehicle changes.
-Files are named <designCode>_<body>-<accent>_full.webp, sized and placed like the X3's.
+two-colour versions, warped onto its painted panels. Nothing else on the vehicle changes, except
+that the Raptor's warm indoor cast is taken off.
+Files are named <designCode>_<body>-<accent>_full.webp, sized and placed like the X3's. A vehicle
+with "doors" has them plain black there, and a second set, ..._doors_full.webp, with artwork.
 
 cutout-<name>.png is each vehicle's outline, made once with rembg (model birefnet-general).
 Coordinates are measured on the photo cut to the vehicle's `crop`.
@@ -117,6 +119,17 @@ VEHICLES = {
                      [(880, 190), (1270, 260), (1250, 460), (840, 390)],
                      [("a", [(0, 1), (.30, .30), (.50, .25), (.18, 1)]), ("a", [(.55, .60), (1, .62), (1, .82), (.48, .80)])]),
         },
+        # The photo is warm from indoor light and the tyres are caked in mud. Each tyre's outline,
+        # then the ellipse of its rim (centre, radii), which is metal.
+        "neutral": {
+            "tyres": [
+                ([(75, 850), (90, 770), (135, 690), (200, 635), (270, 615), (340, 625), (400, 655), (430, 720), (440, 920), (430, 1000), (370, 1050), (280, 1070), (180, 1052), (115, 990), (82, 920)], (318, 862, 90, 122)),
+                ([(710, 1050), (722, 945), (758, 855), (805, 805), (860, 765), (935, 750), (1005, 762), (1065, 795), (1112, 860), (1135, 940), (1138, 1025), (1120, 1105), (1082, 1185), (1030, 1245), (960, 1282), (880, 1282), (800, 1245), (745, 1180), (715, 1120)], (990, 1045, 88, 140)),
+                ([(1362, 800), (1385, 715), (1420, 635), (1440, 585), (1485, 548), (1545, 542), (1605, 560), (1665, 600), (1695, 665), (1698, 750), (1672, 845), (1622, 925), (1550, 940), (1465, 920), (1398, 885), (1365, 840)], (1612, 760, 48, 100)),
+                ([(1462, 420), (1500, 335), (1555, 330), (1562, 465), (1520, 505), (1468, 485)], (1506, 420, 36, 58)),
+            ],
+            "seat": [(992, 252), (1062, 260), (1140, 228), (1205, 218), (1302, 226), (1350, 262), (1338, 288), (1300, 304), (1252, 352), (1202, 390), (1150, 390), (1108, 352), (1055, 312), (1008, 280)],
+        },
         "word": ("rear", .37, .27, .16, .50),
         "versions": ["black-red", "white-blue", "orange-black", "green-white"],
         # Soft contact shadows: the shade under the body, then one ellipse under each tyre.
@@ -155,7 +168,7 @@ VEHICLES = {
                                         (487, 889), (598, 862), (846, 282), (824, 437), (797, 595), (769, 741), (709, 835), (918, 303),
                                         (890, 490), (866, 666), (1052, 215), (1004, 410), (964, 547)]],
         "panels": {
-            "hood": ([g1([(146, 296), (150, 262), (200, 225), (300, 180), (420, 137), (540, 108), (600, 88), (642, 26), (680, 8), (724, 70), (742, 74), (1040, 62), (1345, 92), (1362, 160), (900, 250), (532, 318), (466, 348), (414, 368), (420, 312), (262, 272)])],
+            "hood": ([g1([(146, 296), (150, 262), (200, 225), (300, 180), (420, 137), (540, 108), (600, 88), (642, 26), (680, 8), (724, 70), (742, 74), (1040, 62), (1345, 92), (1362, 160), (900, 250), (532, 318), (466, 348), (414, 368), (420, 326), (340, 314), (260, 300), (190, 306), (142, 310)])],
                      [(200, 470), (760, 395), (800, 465), (260, 560)],
                      [("a", ribbon(.62, .30, .26)), ("t", ribbon(.50, .18, .05))]),
             "fender": ([g1([(520, 318), (900, 250), (1362, 160), (1440, 90), (1500, 150), (1572, 240), (1380, 292), (1330, 310), (1160, 375), (898, 422), (880, 428), (868, 290), (830, 287), (700, 312)])],
@@ -178,6 +191,8 @@ VEHICLES = {
                      [("a", dune(.80, .22)), ("t", ribbon(.68, .10, .045))]),
         },
         "word": ("fender", .54, .24, .29, .46),
+        "doors": ("door", "half"),
+        "rim": g1([(330, 215), (470, 142), (610, 102), (720, 98), (862, 122), (778, 158), (640, 152), (545, 170), (420, 205)]),
         "versions": ["black-orange", "white-red", "blue-white", "green-black"],
         "shade": [(60, 990), (300, 1050), (700, 1300), (960, 1140), (1500, 990), (1760, 930), (1450, 870), (500, 880)],
         "tyres": [(180, 1036, 130, 18), (712, 1312, 170, 24), (1630, 996, 120, 18)],
@@ -264,6 +279,12 @@ def prepare_flat(photo, alpha, v):
     shape = photo.shape[:2]
     hsv = cv2.cvtColor(photo, cv2.COLOR_BGR2HSV)
     light = cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+    # The hood's red paint shows as a rim around its vent, which is otherwise left as it is.
+    if "rim" in v:
+        near = cv2.dilate(area(shape, v["rim"]), np.ones((11, 11), np.uint8))
+        red = np.maximum(1 - ramp(hsv[:, :, 0].astype(np.float32), 10, 18), ramp(hsv[:, :, 0].astype(np.float32), 150, 165))
+        mask = (near * red * ramp(hsv[:, :, 1].astype(np.float32), 40, 90))[:, :, None]
+        photo = (photo * (1 - mask) + light[:, :, None] * 255 * 0.7 * mask).astype(np.uint8)
     pale = ((hsv[:, :, 1] < 70) & (hsv[:, :, 2] > 140)).astype(np.uint8)
     pale = cv2.erode(pale, np.ones((5, 5), np.uint8)) > 0
     holes = area(shape, *v["holes"])
@@ -322,6 +343,37 @@ def black_seat(photo, seat):
     return (photo * (1 - mask[:, :, None]) + black * mask[:, :, None]).astype(np.uint8)
 
 
+def neutralise(photo, paint, v):
+    """Unpainted parts lose the warm cast, the tyres most of their mud, and the seat turns black."""
+    shape = photo.shape[:2]
+    hsv = cv2.cvtColor(photo, cv2.COLOR_BGR2HSV).astype(np.float32)
+    light = cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    # Blue suspension and the green coolant keep their colour.
+    warm = np.maximum(1 - ramp(hsv[:, :, 0], 36, 48), ramp(hsv[:, :, 0], 140, 165))
+    out = photo + (light[:, :, None] - photo) * (warm * 0.94)[:, :, None]
+    # The same light left the blue looking violet: its red is taken down to its green.
+    blue = ramp(hsv[:, :, 0], 96, 108) * (1 - ramp(hsv[:, :, 0], 140, 165)) * ramp(hsv[:, :, 1], 60, 120)
+    out[:, :, 2] -= np.maximum(out[:, :, 2] - out[:, :, 1], 0) * blue
+
+    def blend(mask, tone):
+        nonlocal out
+        mask = cv2.GaussianBlur(mask * (1 - paint), (0, 0), 1.5)[:, :, None]
+        out = out * (1 - mask) + tone[:, :, None] * mask
+
+    tyres = np.zeros(shape, np.float32)
+    for outline, (x, y, rx, ry) in v["neutral"]["tyres"]:
+        tyre = area(shape, outline)
+        cv2.ellipse(tyre, (x, y), (rx, ry), 0, 0, 360, 0.0, -1, cv2.LINE_AA)
+        tyres = np.maximum(tyres, tyre)
+    # Mud is the pale part of a tyre: its broad patches are pressed down toward the rubber,
+    # while the fine detail, which draws the tread, is kept and sharpened a little.
+    broad = cv2.GaussianBlur(light, (0, 0), 7)
+    calm = np.where(broad > 45, 45 + (broad - 45) * 0.3, broad)
+    blend(tyres, np.clip(calm + (light - broad) * 1.15, 8, 200))
+    blend(area(shape, v["neutral"]["seat"]), light * 0.24 + 6)
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+
+
 def prepare(name, v):
     """The cleaned photo, what on it is painted, and how the light falls on the paint."""
     photo, alpha = load(name, v)
@@ -361,6 +413,8 @@ def prepare(name, v):
     strong, weak = int(np.argmax(means)), int(np.argmin(means))
     shade = cv2.bilateralFilter(cv2.medianBlur(channels[:, :, strong], 5), 11, 0.16, 7) / means[strong]
     glint = np.clip((channels[:, :, weak] - means[weak] - 0.12) / (0.95 - means[weak] - 0.12), 0, 1)
+    if "neutral" in v:
+        photo = neutralise(photo, paint, v)
     return photo, alpha, paint, shade, glint
 
 
@@ -405,12 +459,12 @@ def lettering(image, u, v, size, fit_width, under, where):
     image.alpha_composite(tint, (left, top))
 
 
-def artwork(v, shape, main, accent, trim, where):
+def artwork(v, panels, shape, main, accent, trim, where):
     """All panels' drawings, each warped into its own plane and cut to its outline."""
     H, W = shape
     colour = np.zeros((H, W, 3), np.float32)
     cover = np.zeros((H, W), np.float32)
-    for name, (outline, quad, shapes) in v["panels"].items():
+    for name, (outline, quad, shapes) in panels.items():
         # A panel is one outline, or a list of them for its separate pieces.
         outlines = outline if isinstance(outline[0], list) else [outline]
         q = np.array(quad, np.float32)
@@ -462,7 +516,7 @@ def floor(v, matrix):
     return 1 - shade
 
 
-def render(v, parts, colours):
+def render(v, parts, colours, doors=True):
     photo, alpha, paint, shade, glint = parts
     body_id, accent_id = colours.split("-")
     main, accent = rgb(BODIES[body_id]), rgb(ACCENTS[accent_id])
@@ -470,8 +524,13 @@ def render(v, parts, colours):
     trim = INK if lum(main) > 0.5 else CHALK
     if trim == CHALK and accent_id == "white":
         trim = (150, 154, 160)
-    art, cover = artwork(v, photo.shape[:2], main, accent, trim, f"{v['code']} {colours}")
+    panels = v["panels"] if doors else {k: p for k, p in v["panels"].items() if k not in v.get("doors", ())}
+    art, cover = artwork(v, panels, photo.shape[:2], main, accent, trim, f"{v['code']} {colours}")
     base = np.array(main[::-1], np.float32) / 255
+    base = np.broadcast_to(base, art.shape)
+    if not doors:
+        black = area(photo.shape[:2], *[v["panels"][k][0][0] for k in v["doors"]])[:, :, None]
+        base = base * (1 - black) + np.array(rgb(BODIES["black"])[::-1], np.float32) / 255 * black
     flat = painted(base * (1 - cover[:, :, None]) + art * cover[:, :, None], shade, glint)
     original = photo.astype(np.float32) / 255
     vehicle = original * (1 - paint[:, :, None]) + np.clip(flat, 0, 1) * paint[:, :, None]
@@ -497,9 +556,11 @@ for name, vehicle in VEHICLES.items():
     parts = prepare(name, vehicle)
     board = Image.new("RGB", (2 * 1600, 2 * 1200), "white")
     for i, colours in enumerate(vehicle["versions"]):
-        image = render(vehicle, parts, colours)
+        image = render(vehicle, parts, colours, "doors" not in vehicle)
         image.save(OUT / f"{vehicle['code']}_{colours}_full.webp", quality=88, method=6)
         board.paste(image, ((i % 2) * 1600, (i // 2) * 1200))
+        if "doors" in vehicle:
+            render(vehicle, parts, colours).save(OUT / f"{vehicle['code']}_{colours}_doors_full.webp", quality=88, method=6)
     if sheets:
         board.resize((1600, 1200), Image.LANCZOS).save(sheets / f"{name}.png")
         board.save(sheets / f"{name}-full.png")

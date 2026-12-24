@@ -1,4 +1,5 @@
 /** Builds the order snapshot on the server, from the catalog and the CRM's prices. */
+import { pictureWith } from "@/data/demo-renders";
 import { itemKey } from "./cart";
 import { resolveItem } from "./cart-quote";
 import { CrmError } from "./crm/client";
@@ -40,7 +41,7 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
         vehicle,
         color: named(color),
         coverage: variant?.coverage && { id: variant.coverage, name: getDictionary(language).product.coverages[variant.coverage] },
-        image: (variant?.image ?? kit.flatImage) || undefined,
+        image: pictureWith(kit.designCode, variant?.image ?? kit.flatImage, checkout.items.map((i) => i.catalogId)) || undefined,
         material: named(chosenMaterial),
         finish: named(chosenFinish),
         year: item.year,

@@ -112,7 +112,7 @@ To be replaced by the business's own photos. The live build fails while any is i
 
 ### Other vehicles
 
-SAMPLE-040, 041 and 042, made by `python scripts/demo-kits/vehicles.py`, one design each in four two-colour versions. Each vehicle was cut out, put on white, its lettering and stickers removed, and artwork drawn on its panels. The Sea-Doo's trailer, the tube behind it and its rope were removed (the hull ends where the trailer's rail covered it), and its seat was made black. The CC BY-SA renders are shared under the same licence, and the product page carries the credit.
+SAMPLE-040, 041 and 042, made by `python scripts/demo-kits/vehicles.py`, one design each in four two-colour versions. Each vehicle was cut out, put on white, its lettering and stickers removed, and artwork drawn on its panels. The Raptor's warm indoor cast was taken off, its tyres made dark grey with most of the mud pressed down, and its seat black. The RZR's doors are plain black, and a second set of pictures (`_doors_full`) has them drawn, shown when the doors add-on is chosen. The Sea-Doo's trailer, the tube behind it and its rope were removed (the hull ends where the trailer's rail covered it), and its seat was made black. The CC BY-SA renders are shared under the same licence, and the product page carries the credit.
 
 | Design | Source | Author | Licence |
 | --- | --- | --- | --- |

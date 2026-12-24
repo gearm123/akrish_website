@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { pictureWith } from "@/data/demo-renders";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
@@ -100,11 +101,16 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
   }, []);
   const versionField = useRef<HTMLSelectElement>(null);
 
-  const cover = { src: picture?.src ?? variant?.image ?? "", alt, cover: picture?.cover };
+  const added = extras.filter((extra) => chosen.includes(extra.slug));
+  const pictured = (image: string) => pictureWith(kit.designCode, image, added.map((extra) => extra.catalogId));
+  // Thumbnails keep the set's own picture; the large one follows what is added to it.
+  const plain = picture?.src ?? variant?.image ?? "";
+  const cover = { src: pictured(plain), alt, cover: picture?.cover };
   const images = [cover, ...photos.map((photo) => ({ ...photo, cover: true }))];
+  // Both pictures of every colour wait in the box, so neither choice flashes.
+  const others = variants.flatMap((v) => [v.image, ...extras.map((extra) => pictureWith(kit.designCode, v.image, [extra.catalogId]))]);
   const offered = variants.filter((v) => v.color === variant?.color && v.coverage);
   const basePrice = door ? door.price : variant ? variant.price : price;
-  const added = extras.filter((extra) => chosen.includes(extra.slug));
   const extrasPrice = added.reduce((sum, extra) => sum + (extra.price ?? 0), 0);
   const total = basePrice === undefined ? undefined : (basePrice + extrasPrice) * quantity;
 
@@ -193,7 +199,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
               <StackedImage
                 src={images[view].src}
                 alt={images[view].alt}
-                others={picture ? [] : variants.map((v) => v.image)}
+                others={picture ? [] : others}
                 sizes="(min-width: 768px) 66vw, 100vw"
                 className={cropped && view === 0 ? `${fit(view)} lg:object-cover` : fit(view)}
                 priority
@@ -208,7 +214,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
         {images.length > 1 && (
           <ul aria-label={labels.gallery} className="mt-3 grid grid-cols-5 gap-2 lg:grid-cols-8">
             {images.map((image, i) => (
-              <li key={image.src}>
+              <li key={i === 0 ? plain : image.src}>
                 <button
                   type="button"
                   aria-label={fill(labels.showImage, { number: String(i + 1) })}
@@ -216,7 +222,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
                   onClick={() => setView(i)}
                   className="relative block aspect-[4/3] w-full border-2 border-transparent bg-panel aria-pressed:border-paper"
                 >
-                  <Image src={image.src} alt="" fill sizes="(min-width: 768px) 12vw, 20vw" className={fit(i)} />
+                  <Image src={i === 0 ? plain : image.src} alt="" fill sizes="(min-width: 768px) 12vw, 20vw" className={fit(i)} />
                 </button>
               </li>
             ))}
