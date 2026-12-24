@@ -21,6 +21,10 @@ export const catalogKitSchema = object({
   catalogId: optional(catalogId),
   modelIds: list(id, { max: 100 }),
   general: optional(bool),
+  brandId: optional(id),
+  type: optional(oneOf(["set", "oem", "item"])),
+  versions: optional(list(text(), { max: 50 })),
+  confirmVersion: optional(bool),
   years: optional(list(yearRange, { max: 20 })),
   addsTo: optional(list(catalogId, { max: 50 })),
   name: localized,
@@ -77,6 +81,7 @@ export const cartChoiceSchema = object({
   material: optional(id),
   finish: optional(id),
   year: optional(num({ min: 1950, max: 2100, int: true })),
+  version: optional(text({ max: 60 })),
   colorChange: optional(text({ max: maxColorChange })),
   lettering: optional(text({ max: maxLettering })),
   quantity,
@@ -111,6 +116,8 @@ export const orderItemSchema = object({
   material: optional(namedChoice),
   finish: optional(namedChoice),
   year: optional(num({ min: 1950, max: 2100, int: true })),
+  /** The vehicle version the customer confirmed. */
+  version: optional(text({ max: 60 })),
   /** Plain text from the customer. */
   colorChange: optional(text({ max: maxColorChange })),
   lettering: optional(text({ max: maxLettering })),

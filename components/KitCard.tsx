@@ -6,7 +6,7 @@ import type { KitCardData } from "@/lib/view";
 import { StackedImage } from "./StackedImage";
 import { Swatches } from "./Swatches";
 
-export type KitCardLabels = { colors: string };
+export type KitCardLabels = { colors: string; vat: string; quote: string; versions: string };
 
 /**
  * `framed` is the small card of the home page strip: the picture on white inside a
@@ -53,7 +53,20 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
           <Link href={href} className="hover:underline">{kit.name}</Link>
         </h3>
         {(model || framed) && <p className="min-h-[1lh] text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
-        <p className={framed ? "font-bold" : "mt-auto text-lg font-bold"}>{price}</p>
+        {kit.versions && (
+          <p data-shared className="text-[0.8125rem] font-bold">
+            {labels.versions}: <bdi>{kit.versions}</bdi>
+          </p>
+        )}
+        {kit.quoteHref ? (
+          <a href={kit.quoteHref} target="_blank" rel="noopener noreferrer" className={`btn self-start px-4 py-2 text-sm ${framed ? "" : "mt-auto"}`}>
+            {labels.quote}
+          </a>
+        ) : (
+          <p className={framed ? "font-bold" : "mt-auto text-lg font-bold"}>
+            {price} <span className="text-xs font-normal text-muted">{labels.vat}</span>
+          </p>
+        )}
       </div>
     </article>
   );

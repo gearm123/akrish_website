@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
@@ -32,18 +32,22 @@ type Props = {
   /** Model years, newest first. Empty while unknown, and then there is no year to choose. */
   years: number[];
   /** Replaces the variant's own picture: a temporary photo, or the plain picture of a product without colours. */
-  picture?: { src: string; cover?: boolean };
+  picture?: { src: string; cover?: boolean; note?: string };
   alt: string;
   /** Installed photos, after the main picture. */
   photos: { src: string; alt: string }[];
   labels: {
     year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; previewParts: string; addToCart: string; quantity: string; increase: string; decrease: string;
-    color: string; extras: string; addExtras: string; coverage: string; coverages: Record<Coverage, string>; zoom: string; close: string;
+    color: string; addExtras: string; coverage: string; version: string; chooseVersion: string; versionNote: string; versionRequired: string; materialNote: string; total: string; coverages: Record<Coverage, string>; zoom: string; close: string;
   };
   lang: Lang;
   /** The base price of a product without colours. Omitted for kits sold by quote. */
   price?: number;
-  priceLabels: { price: string; note: string; onRequest: string };
+  priceLabels: { price: string; vat: string; quote: string };
+  /** For a product sold by quote: the WhatsApp message asking for one. */
+  quoteHref?: string;
+  /** The versions to choose from, when the product fits only some of its model's. */
+  versions?: string[];
   /** Server-rendered name, facts below the price, and text below the selectors. */
   heading: ReactNode;
   facts: ReactNode;
@@ -59,7 +63,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, extras, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, heading, facts, children, credit, pager, share }: Props) {
+export function KitConfigurator({ kit, extras, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -69,6 +73,9 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
   const [colorChange, setColorChange] = useState("");
   const [lettering, setLettering] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
+  const [version, setVersion] = useState("");
+  const [missing, setMissing] = useState(false);
+  const versionField = useRef<HTMLSelectElement>(null);
 
   const main = { src: picture?.src ?? variant?.image ?? "", alt, cover: picture?.cover };
   const images = [main, ...photos.map((photo) => ({ ...photo, cover: true }))];
@@ -76,7 +83,7 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
   const basePrice = variant ? variant.price : price;
   const added = extras.filter((extra) => chosen.includes(extra.slug));
   const extrasPrice = added.reduce((sum, extra) => sum + (extra.price ?? 0), 0);
-  const unitPrice = basePrice === undefined ? undefined : basePrice + extrasPrice;
+  const total = basePrice === undefined ? undefined : (basePrice + extrasPrice) * quantity;
 
   function choose(color: string, coverage?: string) {
     const next = findVariant(variants, color, coverage)!;
@@ -87,6 +94,11 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
   }
 
   function add() {
+    if (versions && !version) {
+      setMissing(true);
+      versionField.current?.focus();
+      return;
+    }
     // Each addition is a cart line of its own, in the same material and finish.
     const lines = added.map((extra) => ({
       slug: extra.slug,
@@ -104,6 +116,7 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
       material,
       finish,
       year: Number(year) || undefined,
+      version: versions ? version : undefined,
       colorChange: colorChange.trim() || undefined,
       lettering: lettering.trim() || undefined,
       quantity,
@@ -149,6 +162,7 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
                 className={cropped && view === 0 ? `${fit(view)} lg:object-cover` : fit(view)}
                 priority
               />
+              {view === 0 && picture?.note && <p className="label-caps absolute start-3 top-3 bg-paper px-2.5 py-1 text-[0.625rem] text-ink">{picture.note}</p>}
               <ZoomButton src={images[view].src} alt={images[view].alt} label={labels.zoom} close={labels.close} />
             </>
           ) : (
@@ -192,88 +206,120 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
         {offered.length > 1 &&
           group(labels.coverage, "coverage", offered.map((v) => ({ id: v.coverage!, name: labels.coverages[v.coverage!] })), variant?.coverage, (id) => choose(variant!.color, id))}
         <div className="mt-5">{heading}</div>
-        <p aria-live="polite" className="mt-4 border-t border-line pt-4 text-3xl font-bold">
-          <span className="sr-only">{priceLabels.price}: </span>
-          {unitPrice === undefined ? priceLabels.onRequest : formatPrice(unitPrice, lang)}
-        </p>
-        {unitPrice !== undefined && <p className="mt-1 text-sm text-muted">{priceLabels.note}</p>}
-        {facts}
-        {materials.length > 0 && (
-          <fieldset className="mt-4">
-            <legend className="label-caps mb-2">{labels.material}</legend>
-            <div className="flex flex-wrap gap-3">
-              {materials.map((m) => (
-                <label key={m.id} className="w-16 cursor-pointer text-center text-sm">
-                  <input type="radio" name="material" value={m.id} checked={m.id === material} onChange={() => setMaterial(m.id)} className="peer sr-only" />
-                  <span className="block rounded-[3px] border-2 border-transparent p-0.5 peer-checked:border-paper peer-focus-visible:outline-3 peer-focus-visible:outline-(--color-focus)">
-                    {m.texture ? (
-                      // A tiny local SVG: nothing for the image optimizer to do.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={m.texture} alt="" width={60} height={60} className="aspect-square w-full border border-black/15" />
-                    ) : (
-                      <span className="block aspect-square w-full bg-panel" />
-                    )}
-                  </span>
-                  <span className="mt-1 block peer-checked:font-bold">{m.name}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
-        {group(labels.finish, "finish", finishes, finish, setFinish)}
-        {years.length > 0 && (
-          <label className="mt-4 block">
-            <span className="label-caps">{labels.year}</span>
-            <select value={year} onChange={(e) => setYear(e.target.value)} className={textField}>
-              <option value="">{labels.chooseYear}</option>
-              {years.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-          </label>
-        )}
-        <label className="mt-4 block">
-          <span className="label-caps">{labels.colorChange}</span>
-          <input type="text" value={colorChange} maxLength={maxColorChange} placeholder={labels.colorChangeHint} onChange={(e) => setColorChange(e.target.value)} className={textField} />
-        </label>
-        <label className="mt-3 block">
-          <span className="label-caps">{labels.lettering}</span>
-          <input type="text" value={lettering} maxLength={maxLettering} onChange={(e) => setLettering(e.target.value)} className={textField} />
-        </label>
-        {extras.length > 0 && (
-          <div data-shared className="mt-5">
-            <fieldset>
-              <legend className="label-caps mb-2">{labels.addExtras}</legend>
-              <ul className="space-y-2">
-                {extras.map((extra) => (
-                  <li key={extra.slug} className="flex items-center gap-3">
-                    <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={chosen.includes(extra.slug)}
-                        onChange={(e) => setChosen((old) => (e.target.checked ? [...old, extra.slug] : old.filter((slug) => slug !== extra.slug)))}
-                        className="size-5 shrink-0"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <Link href={extra.href} className="underline">{extra.name}</Link>
-                      </span>
-                    </label>
-                    <bdi className="font-bold">{extra.price === undefined ? priceLabels.onRequest : formatPrice(extra.price, lang)}</bdi>
-                  </li>
-                ))}
-              </ul>
-            </fieldset>
+        {basePrice !== undefined && (
+          <div className="mt-4 border-t border-line pt-4">
+            <p aria-live="polite" className="text-3xl font-bold">
+              <span className="sr-only">{priceLabels.price}: </span>
+              {formatPrice(basePrice, lang)}
+            </p>
+            <p className="mt-1 text-sm text-muted">{priceLabels.vat}</p>
           </div>
         )}
-        {added.length > 0 && (
-          <p aria-live="polite" className="mt-3 text-center">
-            {labels.extras}: <strong><bdi>{formatPrice(extrasPrice, lang)}</bdi></strong>
-          </p>
+        {facts}
+        {quoteHref ? (
+          <a data-wa-avoid href={quoteHref} target="_blank" rel="noopener noreferrer" className="label-caps mt-4 grid min-h-14 place-items-center rounded-[3px] bg-paper px-3 text-center text-sm text-ink">
+            {priceLabels.quote}
+          </a>
+        ) : (
+          <>
+            {materials.length > 0 && (
+              <fieldset className="mt-4">
+                <legend className="label-caps mb-2">{labels.material}</legend>
+                <div className="flex flex-wrap gap-3">
+                  {materials.map((m) => (
+                    <label key={m.id} className="w-16 cursor-pointer text-center text-sm">
+                      <input type="radio" name="material" value={m.id} checked={m.id === material} onChange={() => setMaterial(m.id)} className="peer sr-only" />
+                      <span className="block rounded-[3px] border-2 border-transparent p-0.5 peer-checked:border-paper peer-focus-visible:outline-3 peer-focus-visible:outline-(--color-focus)">
+                        {m.texture ? (
+                          // A tiny local SVG: nothing for the image optimizer to do.
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={m.texture} alt="" width={60} height={60} className="aspect-square w-full border border-black/15" />
+                        ) : (
+                          <span className="block aspect-square w-full bg-panel" />
+                        )}
+                      </span>
+                      <span className="mt-1 block peer-checked:font-bold">{m.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            {group(labels.finish, "finish", finishes, finish, setFinish)}
+            {(materials.length > 0 || finishes.length > 0) && <p data-shared className="mt-2 text-sm text-muted">{labels.materialNote}</p>}
+            {versions && (
+              <label className="mt-4 block">
+                <span className="label-caps">{labels.version}</span>
+                <span className="mt-1 block text-sm text-muted">{labels.versionNote}</span>
+                <select
+                  ref={versionField}
+                  value={version}
+                  required
+                  aria-invalid={missing && !version}
+                  onChange={(e) => setVersion(e.target.value)}
+                  className={textField}
+                >
+                  <option value="">{labels.chooseVersion}</option>
+                  {versions.map((v) => <option key={v} value={v}>{v}</option>)}
+                </select>
+                {missing && !version && <span role="alert" className="mt-1 block text-sm font-bold">{labels.versionRequired}</span>}
+              </label>
+            )}
+            {years.length > 0 && (
+              <label className="mt-4 block">
+                <span className="label-caps">{labels.year}</span>
+                <select value={year} onChange={(e) => setYear(e.target.value)} className={textField}>
+                  <option value="">{labels.chooseYear}</option>
+                  {years.map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </label>
+            )}
+            <label className="mt-4 block">
+              <span className="label-caps">{labels.colorChange}</span>
+              <input type="text" value={colorChange} maxLength={maxColorChange} placeholder={labels.colorChangeHint} onChange={(e) => setColorChange(e.target.value)} className={textField} />
+            </label>
+            <label className="mt-3 block">
+              <span className="label-caps">{labels.lettering}</span>
+              <input type="text" value={lettering} maxLength={maxLettering} onChange={(e) => setLettering(e.target.value)} className={textField} />
+            </label>
+            {extras.length > 0 && (
+              <div data-shared className="mt-5">
+                <fieldset>
+                  <legend className="label-caps mb-2">{labels.addExtras}</legend>
+                  <ul className="space-y-2">
+                    {extras.map((extra) => (
+                      <li key={extra.slug} className="flex items-center gap-3">
+                        <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
+                          <input
+                            type="checkbox"
+                            checked={chosen.includes(extra.slug)}
+                            onChange={(e) => setChosen((old) => (e.target.checked ? [...old, extra.slug] : old.filter((slug) => slug !== extra.slug)))}
+                            className="size-5 shrink-0"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <Link href={extra.href} className="underline">{extra.name}</Link>
+                          </span>
+                        </label>
+                        <bdi className="font-bold">{extra.price === undefined ? priceLabels.quote : formatPrice(extra.price, lang)}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                </fieldset>
+              </div>
+            )}
+            {total !== undefined && (added.length > 0 || quantity > 1) && (
+              <p aria-live="polite" className="mt-4 flex justify-between gap-4 border-t border-line pt-3 text-xl font-bold">
+                <span>{labels.total}</span>
+                <bdi>{formatPrice(total, lang)}</bdi>
+              </p>
+            )}
+            <div className="mt-3 flex gap-3">
+              <QuantityInput value={quantity} label={labels.quantity} labels={labels} onChange={setQuantity} />
+              <button type="button" data-wa-avoid onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
+                {labels.addToCart}
+              </button>
+            </div>
+          </>
         )}
-        <div className="mt-3 flex gap-3">
-          <QuantityInput value={quantity} label={labels.quantity} labels={labels} onChange={setQuantity} />
-          <button type="button" data-wa-avoid onClick={add} className="label-caps min-h-14 min-w-0 flex-1 cursor-pointer rounded-[3px] bg-paper px-3 text-sm text-ink">
-            {labels.addToCart}
-          </button>
-        </div>
         {children}
         <ShareButtons url={`${share.url}${variantQuery({ variants }, variant)}`} title={share.title} labels={share.labels} />
       </div>

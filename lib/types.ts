@@ -66,8 +66,16 @@ export type Kit = {
   catalogId?: number;
   /** The models it is listed under. Empty for a product not made for a vehicle. */
   modelIds: string[];
-  /** For a whole category or brand, so no model is named as its own. */
+  /** For a whole category, so no model is named as its own. */
   general?: boolean;
+  /** For a whole brand: listed on its brand and category pages, not on model pages. */
+  brandId?: string;
+  /** A full set, a factory-match set, or anything else. Designs are those with `variants`. */
+  type?: "set" | "oem" | "item";
+  /** The exact versions it fits, where a model page covers more. */
+  versions?: string[];
+  /** It fits only some versions of its model, so a buyer says which one is theirs. */
+  confirmVersion?: boolean;
   /** The model years it fits, where the product says. Otherwise the model's years count. */
   years?: [from: number, to?: number][];
   /** `catalogId`s of the products this is an optional extra for. It is also sold alone. */

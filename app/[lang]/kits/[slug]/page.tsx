@@ -16,7 +16,8 @@ import { lamed } from "@/lib/hebrew";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { kitPhoto } from "@/lib/stock";
-import { getColorOptions, getRelatedCards, realPicture } from "@/lib/view";
+import { illustration } from "@/lib/illustration";
+import { getColorOptions, getRelatedCards, quoteHref, realPicture } from "@/lib/view";
 
 const textures = ["white", "chrome", "holographic"];
 
@@ -69,7 +70,13 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   const years = formatYears({ years: kit.years ?? model?.years }, t.kit.present);
   const links = fits
     .filter((fit) => !fit.model.wholeBrand)
-    .map((fit) => ({ name: `${tr(fit.brand.name, lang)} ${tr(fit.model.name, lang)}`, path: `/${category.slug}/${fit.brand.slug}/${fit.model.slug}` }));
+    .map((fit) => ({
+      name: `${tr(fit.brand.name, lang)} ${tr(fit.model.name, lang)}`,
+      path: `/${category.slug}/${fit.brand.slug}/${fit.model.slug}`,
+      years: kit.years ? undefined : formatYears(fit.model, t.kit.present),
+    }));
+  const fitted: { name: string; path: string; years?: string }[] = links.length > 1 || !vehicle ? links : [vehicle];
+  const quote = kit.price === undefined ? quoteHref(name, lang) : undefined;
   const extras = (await getKits({}))
     .filter((extra) => kit.catalogId !== undefined && extra.addsTo?.includes(kit.catalogId))
     .map((extra) => ({
@@ -91,6 +98,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   // Before launch one temporary photo stands in for a sample kit's placeholder pictures.
   // Only a photo of this very model: the page is headed by its name.
   const photo = await kitPhoto(kit, { exact: true });
+  const standIn = !photo && !kit.flatImage ? illustration(kit) : undefined;
   const drawn = [...new Set([kit.flatImage, ...kit.variants.map((v) => v.image)])].filter(Boolean);
   // The demo renders are drawn on a CC BY-SA photo, which has to be credited where it is shown.
   const credit = drawn.some((src) => src.startsWith("/images/demo/")) ? "Photo: Calreyn88, CC BY-SA 4.0, edited" : undefined;
@@ -98,6 +106,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   const facts = [
     { label: t.product.designCode, value: kit.designCode },
     { label: t.filters.style, value: style && tr(style.name, lang) },
+    { label: t.kit.versions, value: kit.versions?.join(" / ") },
   ].filter((fact) => fact.value);
   const crumbs = [
     { name: t.home, path: "/" },
@@ -142,7 +151,17 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
             image: [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${src}`),
             brand: { "@type": "Brand", name: t.brand },
             // No offer without a real price.
-            ...(kit.price === undefined ? {} : { offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) } }),
+            ...(kit.price === undefined
+              ? {}
+              : {
+                  offers: {
+                    "@type": "Offer",
+                    price: kit.price,
+                    priceCurrency: defaultCurrency,
+                    url: absoluteUrl(lang, path),
+                    priceSpecification: { "@type": "PriceSpecification", price: kit.price, priceCurrency: defaultCurrency, valueAddedTaxIncluded: true },
+                  },
+                }),
           }}
         />
         <div data-shared className="mb-6">
@@ -156,8 +175,12 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           variants={kit.variants}
           colors={colors}
           initial={initial}
-          picture={photo ? { src: photo.src, cover: true } : kit.variants.length ? undefined : { src: kit.flatImage }}
-          alt={alt}
+          picture={
+            photo ? { src: photo.src, cover: true } : kit.variants.length ? undefined : standIn ? { src: standIn, cover: true, note: t.kit.illustration } : { src: kit.flatImage }
+          }
+          alt={standIn ? t.kit.illustration : alt}
+          quoteHref={quote}
+          versions={kit.confirmVersion ? kit.versions : undefined}
           photos={kit.isSample ? [] : installed}
           credit={credit}
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
@@ -173,12 +196,12 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           }
           lang={lang}
           price={kit.price}
-          priceLabels={{ price: t.kit.price, note: t.product.priceNote, onRequest: t.kit.onRequest }}
+          priceLabels={{ price: t.kit.price, vat: t.kit.vat, quote: t.kit.quote }}
           facts={
             <>
               <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 {facts.map((fact) => (
-                  <div key={fact.label} className="flex gap-1.5">
+                  <div data-shared key={fact.label} className="flex gap-1.5">
                     <dt className="text-muted">{fact.label}:</dt>
                     <dd className="font-bold"><bdi>{fact.value}</bdi></dd>
                   </div>
@@ -249,12 +272,13 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
             <>
               <h2 className={subheading}>{t.product.fits}</h2>
               <p data-shared>
-                {(links.length > 1 || !vehicle ? links : [vehicle]).map((link, i) => (
+                {fitted.map((link, i) => (
                   <Fragment key={link.path}>
                     {i > 0 && ", "}
                     <Link href={localePath(lang, link.path)} className="font-bold underline">
                       <bdi>{link.name}</bdi>
                     </Link>
+                    {link.years && fitted.length > 1 && <bdi className="text-muted">{` (${link.years})`}</bdi>}
                   </Fragment>
                 ))}
                 {years && (

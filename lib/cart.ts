@@ -12,6 +12,8 @@ export type CartItem = {
   finish?: string;
   /** The model year of the customer's vehicle. */
   year?: number;
+  /** The vehicle's version, where the product fits only some. */
+  version?: string;
   /** Colours to change in the design, in the customer's words. */
   colorChange?: string;
   /** Logo, name or number to add. */
@@ -28,7 +30,7 @@ export const maxLettering = 100;
 /** Two items with the same options are one line. The last three parts appear only when given. */
 export const itemKey = (item: Omit<CartItem, "quantity">) => {
   const extra = [item.year, item.colorChange, item.lettering];
-  return [item.slug, item.designCode, item.color, item.coverage, item.material, item.finish, ...(extra.some(Boolean) ? extra : [])]
+  return [item.slug, item.designCode, item.color, item.coverage, item.material, item.finish, ...(extra.some(Boolean) || item.version ? extra : []), ...(item.version ? [item.version] : [])]
     .map((part) => part ?? "")
     .join("|");
 };
@@ -83,6 +85,7 @@ export function toItems(value: unknown): CartItem[] {
       material: text(entry.material),
       finish: text(entry.finish),
       year: Number.isInteger(entry.year) && entry.year >= 1950 && entry.year <= 2100 ? entry.year : undefined,
+      version: text(entry.version, 60),
       colorChange: text(entry.colorChange, maxColorChange),
       lettering: text(entry.lettering, maxLettering),
       quantity: clamp(Number(entry.quantity)),

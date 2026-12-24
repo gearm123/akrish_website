@@ -129,3 +129,34 @@ export const dirtBikes = new Set([
   "kx", "yz", "wr", "ttr110", "525", "crf", "rmz", "tm-250", "komodo", "sting-r",
   "husqvarna", "husaberg", "gasgas", "sherco", "beta", "ycf", "surron",
 ]);
+
+/**
+ * Vehicle names that are one version of a wider model on the site, as the version is shown.
+ * A name that is simply its model's name ("GTR 230" on the GTR 230 page) does not count.
+ */
+export const productVersions: Record<string, string> = {
+  "Can-Am Maverick X3 XRS": "XRS",
+  "Can-Am Maverick X3 XRC": "XRC",
+  "Can-Am Maverick X3 XDS": "XDS",
+  "Can-Am Maverick X3 RC": "RC",
+  "Can-Am Maverick R XRC": "XRC",
+  "Can-Am Traxter MAX": "Traxter MAX",
+  "Can-Am Defender MAX": "Defender MAX",
+  "Polaris RZR 1000 S 4-seat": "RZR 1000 S",
+  "Polaris RZR 1000 XP 4-seat": "RZR 1000 XP",
+  "Polaris RZR 1000 XP Turbo 4-seat": "RZR 1000 XP Turbo",
+  "Polaris Scrambler 1000": "Scrambler 1000",
+  "Yamaha GP1800": "GP1800",
+  "Yamaha VXR": "VXR",
+  "Yamaha VXS": "VXS",
+  ...Object.fromEntries(
+    ["RXP 300", "RXP 325", "RXP-X 300", "RXT 215", "RXT 255", "RXT 300", "RXT 325", "RXT-X 260", "RXT-X 300", "GTX 260", "GTX 300", "GTX 325", "GTI 130", "GTI 155", "GTI 170", "GTR 230"].map((name) => [`Sea-Doo ${name}`, name]),
+  ),
+};
+
+/** Models made up of exactly these versions: a product for all of them needs no confirming. */
+export const wholeVersions: Record<string, string[]> = {
+  "traxter-max": ["Traxter MAX", "Defender MAX"],
+  "rzr-1000-4-seat": ["RZR 1000 S", "RZR 1000 XP", "RZR 1000 XP Turbo"],
+  "vxr-vxs": ["VXR", "VXS"],
+};

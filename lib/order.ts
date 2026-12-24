@@ -44,6 +44,7 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
         material: named(chosenMaterial),
         finish: named(chosenFinish),
         year: item.year,
+        version: item.version,
         colorChange: item.colorChange,
         lettering: item.lettering,
         quantity: item.quantity,

@@ -20,6 +20,7 @@ const modelsOf = (kit: Kit) => models.filter((m) => kit.modelIds.includes(m.id))
 const modelOf = (kit: Kit) => (!kit.general && kit.modelIds.length === 1 ? modelsOf(kit)[0] : undefined);
 /** The brand all its models share. */
 const brandOfKit = (kit: Kit) => {
+  if (kit.brandId) return brands.find((b) => b.id === kit.brandId);
   const ids = new Set(modelsOf(kit).map((m) => m.brandId));
   return ids.size === 1 ? brands.find((b) => ids.has(b.id)) : undefined;
 };
@@ -83,14 +84,22 @@ export async function getModels(filter: { categoryId?: string; brandId?: string 
 export async function getBrands(categoryId: string): Promise<Brand[]> {
   return brands.filter((b) => models.some((m) => m.brandId === b.id && m.categoryId === categoryId));
 }
+/** On a model's own page, a product is not dropped for a year nobody has given for that model. */
+function fitsYear(kit: Kit, fits: Model[], { year, modelId }: KitFilter) {
+  if (kit.years) return modelYears(kit).includes(year!);
+  const years = fits.flatMap(modelYears);
+  return years.length ? years.includes(year!) : Boolean(modelId);
+}
+
 export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
   const found = (await allKits()).filter((kit) => {
     const fits = modelsOf(kit).filter((m) => (!filter.brandId || m.brandId === filter.brandId) && (!filter.modelId || m.id === filter.modelId));
     return (
       (!filter.categoryId || kit.categoryId === filter.categoryId) &&
-      (!(filter.brandId || filter.modelId) || fits.length > 0) &&
+      (!filter.modelId || fits.length > 0) &&
+      (!filter.brandId || fits.length > 0 || kit.brandId === filter.brandId) &&
       (!filter.featured || kit.isFeatured) &&
-      (!filter.year || (kit.years ? modelYears(kit) : fits.flatMap(modelYears)).includes(filter.year)) &&
+      (!filter.year || fitsYear(kit, fits, filter)) &&
       (!filter.colorId || kit.variants.some((v) => hasColor(v.color, filter.colorId!))) &&
       (!filter.styleId || kit.style === filter.styleId)
     );
@@ -155,7 +164,9 @@ export async function searchCatalog(query: string) {
       .map((model) => ({ model, brand: brandOf(model), category: categoryOf(model) })),
     kits: kits.filter((kit) => {
       const vehicles = kit.general ? [] : modelsOf(kit).flatMap((m) => [brandOf(m).name, m.name]);
-      return matches(kit.name, { he: kit.designCode }, ...vehicles);
+      const brand = brands.find((b) => b.id === kit.brandId);
+      const versions = (kit.versions ?? []).map((version) => ({ he: version }));
+      return matches(kit.name, { he: kit.designCode }, ...vehicles, ...versions, ...(brand ? [brand.name] : []));
     }),
   };
 }

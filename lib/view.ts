@@ -1,15 +1,26 @@
 /** Turns catalog records into the plain, localized props that components render. */
 import { navGroups } from "@/data/nav";
-import { getBrands, getCategories, getKitColors, getKitDetails, getKits, getModels, getRelatedKits, modelYears } from "./catalog";
+import { getBrands, getCategories, getKitColors, getKitDetails, getKits, getModels, getRelatedKits, kitYears, modelYears } from "./catalog";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
 import { kitPhoto, showsModel, type StockPhoto } from "./stock";
 import { findVariant, hasColor, resolveColor, variantQuery } from "./variants";
-import type { Kit, Lang } from "./types";
+import { whatsappNumber } from "@/data/site-media";
+import { whatsappHref } from "./cart-message";
+import { illustration } from "./illustration";
+import type { Kit, Lang, Model } from "./types";
 
 export type NavModel = { name: string; href: string; years: number[] };
 export type NavBrand = { name: string; href: string; models: NavModel[] };
 export type NavCategory = { id: string; name: string; href: string; brands: NavBrand[] };
+
+/** A model's years plus those its own products name. None for a model whose years are unknown. */
+function finderYears(model: Model, kits: Kit[]) {
+  const known = modelYears(model);
+  if (known.length === 0) return known;
+  const named = kits.filter((kit) => kit.modelIds.includes(model.id) && kit.years).flatMap(kitYears);
+  return [...new Set([...known, ...named])].sort((a, b) => b - a);
+}
 
 /** Every brand and model the business works on, whether or not it has kits yet. */
 export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
@@ -25,7 +36,7 @@ export async function getNavTree(lang: Lang): Promise<NavCategory[]> {
         models: models.map((model) => ({
           name: tr(model.name, lang),
           href: localePath(lang, `/${category.slug}/${brand.slug}/${model.slug}`),
-          years: modelYears(model),
+          years: finderYears(model, kits),
         })),
       });
     }
@@ -67,7 +78,11 @@ export type KitCardData = {
   vehicle?: string;
   /** The vehicle type, for a card that cannot name a model. */
   kind: string;
-  price: string;
+  /** Omitted for a product sold by quote, which has `quoteHref` instead. */
+  price?: string;
+  quoteHref?: string;
+  /** The versions it fits, where its model page covers more. */
+  versions?: string;
   badges: string[];
   colors: ColorOption[];
   /** The colour shown first. */
@@ -99,6 +114,9 @@ export async function getColorOptions(kit: Kit, lang: Lang): Promise<ColorOption
   });
 }
 
+/** A WhatsApp message asking for the price of a product or for a model. */
+export const quoteHref = (name: string, lang: Lang) => whatsappHref(whatsappNumber, fill(getDictionary(lang).kit.quoteMessage, { name }));
+
 /**
  * Before launch a sample kit's card shows a temporary photo in place of its flat colour.
  * Unless the photo is of that model, the card stops naming it.
@@ -122,6 +140,9 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
       // A filter by one colour shows the version with that accent, else the first that has it at all.
       const asked = resolveColor(kit.variants, color);
       const shown = colors.find((c) => c.id === asked) ?? colors.find((c) => color !== undefined && hasColor(c.id, color)) ?? colors[0];
+      const picture = shown?.image ?? kit.flatImage;
+      const standIn = picture ? undefined : illustration(kit);
+      const price = shown?.price ?? (kit.price === undefined ? undefined : formatPrice(kit.price, lang));
       const card: KitCardData = {
         id: kit.id,
         categoryId: d.category.id,
@@ -129,11 +150,15 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
         name,
         vehicle: d.brand && !kit.general ? [tr(d.brand.name, lang), d.model && !d.model.wholeBrand ? tr(d.model.name, lang) : ""].join(" ").trim() : undefined,
         kind: tr(d.category.name, lang),
-        price: shown?.price ?? (kit.price === undefined ? t.kit.onRequest : formatPrice(kit.price, lang)),
-        badges: [...(kit.isSample ? [t.kit.sample] : []), ...(kit.isCustomMade ? [t.kit.customMade] : [])],
+        price: kit.price === undefined ? undefined : price,
+        quoteHref: kit.price === undefined ? quoteHref(name, lang) : undefined,
+        versions: kit.versions?.join(" / "),
+        badges: [...(kit.isSample ? [t.kit.sample] : []), ...(kit.isCustomMade ? [t.kit.customMade] : []), ...(standIn ? [t.kit.illustration] : [])],
         colors,
         color: shown?.id,
-        image: { src: shown?.image ?? kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
+        image: standIn
+          ? { src: standIn, alt: t.kit.illustration, cover: true }
+          : { src: picture, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
       };
       return withStockPhoto(card, kit, await kitPhoto(kit, { exact }));
     }),
@@ -151,14 +176,6 @@ export async function photosFirst(kits: Kit[]): Promise<Kit[]> {
   return ranked.sort((a, b) => a.rank - b.rank).map(({ kit }) => kit);
 }
 
-/** Related kits that have a picture to show, those of the same model first. */
 export async function getRelatedCards(slug: string, lang: Lang, count = 4): Promise<KitCardData[]> {
-  const related = await getRelatedKits(slug, Infinity);
-  const cards: KitCardData[] = [];
-  // A few at a time: a category can hold far more kits than are shown.
-  for (let i = 0; i < related.length && cards.length < count; i += count) {
-    const batch = await toKitCards(related.slice(i, i + count), lang, { exact: true });
-    cards.push(...batch.filter((card) => realPicture(card.image.src)));
-  }
-  return cards.slice(0, count);
+  return toKitCards(await getRelatedKits(slug, count), lang, { exact: true });
 }

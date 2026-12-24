@@ -1,6 +1,7 @@
 /** Home page photos, as written by scripts/home-media.mjs. A missing photo never hides its section. */
 import media from "@/data/home-media.json";
 import { categories } from "@/data/categories";
+import { featuredProducts } from "@/data/featured";
 import { recentWork } from "@/data/recent-work";
 import { brands, models } from "@/data/vehicles";
 import { getKits } from "./catalog";
@@ -43,27 +44,17 @@ export function getRecentWork(lang: Lang, photos: HomeMedia["work"] = homeMedia.
 }
 
 /**
- * Four kits per vehicle type. Real kits once there are any; before launch, samples
- * of the types that have a featured one. `realCount` counts real kits only.
+ * The Blade and Canyon designs, then the main full sets, gathered by vehicle type. The designs'
+ * pictures are demo ones, so they step aside once the site is live. `realCount` leaves them out.
  */
 export async function getFeaturedKits() {
-  const all = await getKits({ sort: "newest" });
-  const real = all.filter((kit) => !kit.isSample);
+  const all = await getKits();
   const realCount: Record<string, number> = {};
-  for (const kit of real) realCount[kit.categoryId] = (realCount[kit.categoryId] ?? 0) + 1;
+  for (const kit of all.filter((k) => !k.isSample)) realCount[kit.categoryId] = (realCount[kit.categoryId] ?? 0) + 1;
 
-  // A product without a picture does not replace the sample cards.
-  const pictured = real.filter((kit) => kit.flatImage);
-  const useReal = pictured.length > 0 || siteLive;
-  // Featured first, newest within each group. Before launch the two demo designs, the
-  // only samples drawn in several colours, lead in design code order.
-  const drawn = (kit: (typeof all)[number]) => Number(kit.variants.length > 1);
-  const pool = useReal
-    ? pictured
-    : all
-        .filter((kit) => kit.isSample)
-        .sort((a, b) => drawn(b) - drawn(a) || (drawn(a) ? a.designCode.localeCompare(b.designCode) : Number(b.isFeatured) - Number(a.isFeatured)));
-  const types = new Set(pool.filter((kit) => useReal || kit.isFeatured).map((kit) => kit.categoryId));
-  const kits = [...types].flatMap((id) => pool.filter((kit) => kit.categoryId === id).slice(0, 4));
+  const designs = siteLive ? [] : all.filter((kit) => kit.isSample && kit.isFeatured);
+  const sets = featuredProducts.flatMap((id) => all.find((kit) => kit.catalogId === id) ?? []);
+  const pool = [...designs, ...sets];
+  const kits = [...new Set(pool.map((kit) => kit.categoryId))].flatMap((id) => pool.filter((kit) => kit.categoryId === id).slice(0, 4));
   return { kits, realCount };
 }

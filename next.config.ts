@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
       { source: "/he", destination: "/", permanent: true },
       { source: "/he/:path*", destination: "/:path*", permanent: true },
       ...sampleRedirects,
+      // The old jet ski mats entry, priced on request, is the priced product now.
+      { source: "/kits/mat-jetski", destination: "/kits/akr-95", permanent: true },
+      { source: "/en/kits/mat-jetski", destination: "/en/kits/akr-95", permanent: true },
       // Tom Ride is electric and moved out of ATVs.
       { source: "/atv/tom-ride/:path*", destination: "/electric-atvs/tom-ride/:path*", permanent: true },
       { source: "/en/atv/tom-ride/:path*", destination: "/en/electric-atvs/tom-ride/:path*", permanent: true },

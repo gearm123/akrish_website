@@ -18,7 +18,7 @@ export function cartMessage(items: CartItem[], details: Record<string, CartDetai
   return [
     t.cart.messageIntro,
     ...lines,
-    ...(priced ? [`${t.cart.subtotal}: ${formatPrice(subtotal, lang)}`] : []),
+    ...(priced ? [`${t.cart.subtotal}: ${formatPrice(subtotal, lang)} (${t.cart.vat})`] : []),
     ...(unpriced ? [t.cart.unpricedNote] : []),
   ].join("\n");
 }

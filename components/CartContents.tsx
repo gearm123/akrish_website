@@ -152,6 +152,8 @@ export function CartContents({ lang, labels, editable = true, split = false, onN
             <span>{formatPrice(subtotal, lang)}</span>
           </p>
         )}
+        {priced > 0 && <p className="text-sm text-muted">{labels.vat}</p>}
+        {items.some((item) => item.material || item.finish) && <p className="mt-1 text-sm text-muted">{labels.materialNote}</p>}
         {unpriced > 0 && <p className="mt-1 text-sm text-muted">{labels.unpricedNote}</p>}
       </div>
       </div>

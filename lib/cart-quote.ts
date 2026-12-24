@@ -31,6 +31,9 @@ export async function resolveItem(item: CartItem) {
   if (details.finishes.length ? !finish : item.finish) return;
   // A year is optional, but has to be one the vehicle was sold in.
   if (item.year && !details.years.includes(item.year)) return;
+  // A product sold by quote is asked about, never added to a cart.
+  if ((variant ? variant.price : details.kit.price) === undefined) return;
+  if (details.kit.confirmVersion ? !details.kit.versions?.includes(item.version ?? "") : item.version) return;
   const color = colors.find((c) => c.id === variant?.color);
   return { ...details, variant, color, chosenMaterial: material, chosenFinish: finish };
 }
@@ -62,6 +65,7 @@ export async function quoteCart(items: CartItem[], lang: Lang): Promise<CartDeta
           { label: t.product.material, value: chosenMaterial && tr(chosenMaterial.name, lang) },
           { label: t.product.finish, value: chosenFinish && tr(chosenFinish.name, lang) },
           { label: t.filters.year, value: item.year && String(item.year) },
+          { label: t.product.version, value: item.version },
           { label: t.product.colorChange, value: item.colorChange },
           { label: t.product.lettering, value: item.lettering },
         ].flatMap(({ label, value }) => (value ? [{ label, value }] : [])),

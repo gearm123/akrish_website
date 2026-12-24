@@ -57,7 +57,11 @@ All kits on sale. The site caches the answer for 5 minutes. Categories, vehicle 
 | `categoryId` | string | |
 | `catalogId?` | integer | The product's number in the CRM. Designs of one product share it. The website sends it back in quotes and orders. |
 | `modelIds` | string[] | Every model the product is listed under. Empty for products not made for a vehicle. |
-| `general?` | boolean | `true` when the product is for a whole category or brand: no model is named as its own. |
+| `general?` | boolean | `true` when the product is for a whole category: no model is named as its own. |
+| `brandId?` | string | For a whole brand (`modelIds` is then empty): shown on brand and category pages only. |
+| `type?` | `set` `oem` `item` | Full set, factory-match set, or anything else. Groups a model's page. |
+| `versions?` | string[] | The exact vehicle versions it fits, where its model covers more. |
+| `confirmVersion?` | boolean | The customer must choose one of `versions` before adding to the cart. |
 | `years?` | `[from, to?][]` | Model years the product fits; without `to` it is still sold. Left out, the models' years count. |
 | `addsTo?` | integer[] | `catalogId`s of the products this is an optional extra for. It is also sold alone. |
 | `name`, `description`, `seoTitle`, `seoDescription` | `{ he, en? }` | Without `en` the English page is not indexed. |
@@ -101,7 +105,7 @@ Errors: 401, 500.
 
 The only source of cart and order prices.
 
-Request: `items` (1 to 50), each `{ slug, designCode, catalogId?, color?, coverage?, material?, finish?, year?, colorChange?, lettering?, quantity (1-99) }`. `year` is the vehicle's model year; `colorChange` (up to 200 characters) and `lettering` (logo, name or number, up to 100) are plain text from the customer.
+Request: `items` (1 to 50), each `{ slug, designCode, catalogId?, version?, color?, coverage?, material?, finish?, year?, colorChange?, lettering?, quantity (1-99) }`. `year` is the vehicle's model year and `version` the version the customer confirmed; `colorChange` (up to 200 characters) and `lettering` (logo, name or number, up to 100) are plain text from the customer.
 
 ```json
 { "items": [{ "slug": "akr-101", "designCode": "AKR-101", "catalogId": 101, "color": "red", "coverage": "full", "material": "white", "finish": "gloss", "quantity": 2 }] }
@@ -111,7 +115,7 @@ Response: one line per item sold. Leave out items that are not sold.
 
 | Field | Notes |
 | --- | --- |
-| `lines[].key` | `slug\|designCode\|color\|coverage\|material\|finish`, with an empty string for a missing part. When any of `year`, `colorChange` or `lettering` is given, `\|year\|colorChange\|lettering` follows (again empty when missing). |
+| `lines[].key` | `slug\|designCode\|color\|coverage\|material\|finish`, with an empty string for a missing part. When any of `year`, `colorChange` or `lettering` is given, `\|year\|colorChange\|lettering` follows (again empty when missing). A `version`, when given, is added last, after those three parts. |
 | `lines[].slug`, `lines[].quantity` | As sent. |
 | `lines[].price?` | `{ basePrice, materialExtra, finishExtra, unitPrice, total }`; `total = unitPrice × quantity`. Leave out for price on request. |
 | `subtotal` | Sum of the priced lines. |
@@ -177,7 +181,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
 | --- | --- |
 | `idempotencyKey`, `language` | |
 | `customer` | `{ name (2-80), phone (9-15 digits), email }` |
-| `items[]` | `{ slug, kitName, designCode, catalogId?, vehicle?, color?, coverage?, image?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `coverage`, `material`, `finish` are `{ id, name }`; `image` is the picture of the chosen colour and coverage, a path on the website (`/images/...`); `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`, without a model (or brand) for a product that is for several; `price` as in a quote. Names are in the order's language. |
+| `items[]` | `{ slug, kitName, designCode, catalogId?, version?, vehicle?, color?, coverage?, image?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `coverage`, `material`, `finish` are `{ id, name }`; `image` is the picture of the chosen colour and coverage, a path on the website (`/images/...`); `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`, without a model (or brand) for a product that is for several; `price` as in a quote. Names are in the order's language. |
 | `price` | `{ currency, subtotal, unpricedCount, deliveryFee? }`. The website sends no `deliveryFee`; the CRM sets it. |
 | `delivery` | `{ method, address?, slotId? }`. `method`: `pickup`, `shipping`, `shop-install`, `home-install`. `address` `{ street, city, postalCode? }` is required for `shipping` and `home-install`. |
 | `paymentMethod` | `card` or `bit`: what the customer chose. Test mode only: the website takes no card details, calls no payment provider and charges nothing. |

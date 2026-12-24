@@ -3,7 +3,8 @@ import { lamed } from "@/lib/hebrew";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
 import imported from "./imported-kits.json";
 import { colors } from "./options";
-import { dirtBikes, productBrands, productCategories, productModels } from "./product-models";
+import { featuredProducts } from "./featured";
+import { dirtBikes, productBrands, productCategories, productModels, productVersions, wholeVersions } from "./product-models";
 import products from "./products.json";
 import { brands, models } from "./vehicles";
 
@@ -58,9 +59,8 @@ const modelName = (id: string) => {
   return { he: full(model.name.he), en: full(model.name.en!) };
 };
 
-/** Accessories and mats the business sells beside the CRM export. No price or photo yet. */
+/** Accessories the business sells beside the CRM export. No price or photo yet. */
 const realProducts: [designCode: string, categoryId: string, he: string, en: string][] = [
-  ["MAT-JETSKI", "boat-mats", "שטיחים לאופנוע ים", "Jet ski mats"],
   ["ACC-X3-ROOF", "accessories", "גג ל-Maverick X3", "Maverick X3 roof"],
   ["ACC-SEADOO-COOLER", "accessories", "ערכת צידנית ל-Sea-Doo", "Sea-Doo cooler kit"],
   ["ACC-TROLLEY", "accessories", "ערכת עגלה", "Trolley kit"],
@@ -77,15 +77,39 @@ function placeOf({ category, models: names }: (typeof products)[number]) {
     const all = category === "dirt-bikes" || category === "street-bikes" ? inCategory.filter((m) => dirtBikes.has(m.id) === (category === "dirt-bikes")) : inCategory;
     return { categoryId, modelIds: all.map((m) => m.id), general: true };
   }
-  let general = false;
+  // A whole brand's product is for no particular model page.
+  const brandId = names.map((name) => productBrands[name]).find(Boolean);
+  if (brandId) {
+    if (!inCategory.some((m) => m.brandId === brandId)) throw new Error(`No models of "${brandId}" in ${categoryId}`);
+    return { categoryId, modelIds: [], brandId };
+  }
   const ids = names.flatMap((name) => {
-    const brandId = productBrands[name];
-    general ||= Boolean(brandId);
-    const found = brandId ? inCategory.filter((m) => m.brandId === brandId).map((m) => m.id) : (productModels[name] ?? []);
+    const found = productModels[name] ?? [];
     if (found.length === 0 || found.some((id) => !inCategory.some((m) => m.id === id))) throw new Error(`No model in ${categoryId} for "${name}"`);
     return found;
   });
-  return { categoryId, modelIds: [...new Set(ids)], general };
+  const modelIds = [...new Set(ids)];
+  return { categoryId, modelIds, ...versionsOf(names, modelIds) };
+}
+
+/** The versions a product names, and whether a buyer has to confirm theirs is one of them. */
+function versionsOf(names: string[], modelIds: string[]) {
+  let confirmVersion = false;
+  let versioned = false;
+  const versions = modelIds.flatMap((id) => {
+    const model = modelById(id);
+    const here = names.filter((name) => productModels[name].includes(id));
+    const found = here.map((name) => {
+      const label = productVersions[name];
+      return label && (label !== model.name.en || wholeVersions[id]) ? label : undefined;
+    });
+    // One name for the model as a whole covers all its versions.
+    if (found.some((label) => !label)) return [model.name.en!];
+    versioned = true;
+    if (!wholeVersions[id]?.every((version) => found.includes(version))) confirmVersion = true;
+    return found as string[];
+  });
+  return versioned ? { versions: [...new Set(versions)], ...(confirmVersion ? { confirmVersion } : {}) } : {};
 }
 
 /** "Name (2012–2018)", which tells apart sets of the same model. */
@@ -111,6 +135,7 @@ function fromProduct(product: (typeof products)[number]): Draft {
   return {
     ...place,
     catalogId: id,
+    type: type === "set" || type === "oem" ? type : "item",
     designCode,
     isSample: false,
     ...("yearFrom" in product && product.yearFrom ? { years: [(product.yearTo ? [product.yearFrom, product.yearTo] : [product.yearFrom]) as [number, number?]] } : {}),
@@ -152,6 +177,7 @@ const fromDesigns: Draft[] = demoDesigns.map(({ designCode, he, en, style, color
   const variants: KitVariant[] = versions.map((color) => ({ color, image: `/images/demo/${designCode}_${color}_full.webp`, price }));
   return {
     catalogId: designed.id,
+    type: "set" as const,
     designCode,
     isSample: true,
     categoryId,
@@ -172,7 +198,7 @@ const fromDesigns: Draft[] = demoDesigns.map(({ designCode, he, en, style, color
 });
 
 // A product for particular vehicles comes before one for a whole category or brand.
-const fromCatalog = products.filter((p) => p.id !== designed.id).map(fromProduct).sort((a, b) => Number(a.general) - Number(b.general));
+const fromCatalog = products.filter((p) => p.id !== designed.id).map(fromProduct).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)));
 
 const { kits: importedKits, installed } = imported as Imported;
 
@@ -228,6 +254,6 @@ export const kits: Kit[] = [...fromDesigns, ...fromCatalog, ...fromImport, ...fr
   ...kit,
   id: kitSlug(kit.designCode),
   slug: kitSlug(kit.designCode),
-  isFeatured: kit.catalogId === designed.id,
+  isFeatured: kit.catalogId === designed.id || featuredProducts.includes(kit.catalogId ?? 0),
   createdAt: kit.createdAt ?? "2026-12-24",
 }));

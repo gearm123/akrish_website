@@ -52,6 +52,8 @@ export function PlacedSummary({ orderId, lang, labels, cartLabels }: Props) {
       </ul>
       <div className="py-4">
         <OrderTotals lang={lang} labels={labels} method={order.method} subtotal={subtotal} priced={priced.length} />
+        {priced.length > 0 && <p className="text-sm text-muted">{cartLabels.vat}</p>}
+        <p className="mt-1 text-sm text-muted">{cartLabels.materialNote}</p>
         {priced.length < order.lines.length && <p className="mt-1 text-sm text-muted">{cartLabels.unpricedNote}</p>}
       </div>
       <dl className="space-y-2">
