@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -8,10 +9,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
-import { finishAdditions, materialAdditions } from "@/data/price-additions";
-import { formatYears, getKitDetails, getKits, getNeighbourKits, modelYears } from "@/lib/catalog";
+import { formatYears, getKitDetails, getKits, getNeighbourKits, kitYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
-import { crmMode } from "@/lib/crm";
 import { breadcrumbList } from "@/lib/jsonld";
 import { lamed } from "@/lib/hebrew";
 import { defaultCurrency } from "@/lib/price";
@@ -53,21 +52,37 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/kits/[slug
 }
 
 export default async function KitPage({ params, searchParams }: PageProps<"/[lang]/kits/[slug]">) {
-  const { lang, path, kit, model, brand, category, materials, finishes, style } = await load(params);
+  const { lang, path, kit, model, brand, fits, years: pickable, category, materials, finishes, style } = await load(params);
   // The colour and coverage of a shared link.
   const query = await searchParams;
   const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   const initial = { color: one(query.color), coverage: one(query.coverage) };
   const t = getDictionary(lang);
   const name = tr(kit.name, lang);
-  // Products that are not made for a specific vehicle have no model or brand, and a
-  // brand without listed models has no model page.
-  const trail = brand && model && [
+  // A product for several brands, or a whole category, has neither; a brand without
+  // listed models has no model page.
+  const trail = brand && !kit.general ? [
     { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
-    ...(model.wholeBrand ? [] : [{ name: tr(model.name, lang), path: `/${category.slug}/${brand.slug}/${model.slug}` }]),
-  ];
+    ...(!model || model.wholeBrand ? [] : [{ name: tr(model.name, lang), path: `/${category.slug}/${brand.slug}/${model.slug}` }]),
+  ] : undefined;
   const vehicle = trail && { name: trail.map((c) => c.name).join(" "), path: trail[trail.length - 1].path };
-  const years = model && formatYears(model, t.kit.present);
+  const years = formatYears({ years: kit.years ?? model?.years }, t.kit.present);
+  const links = fits
+    .filter((fit) => !fit.model.wholeBrand)
+    .map((fit) => ({ name: `${tr(fit.brand.name, lang)} ${tr(fit.model.name, lang)}`, path: `/${category.slug}/${fit.brand.slug}/${fit.model.slug}` }));
+  const extras = (await getKits({}))
+    .filter((extra) => kit.catalogId !== undefined && extra.addsTo?.includes(kit.catalogId))
+    .map((extra) => ({
+      slug: extra.slug,
+      designCode: extra.designCode,
+      catalogId: extra.catalogId,
+      name: tr(extra.name, lang),
+      href: localePath(lang, `/kits/${extra.slug}`),
+      price: extra.price,
+      material: extra.materialIds.length > 0,
+      finish: extra.finishIds.length > 0,
+      years: kitYears(extra),
+    }));
   const alt = fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name });
   const installed = kit.installedPhotos.map((src, i) => ({
     src,
@@ -109,8 +124,6 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
     finishes.length > 0 && fill(t.product.customise.finish, { list: list(finishes) }),
     t.product.customise.photos,
   ].filter((item) => typeof item === "string");
-  // The mock CRM quotes from the same file, so this page and the cart agree. A real CRM prices its own.
-  const additions = crmMode() === "mock" ? { material: materialAdditions, finish: finishAdditions } : undefined;
   const choices = (items: typeof materials) => items.map((item) => ({ id: item.id, name: tr(item.name, lang) }));
 
   return (
@@ -132,13 +145,14 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
             ...(kit.price === undefined ? {} : { offers: { "@type": "Offer", price: kit.price, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) } }),
           }}
         />
-        <div className="mb-6">
+        <div data-shared className="mb-6">
           <Breadcrumbs lang={lang} crumbs={crumbs} label={t.breadcrumbs} />
         </div>
         <KitConfigurator
           // Another kit's address starts afresh.
           key={kit.slug}
-          kit={{ slug: kit.slug, designCode: kit.designCode }}
+          kit={{ slug: kit.slug, designCode: kit.designCode, catalogId: kit.catalogId }}
+          extras={extras}
           variants={kit.variants}
           colors={colors}
           initial={initial}
@@ -148,7 +162,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           credit={credit}
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
-          years={model ? modelYears(model) : []}
+          years={pickable}
           labels={{ ...t.product, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease, close: t.nav.close }}
           heading={
             <>
@@ -159,8 +173,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           }
           lang={lang}
           price={kit.price}
-          additions={additions}
-          priceLabels={{ price: t.kit.price, note: additions ? t.product.sampleAdditionsNote : t.product.priceNote, onRequest: t.kit.onRequest }}
+          priceLabels={{ price: t.kit.price, note: t.product.priceNote, onRequest: t.kit.onRequest }}
           facts={
             <>
               <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
@@ -232,13 +245,18 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
               ))}
             </ul>
           </div>
-          {vehicle && (
+          {(vehicle || links.length > 0) && (
             <>
               <h2 className={subheading}>{t.product.fits}</h2>
-              <p>
-                <Link href={localePath(lang, vehicle.path)} className="font-bold underline">
-                  <bdi>{vehicle.name}</bdi>
-                </Link>
+              <p data-shared>
+                {(links.length > 1 || !vehicle ? links : [vehicle]).map((link, i) => (
+                  <Fragment key={link.path}>
+                    {i > 0 && ", "}
+                    <Link href={localePath(lang, link.path)} className="font-bold underline">
+                      <bdi>{link.name}</bdi>
+                    </Link>
+                  </Fragment>
+                ))}
                 {years && (
                   <>
                     {` · ${t.kit.years}: `}

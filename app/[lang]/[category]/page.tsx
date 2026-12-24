@@ -37,6 +37,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
   const brands = await getBrands(category.id);
   const otherTypes = (await getCategories()).filter((c) => c.id !== category.id && c.kind);
   const modelBrand = new Map((await getModels({ categoryId: category.id })).map((m) => [m.id, m.brandId]));
+  const ofBrand = (brandId: string) => kits.filter((kit) => kit.modelIds.some((id) => modelBrand.get(id) === brandId));
 
   return (
     <Listing
@@ -54,7 +55,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
           name: tr(b.name, lang),
           href: localePath(lang, `/${category.slug}/${b.slug}`),
           image: tempImage(`brand-${category.slug}-${b.slug}`),
-          count: realKitCount(kits.filter((kit) => modelBrand.get(kit.modelId ?? "") === b.id), lang),
+          count: realKitCount(ofBrand(b.id), lang),
         })),
       }}
       subject={{ name: tr(category.name, lang) }}

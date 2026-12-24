@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
@@ -16,9 +17,12 @@ import { Swatches } from "./Swatches";
 import { ZoomButton } from "./ZoomButton";
 
 export type Choice = { id: string; name: string };
+/** A product sold alone too, offered here as an addition. */
+export type Extra = { slug: string; designCode: string; catalogId?: number; name: string; href: string; price?: number; material: boolean; finish: boolean; years: number[] };
 type Props = {
   /** What goes into the cart besides the choices made here. */
-  kit: { slug: string; designCode: string };
+  kit: { slug: string; designCode: string; catalogId?: number };
+  extras: Extra[];
   /** The colours and coverages on sale, and which of them the address asked for. */
   variants: KitVariant[];
   colors: ColorOption[];
@@ -34,13 +38,11 @@ type Props = {
   photos: { src: string; alt: string }[];
   labels: {
     year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; previewParts: string; addToCart: string; quantity: string; increase: string; decrease: string;
-    color: string; extras: string; coverage: string; coverages: Record<Coverage, string>; zoom: string; close: string;
+    color: string; extras: string; addExtras: string; coverage: string; coverages: Record<Coverage, string>; zoom: string; close: string;
   };
   lang: Lang;
   /** The base price of a product without colours. Omitted for kits sold by quote. */
   price?: number;
-  /** What a chosen material or finish adds, by id. Omitted when the CRM sets prices. */
-  additions?: { material: Record<string, number>; finish: Record<string, number> };
   priceLabels: { price: string; note: string; onRequest: string };
   /** Server-rendered name, facts below the price, and text below the selectors. */
   heading: ReactNode;
@@ -57,7 +59,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, additions, priceLabels, heading, facts, children, credit, pager, share }: Props) {
+export function KitConfigurator({ kit, extras, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, heading, facts, children, credit, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -66,13 +68,15 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
   const [year, setYear] = useState("");
   const [colorChange, setColorChange] = useState("");
   const [lettering, setLettering] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
 
   const main = { src: picture?.src ?? variant?.image ?? "", alt, cover: picture?.cover };
   const images = [main, ...photos.map((photo) => ({ ...photo, cover: true }))];
   const offered = variants.filter((v) => v.color === variant?.color && v.coverage);
   const basePrice = variant ? variant.price : price;
-  const extras = (additions?.material[material ?? ""] ?? 0) + (additions?.finish[finish ?? ""] ?? 0);
-  const unitPrice = basePrice === undefined ? undefined : basePrice + extras;
+  const added = extras.filter((extra) => chosen.includes(extra.slug));
+  const extrasPrice = added.reduce((sum, extra) => sum + (extra.price ?? 0), 0);
+  const unitPrice = basePrice === undefined ? undefined : basePrice + extrasPrice;
 
   function choose(color: string, coverage?: string) {
     const next = findVariant(variants, color, coverage)!;
@@ -83,7 +87,17 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
   }
 
   function add() {
-    updateCart((items) => addItem(items, {
+    // Each addition is a cart line of its own, in the same material and finish.
+    const lines = added.map((extra) => ({
+      slug: extra.slug,
+      designCode: extra.designCode,
+      catalogId: extra.catalogId,
+      material: extra.material ? material : undefined,
+      finish: extra.finish ? finish : undefined,
+      year: extra.years.includes(Number(year)) ? Number(year) : undefined,
+      quantity,
+    }));
+    updateCart((items) => lines.reduce(addItem, addItem(items, {
       ...kit,
       color: variant?.color,
       coverage: variant?.coverage,
@@ -93,7 +107,7 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
       colorChange: colorChange.trim() || undefined,
       lettering: lettering.trim() || undefined,
       quantity,
-    }));
+    })));
     openCart();
   }
   const fit = (index: number) => (images[index].cover ? "object-cover" : "object-contain");
@@ -224,9 +238,34 @@ export function KitConfigurator({ kit, variants, colors, initial, materials, fin
           <span className="label-caps">{labels.lettering}</span>
           <input type="text" value={lettering} maxLength={maxLettering} onChange={(e) => setLettering(e.target.value)} className={textField} />
         </label>
-        {additions && materials.length > 0 && (
-          <p aria-live="polite" className="mt-5 text-center">
-            {labels.extras}: <strong><bdi>{formatPrice(extras, lang)}</bdi></strong>
+        {extras.length > 0 && (
+          <div data-shared className="mt-5">
+            <fieldset>
+              <legend className="label-caps mb-2">{labels.addExtras}</legend>
+              <ul className="space-y-2">
+                {extras.map((extra) => (
+                  <li key={extra.slug} className="flex items-center gap-3">
+                    <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={chosen.includes(extra.slug)}
+                        onChange={(e) => setChosen((old) => (e.target.checked ? [...old, extra.slug] : old.filter((slug) => slug !== extra.slug)))}
+                        className="size-5 shrink-0"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <Link href={extra.href} className="underline">{extra.name}</Link>
+                      </span>
+                    </label>
+                    <bdi className="font-bold">{extra.price === undefined ? priceLabels.onRequest : formatPrice(extra.price, lang)}</bdi>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          </div>
+        )}
+        {added.length > 0 && (
+          <p aria-live="polite" className="mt-3 text-center">
+            {labels.extras}: <strong><bdi>{formatPrice(extrasPrice, lang)}</bdi></strong>
           </p>
         )}
         <div className="mt-3 flex gap-3">

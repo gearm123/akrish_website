@@ -3,6 +3,26 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import homeMedia from "./data/home-media.json";
 import tempImages from "./data/temp-images.json";
 
+/** The sample kits that were removed, by number, under the category each was in. */
+const removedSamples: Record<string, number[]> = {
+  "off-road": [3, 4, 5, 6, 7],
+  atv: [8, 9, 10, 11, 12],
+  "electric-atvs": [13],
+  motorcycles: [14, 15, 16, 17],
+  scooters: [18, 19, 33, 34],
+  "jet-skis": [20, 21, 22, 39],
+  kids: [23, 24, 37, 38],
+  "e-scooters": [25, 26, 35, 36],
+  "vehicle-branding": [27, 28],
+  "boat-mats": [29, 30],
+  accessories: [31, 32],
+};
+const sampleRedirects = Object.entries(removedSamples).flatMap(([category, numbers]) =>
+  numbers.flatMap((n) =>
+    ["", "/en"].map((prefix) => ({ source: `${prefix}/kits/sample-${String(n).padStart(3, "0")}`, destination: `${prefix}/${category}`, permanent: true })),
+  ),
+);
+
 // Hebrew has no URL prefix: unprefixed paths are served by app/[lang] with lang="he".
 const nextConfig: NextConfig = {
   // Send metadata in <head> to everyone: filtered pages render per request, and a
@@ -19,6 +39,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/he", destination: "/", permanent: true },
       { source: "/he/:path*", destination: "/:path*", permanent: true },
+      ...sampleRedirects,
       // Tom Ride is electric and moved out of ATVs.
       { source: "/atv/tom-ride/:path*", destination: "/electric-atvs/tom-ride/:path*", permanent: true },
       { source: "/en/atv/tom-ride/:path*", destination: "/en/electric-atvs/tom-ride/:path*", permanent: true },

@@ -9,7 +9,7 @@ describe("Hebrew names after ל", () => {
 
   it("puts a Hebrew brand after its model", () => {
     const heading = getDictionary("he").listing.modelHeading;
-    expect(fill(heading, { model: modelOfBrand("קאן-אם", "Maverick X3") })).toBe("סט מדבקות ל-Maverick X3 של קאן-אם");
-    expect(fill(heading, { model: modelOfBrand("Sea-Doo", "Spark") })).toBe("סט מדבקות ל-Sea-Doo Spark");
+    expect(fill(heading, { model: modelOfBrand("קאן-אם", "Maverick X3") })).toBe("מדבקות ל-Maverick X3 של קאן-אם");
+    expect(fill(heading, { model: modelOfBrand("Sea-Doo", "Spark") })).toBe("מדבקות ל-Sea-Doo Spark");
   });
 });

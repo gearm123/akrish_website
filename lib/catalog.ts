@@ -15,7 +15,14 @@ import type { Brand, Category, Kit, Model } from "./types";
 /** Kits and their prices come from the CRM; the rest is the site's own structure. */
 const allKits = (): Promise<Kit[]> => getCrm().getCatalog();
 
-const modelOf = (kit: Kit) => models.find((m) => m.id === kit.modelId);
+const modelsOf = (kit: Kit) => models.filter((m) => kit.modelIds.includes(m.id));
+/** The one model a product is made for, if it is made for one. */
+const modelOf = (kit: Kit) => (!kit.general && kit.modelIds.length === 1 ? modelsOf(kit)[0] : undefined);
+/** The brand all its models share. */
+const brandOfKit = (kit: Kit) => {
+  const ids = new Set(modelsOf(kit).map((m) => m.brandId));
+  return ids.size === 1 ? brands.find((b) => ids.has(b.id)) : undefined;
+};
 
 export const sorts = ["newest", "price-asc", "price-desc"] as const;
 export type Sort = (typeof sorts)[number];
@@ -32,12 +39,15 @@ export type KitFilter = {
 };
 
 /** Newest first; a range without an end runs to the current year. Empty while unknown. */
-export function modelYears(model: Model): number[] {
+export function modelYears(model: Pick<Model, "years">): number[] {
   const years = (model.years ?? []).flatMap(([from, to = new Date().getFullYear()]) => Array.from({ length: to - from + 1 }, (_, i) => from + i));
   return [...new Set(years)].sort((a, b) => b - a);
 }
+/** The years a customer can pick for a product: its own, else those of its models. */
+export const kitYears = (kit: Kit): number[] =>
+  kit.years ? modelYears(kit) : kit.general ? [] : [...new Set(modelsOf(kit).flatMap(modelYears))].sort((a, b) => b - a);
 /** "2005–2009, 2011–2017", or nothing while unknown. */
-export const formatYears = (model: Model, present: string) =>
+export const formatYears = (model: Pick<Model, "years">, present: string) =>
   model.years?.map(([from, to]) => (from === to ? `${from}` : `${from}–${to ?? present}`)).join(", ");
 /** A model named only by a number ("650") is read together with its brand. */
 export const modelTitle = (brand: string, model: string) => (/^\d/.test(model) ? modelOfBrand(brand, model) : model);
@@ -75,13 +85,12 @@ export async function getBrands(categoryId: string): Promise<Brand[]> {
 }
 export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
   const found = (await allKits()).filter((kit) => {
-    const model = modelOf(kit);
+    const fits = modelsOf(kit).filter((m) => (!filter.brandId || m.brandId === filter.brandId) && (!filter.modelId || m.id === filter.modelId));
     return (
       (!filter.categoryId || kit.categoryId === filter.categoryId) &&
-      (!filter.brandId || model?.brandId === filter.brandId) &&
-      (!filter.modelId || kit.modelId === filter.modelId) &&
+      (!(filter.brandId || filter.modelId) || fits.length > 0) &&
       (!filter.featured || kit.isFeatured) &&
-      (!filter.year || (model !== undefined && modelYears(model).includes(filter.year))) &&
+      (!filter.year || (kit.years ? modelYears(kit) : fits.flatMap(modelYears)).includes(filter.year)) &&
       (!filter.colorId || kit.variants.some((v) => hasColor(v.color, filter.colorId!))) &&
       (!filter.styleId || kit.style === filter.styleId)
     );
@@ -99,7 +108,8 @@ export async function getKits(filter: KitFilter = {}): Promise<Kit[]> {
 export async function getNeighbourKits(slug: string): Promise<{ previous: Kit; next: Kit } | undefined> {
   const kit = (await allKits()).find((k) => k.slug === slug);
   if (!kit) return undefined;
-  let list = kit.modelId ? await getKits({ modelId: kit.modelId }) : [];
+  const model = modelOf(kit);
+  let list = model ? await getKits({ modelId: model.id }) : [];
   if (list.length < 2) list = await getKits({ categoryId: kit.categoryId });
   if (list.length < 2) return undefined;
   const at = list.findIndex((k) => k.id === kit.id);
@@ -111,7 +121,7 @@ export async function getRelatedKits(slug: string, limit = 4): Promise<Kit[]> {
   if (!kit) return [];
   const neighbours = navGroups.find((g) => g.categoryIds.includes(kit.categoryId))?.categoryIds ?? [];
   const rank = (k: Kit) => {
-    if (k.categoryId === kit.categoryId) return kit.modelId && k.modelId === kit.modelId ? 0 : 1;
+    if (k.categoryId === kit.categoryId) return !k.general && k.modelIds.some((id) => kit.modelIds.includes(id)) ? 0 : 1;
     // In the menu's order, so ATVs come before kids' kits.
     const near = neighbours.indexOf(k.categoryId);
     return near < 0 ? 2 + neighbours.length : 2 + near;
@@ -144,8 +154,8 @@ export async function searchCatalog(query: string) {
       .filter((m) => !m.wholeBrand && matches(brandOf(m).name, m.name))
       .map((model) => ({ model, brand: brandOf(model), category: categoryOf(model) })),
     kits: kits.filter((kit) => {
-      const model = modelOf(kit);
-      return matches(kit.name, { he: kit.designCode }, ...(model ? [brandOf(model).name, model.name] : []));
+      const vehicles = kit.general ? [] : modelsOf(kit).flatMap((m) => [brandOf(m).name, m.name]);
+      return matches(kit.name, { he: kit.designCode }, ...vehicles);
     }),
   };
 }
@@ -157,7 +167,10 @@ export async function getKitDetails(slug: string) {
   return {
     kit,
     model,
-    brand: brands.find((b) => b.id === model?.brandId),
+    brand: brandOfKit(kit),
+    /** Every model it is for, unless it is for a whole category or brand. */
+    fits: kit.general ? [] : modelsOf(kit).map((m) => ({ model: m, brand: brands.find((b) => b.id === m.brandId)! })),
+    years: kitYears(kit),
     category: categories.find((c) => c.id === kit.categoryId)!,
     materials: materials.filter((m) => kit.materialIds.includes(m.id)),
     finishes: finishes.filter((f) => kit.finishIds.includes(f.id)),

@@ -62,8 +62,16 @@ export type Kit = {
   id: string;
   slug: string;
   categoryId: string;
-  /** Omitted for products that are not made for a specific vehicle. */
-  modelId?: string;
+  /** The product's number in the business's CRM. Designs of one product share it. */
+  catalogId?: number;
+  /** The models it is listed under. Empty for a product not made for a vehicle. */
+  modelIds: string[];
+  /** For a whole category or brand, so no model is named as its own. */
+  general?: boolean;
+  /** The model years it fits, where the product says. Otherwise the model's years count. */
+  years?: [from: number, to?: number][];
+  /** `catalogId`s of the products this is an optional extra for. It is also sold alone. */
+  addsTo?: number[];
   name: Localized;
   description: Localized;
   seoTitle: Localized;

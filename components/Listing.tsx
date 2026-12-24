@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
-import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
+import { getBrands, getColors, getKits, getModels, getStyles, kitYears, modelYears, type KitFilter } from "@/lib/catalog";
 import { hasColor } from "@/lib/variants";
 import { fill, getDictionary, localePath, realKitCount, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
@@ -65,7 +65,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   const styles = (await getStyles()).filter((s) => stock.some((kit) => kit.style === s.id));
   const color = colors.find((c) => c.id === query.color);
   const style = styles.find((s) => s.id === query.style);
-  const years = [...new Set(inScope.flatMap(modelYears))].sort((a, b) => b - a);
+  const years = [...new Set([...inScope.flatMap(modelYears), ...stock.flatMap(kitYears)])].sort((a, b) => b - a);
   const year = query.year && years.includes(query.year) ? query.year : undefined;
   const applied: ListingQuery = { ...query, brand: brand?.slug, model: model?.slug, year, color: color?.id, style: style?.id };
 

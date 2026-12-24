@@ -7,7 +7,9 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Checks: `npm run lint`, `npm test`, `npm run build`.
 - Builds fail without `NEXT_PUBLIC_SITE_URL` (canonicals and sitemap use it). Set it on Netlify too.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch.
-- Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` are made up.
+- Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` have made-up pictures.
+- Products: put the CRM export at `media-source/catalog/akrish-products.json` and run `npm run import-products`; it writes `data/products.json`
+  without original names, descriptions, hold reasons or held products. A new vehicle name needs a line in `data/product-models.ts`.
 - Models and years: `data/vehicles.ts`. Leave years out while unknown. Models without kits are noindex and out of the menu and sitemap.
 - Demo kit pictures (SAMPLE-001 and -002) are drawn offline by `python scripts/demo-kits/render.py`.
 - Real kits: put finished pictures in `media-source/kits/<model>/<designCode>_<colour>_<full|partial>.jpg` (one design code is

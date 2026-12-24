@@ -5,7 +5,7 @@ Needs: pip install numpy opencv-python-headless pillow
 One photo of a tan Maverick X3 (see TEMP_IMAGES.md), put on white, with two original
 designs, eight versions each, warped onto its body panels. A version has its own body colour,
 accent and placement. The fabric is made black, and springs, arms, wheels and cage can be
-tinted. Files are named <designCode>_<body>-<accent>_<full|partial>.webp, and all share one
+tinted. Files are named <designCode>_<body>-<accent>_full.webp, and all share one
 size, angle and position.
 
 cutout.png is the vehicle's outline, made once with rembg (model birefnet-general).
@@ -289,27 +289,12 @@ def ridged(points, step=0.16, depth=0.035):
     return out
 
 
-# Where a band stops short of the lettering (from u, down to v), and how wide it is where not .26.
-LETTERS = {"fender": (.36, .43), "rail": (.26, 1)}
-BAND = {"rail": .5, "hood": .34}
-
-
-def drawing(panel, size, shapes, ridge, partial, main, accent, trim, under, where):
+def drawing(panel, size, shapes, ridge, main, accent, trim, under, where):
     image, draw = sheet(*size)
     width, height = size
     px = lambda points: [(u * width, v * height) for u, v in points]
     outlines = [px(ridged(points) if ridge else points) for _, points in shapes]
-    # A partial set has no body colour around it, so its shapes sit on a wide band of that colour.
-    if partial:
-        for outline in outlines:
-            draw.polygon(outline, fill=main + (255,))
-            draw.line(outline + outline[:1], fill=main + (255,), width=int(min(width, height) * BAND.get(panel, .26)), joint="curve")
-        if panel in LETTERS:
-            image.paste((0, 0, 0, 0), tuple(int(v) for v in (LETTERS[panel][0] * width, 0, width, LETTERS[panel][1] * height)))
     for (role, points), outline in zip(shapes, outlines):
-        # On a partial set a whole panel would hide the body colour, so the accent crosses it instead.
-        if partial and points == FULL and panel != "rail":
-            outline = px([(0, .60), (1, .18), (1, .72), (0, 1)])
         draw.polygon(outline, fill=(accent if role == "a" else trim) + (255,))
     if ridge and panel in ("fender", "quarter"):
         # A dotted fade above the first shape, away from the lettering.
@@ -330,7 +315,7 @@ def drawing(panel, size, shapes, ridge, partial, main, accent, trim, under, wher
     return image
 
 
-def artwork(placement, ridge, partial, main, accent, trim, where):
+def artwork(placement, ridge, main, accent, trim, where):
     """All panels' drawings, each warped into its own plane and cut to its outline."""
     colour = np.zeros((H, W, 3), np.float32)
     cover = np.zeros((H, W), np.float32)
@@ -338,8 +323,8 @@ def artwork(placement, ridge, partial, main, accent, trim, where):
         q = np.array(quad, np.float32) * S
         width = int((np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / 2) * 2
         height = int((np.linalg.norm(q[3] - q[0]) + np.linalg.norm(q[2] - q[1])) / 2) * 2
-        image = drawing(name, (width, height), PLACEMENTS[placement].get(name, []), ridge, partial, main, accent, trim,
-                        TAN if partial else main, f"{where} {name}")
+        image = drawing(name, (width, height), PLACEMENTS[placement].get(name, []), ridge, main, accent, trim,
+                        main, f"{where} {name}")
         flat = np.array(image, np.float32) / 255
         flat[:, :, :3] *= flat[:, :, 3:]
         matrix = cv2.getPerspectiveTransform(np.array([(0, 0), (width, 0), (width, height), (0, height)], np.float32), q)
@@ -396,23 +381,16 @@ def tint(vehicle, mask, colour, gain):
     return vehicle * (1 - soft) + np.clip(lit, 0, 1) * soft
 
 
-def render(design, version, coverage):
+def render(design, version):
     ridge = design["ridge"]
     colours, placement, parts = version
     body_id, accent_id = colours.split("-")
     main, accent = rgb(BODIES[body_id]), rgb(ACCENTS[accent_id])
-    partial = coverage == "partial"
-    trim = CHALK if lum(main) < 0.5 and lum(accent) < 0.75 else INK
-    if partial:
-        trim = INK if accent_id != "black" else rgb(ACCENTS["white"])
-    art, cover = artwork(placement, ridge, partial, main, accent, trim, f"{design['code']} {colours} {coverage}")
+    art, cover = artwork(placement, ridge, main, accent, trim, f"{design['code']} {colours}")
     original = photo.astype(np.float32) / 255
-    # A full set wraps every painted part; a partial one leaves the vehicle's own paint around the artwork.
-    if partial:
-        vehicle = original * (1 - cover[:, :, None]) + painted(art) * cover[:, :, None]
-    else:
-        flat = painted(bgr(main) * (1 - cover[:, :, None]) + art * cover[:, :, None])
-        vehicle = original * (1 - paint[:, :, None]) + np.clip(flat, 0, 1) * paint[:, :, None]
+    # A full set wraps every painted part.
+    flat = painted(bgr(main) * (1 - cover[:, :, None]) + art * cover[:, :, None])
+    vehicle = original * (1 - paint[:, :, None]) + np.clip(flat, 0, 1) * paint[:, :, None]
     vehicle = blacken(vehicle)
     # Springs and arms take the accent, or the body colour under a black accent.
     match = accent if accent_id != "black" else main
@@ -451,12 +429,11 @@ DESIGNS = [
 OUT.mkdir(parents=True, exist_ok=True)
 sheets = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 for design in DESIGNS:
-    for coverage in ("full", "partial"):
-        board = Image.new("RGB", (4 * 640, 2 * 480), "white")
-        for i, version in enumerate(design["versions"]):
-            image = render(design, version, coverage)
-            image.save(OUT / f"{design['code']}_{version[0]}_{coverage}.webp", quality=88, method=6)
-            board.paste(image.resize((640, 480), Image.LANCZOS), ((i % 4) * 640, (i // 4) * 480))
-        if sheets:
-            board.save(sheets / f"{design['code']}_{coverage}.png")
-        print(design["code"], coverage, "done")
+    board = Image.new("RGB", (4 * 640, 2 * 480), "white")
+    for i, version in enumerate(design["versions"]):
+        image = render(design, version)
+        image.save(OUT / f"{design['code']}_{version[0]}_full.webp", quality=88, method=6)
+        board.paste(image.resize((640, 480), Image.LANCZOS), ((i % 4) * 640, (i // 4) * 480))
+    if sheets:
+        board.save(sheets / f"{design['code']}.png")
+    print(design["code"], "done")

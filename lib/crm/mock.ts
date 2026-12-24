@@ -1,7 +1,6 @@
 /** Stands in for the CRM: today's catalog, sample answers, nothing stored or sent. */
 import { createHash, randomUUID } from "node:crypto";
 import { kits } from "@/data/kits";
-import { finishAdditions, materialAdditions } from "@/data/price-additions";
 import { addBusinessDays } from "../business-days";
 import { itemKey } from "../cart";
 import { matchVariant } from "../variants";
@@ -36,13 +35,11 @@ export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
         const variant = matchVariant(kit.variants, item.color, item.coverage);
         if (kit.variants.length && !variant) return [];
         const basePrice = variant ? variant.price : kit.price;
-        const materialExtra = materialAdditions[item.material ?? ""] ?? 0;
-        const finishExtra = finishAdditions[item.finish ?? ""] ?? 0;
-        const unitPrice = (basePrice ?? 0) + materialExtra + finishExtra;
+        // The business's prices are the same for every material and finish.
         const price =
           basePrice === undefined
             ? undefined
-            : { basePrice, materialExtra, finishExtra, unitPrice, total: unitPrice * item.quantity };
+            : { basePrice, materialExtra: 0, finishExtra: 0, unitPrice: basePrice, total: basePrice * item.quantity };
         return [{ key: itemKey(item), slug: item.slug, quantity: item.quantity, price }];
       });
       return {

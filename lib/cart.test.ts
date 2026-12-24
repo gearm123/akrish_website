@@ -10,7 +10,7 @@ import { buildOrder } from "./order";
 import { termsVersion } from "./terms";
 
 const kit = kits.find((k) => k.price !== undefined && k.materialIds.length > 0)!;
-const item: CartItem = { slug: kit.slug, designCode: kit.designCode, color: kit.variants[0].color, coverage: kit.variants[0].coverage, material: "white", finish: "gloss", quantity: 1 };
+const item: CartItem = { slug: kit.slug, designCode: kit.designCode, catalogId: kit.catalogId, color: kit.variants[0].color, coverage: kit.variants[0].coverage, material: "white", finish: "gloss", quantity: 1 };
 const matte: CartItem = { ...item, finish: "matte" };
 
 describe("cart", () => {
@@ -51,13 +51,13 @@ describe("cart quote", () => {
     expect(he.name).toBe(kit.name.he);
     expect(en.name).toBe(kit.name.en);
     // The line was stored as "red", from before the two-colour versions.
-    expect(en.href).toBe(`/en/kits/${kit.slug}?color=black-red&coverage=full`);
+    expect(en.href).toBe(`/en/kits/${kit.slug}?color=black-red`);
     expect(en.options.map((o) => o.value)).toContain("Black-Red");
     expect(en.options.map((o) => o.value)).toContain("Gloss");
   });
 
   it("leaves out what the catalog does not offer", async () => {
-    const bad = [{ ...item, slug: "no-such-kit" }, { ...item, material: "gold" }, { ...item, finish: undefined }, { ...item, designCode: "OTHER" }];
+    const bad = [{ ...item, slug: "no-such-kit" }, { ...item, material: "gold" }, { ...item, finish: undefined }, { ...item, designCode: "OTHER" }, { ...item, catalogId: 2 }];
     expect(await quoteCart(bad, "he")).toEqual([]);
   });
 

@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[category]
     image: "brand",
     description,
     english: hasEnglish(category.name, brand.name, brand.description),
-    noindex: !kits.some((kit) => !kit.isSample),
+    noindex: !kits.some((kit) => !kit.isSample && !kit.general),
   });
 }
 
@@ -74,7 +74,7 @@ export default async function BrandPage({ params }: PageProps<"/[lang]/[category
           href: localePath(lang, `${path}/${m.slug}`),
           image: modelPhoto(m.id),
           years: formatYears(m, t.kit.present),
-          count: realKitCount(kits.filter((kit) => kit.modelId === m.id), lang),
+          count: realKitCount(kits.filter((kit) => kit.modelIds.includes(m.id)), lang),
         })),
       }}
       subject={{ name: tr(brand.name, lang) }}

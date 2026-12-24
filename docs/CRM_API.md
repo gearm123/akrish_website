@@ -54,7 +54,12 @@ All kits on sale. The site caches the answer for 5 minutes. Categories, vehicle 
 | Field of `kits[]` | Type | Notes |
 | --- | --- | --- |
 | `id`, `slug` | string | Unique. `slug` is the page address: `a-z`, `0-9`, `-`. |
-| `categoryId`, `modelId?` | string | No `modelId` for products not made for one vehicle. |
+| `categoryId` | string | |
+| `catalogId?` | integer | The product's number in the CRM. Designs of one product share it. The website sends it back in quotes and orders. |
+| `modelIds` | string[] | Every model the product is listed under. Empty for products not made for a vehicle. |
+| `general?` | boolean | `true` when the product is for a whole category or brand: no model is named as its own. |
+| `years?` | `[from, to?][]` | Model years the product fits; without `to` it is still sold. Left out, the models' years count. |
+| `addsTo?` | integer[] | `catalogId`s of the products this is an optional extra for. It is also sold alone. |
 | `name`, `description`, `seoTitle`, `seoDescription` | `{ he, en? }` | Without `en` the English page is not indexed. |
 | `designCode` | string | Unique. |
 | `variants` | object[] | The ways the kit is sold: `{ color, coverage?, image, price? }`. `color` is a colour id, `coverage` is `full` or `partial` (left out when there is no choice), `image` is that variant's picture, `price` its price. The first is the default. Empty for a product without colours. |
@@ -71,7 +76,7 @@ Request: `GET /v1/catalog`
 {
   "kits": [
     {
-      "id": "kit-101", "slug": "akr-101", "categoryId": "atv", "modelId": "yfz-450r",
+      "id": "kit-101", "slug": "akr-101", "categoryId": "atv", "catalogId": 101, "modelIds": ["yfz-450r"],
       "name": { "he": "ערכת להב", "en": "Blade kit" },
       "description": { "he": "תיאור", "en": "Description" },
       "seoTitle": { "he": "ערכת להב | AKRISH", "en": "Blade kit | AKRISH" },
@@ -96,10 +101,10 @@ Errors: 401, 500.
 
 The only source of cart and order prices.
 
-Request: `items` (1 to 50), each `{ slug, designCode, color?, coverage?, material?, finish?, year?, colorChange?, lettering?, quantity (1-99) }`. `year` is the vehicle's model year; `colorChange` (up to 200 characters) and `lettering` (logo, name or number, up to 100) are plain text from the customer.
+Request: `items` (1 to 50), each `{ slug, designCode, catalogId?, color?, coverage?, material?, finish?, year?, colorChange?, lettering?, quantity (1-99) }`. `year` is the vehicle's model year; `colorChange` (up to 200 characters) and `lettering` (logo, name or number, up to 100) are plain text from the customer.
 
 ```json
-{ "items": [{ "slug": "akr-101", "designCode": "AKR-101", "color": "red", "coverage": "full", "material": "white", "finish": "gloss", "quantity": 2 }] }
+{ "items": [{ "slug": "akr-101", "designCode": "AKR-101", "catalogId": 101, "color": "red", "coverage": "full", "material": "white", "finish": "gloss", "quantity": 2 }] }
 ```
 
 Response: one line per item sold. Leave out items that are not sold.
@@ -172,7 +177,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
 | --- | --- |
 | `idempotencyKey`, `language` | |
 | `customer` | `{ name (2-80), phone (9-15 digits), email }` |
-| `items[]` | `{ slug, kitName, designCode, vehicle?, color?, coverage?, image?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `coverage`, `material`, `finish` are `{ id, name }`; `image` is the picture of the chosen colour and coverage, a path on the website (`/images/...`); `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`; `price` as in a quote. Names are in the order's language. |
+| `items[]` | `{ slug, kitName, designCode, catalogId?, vehicle?, color?, coverage?, image?, material?, finish?, year?, colorChange?, lettering?, quantity, price? }`. `colorChange` and `lettering` are plain text: escape them wherever they are shown. `color`, `coverage`, `material`, `finish` are `{ id, name }`; `image` is the picture of the chosen colour and coverage, a path on the website (`/images/...`); `vehicle` is `{ categoryId, category, brandId?, brand?, modelId?, model? }`, without a model (or brand) for a product that is for several; `price` as in a quote. Names are in the order's language. |
 | `price` | `{ currency, subtotal, unpricedCount, deliveryFee? }`. The website sends no `deliveryFee`; the CRM sets it. |
 | `delivery` | `{ method, address?, slotId? }`. `method`: `pickup`, `shipping`, `shop-install`, `home-install`. `address` `{ street, city, postalCode? }` is required for `shipping` and `home-install`. |
 | `paymentMethod` | `card` or `bit`: what the customer chose. Test mode only: the website takes no card details, calls no payment provider and charges nothing. |
@@ -189,7 +194,7 @@ Header: `Idempotency-Key: <16-80 letters, digits or ->` (also in the body as `id
   "customer": { "name": "ישראל ישראלי", "phone": "050-000-0000", "email": "customer@example.com" },
   "items": [
     {
-      "slug": "akr-101", "kitName": "ערכת להב", "designCode": "AKR-101",
+      "slug": "akr-101", "kitName": "ערכת להב", "designCode": "AKR-101", "catalogId": 101,
       "vehicle": { "categoryId": "atv", "category": "טרקטורונים", "brandId": "yamaha", "brand": "Yamaha", "modelId": "yfz-450r", "model": "YFZ 450R" },
       "color": { "id": "red", "name": "אדום" },
       "coverage": { "id": "full", "name": "מלא" },

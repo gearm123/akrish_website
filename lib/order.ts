@@ -21,18 +21,22 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
       // Never order something other than what the visitor saw.
       if (!found || !quoted) throw new CrmError("conflict", `${item.designCode} is no longer offered`, 409);
       const { kit, category, brand, model, variant, color, chosenMaterial, chosenFinish } = found;
-      const vehicle: Vehicle | undefined = model && {
-        categoryId: category.id,
-        category: tr(category.name, language),
-        brandId: brand?.id,
-        brand: brand && tr(brand.name, language),
-        modelId: model.id,
-        model: model.wholeBrand ? undefined : tr(model.name, language),
-      };
+      // A product for several models names what they share.
+      const vehicle: Vehicle | undefined = kit.modelIds.length
+        ? {
+            categoryId: category.id,
+            category: tr(category.name, language),
+            brandId: brand?.id,
+            brand: brand && tr(brand.name, language),
+            modelId: model?.id,
+            model: model && !model.wholeBrand ? tr(model.name, language) : undefined,
+          }
+        : undefined;
       return {
         slug: kit.slug,
         kitName: tr(kit.name, language),
         designCode: kit.designCode,
+        catalogId: kit.catalogId,
         vehicle,
         color: named(color),
         coverage: variant?.coverage && { id: variant.coverage, name: getDictionary(language).product.coverages[variant.coverage] },

@@ -9,13 +9,20 @@ const money = num({ min: 0, max: 10_000_000 });
 const quantity = num({ min: 1, max: 99, int: true });
 const date = text({ pattern: /^\d{4}-\d{2}-\d{2}$/ });
 const dateTime = text({ max: 40, pattern: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/ });
+const catalogId = num({ min: 1, int: true });
+/** [from] is still sold; [from, to] is closed. */
+const yearRange = list(num({ min: 1950, max: 2100, int: true }), { min: 1, max: 2 }) as Schema<[from: number, to?: number]>;
 const localized = object({ he: text({ max: 2000 }), en: optional(text({ max: 2000 })) });
 
 export const catalogKitSchema = object({
   id,
   slug: text({ max: 100, pattern: /^[a-z0-9-]+$/ }),
   categoryId: id,
-  modelId: optional(id),
+  catalogId: optional(catalogId),
+  modelIds: list(id, { max: 100 }),
+  general: optional(bool),
+  years: optional(list(yearRange, { max: 20 })),
+  addsTo: optional(list(catalogId, { max: 50 })),
   name: localized,
   description: localized,
   seoTitle: localized,
@@ -64,6 +71,7 @@ export type Referrer = Infer<typeof referrerSchema>;
 export const cartChoiceSchema = object({
   slug: id,
   designCode: id,
+  catalogId: optional(catalogId),
   color: optional(id),
   coverage: optional(oneOf(coverages)),
   material: optional(id),
@@ -94,6 +102,7 @@ export const orderItemSchema = object({
   slug: id,
   kitName: text({ max: 300 }),
   designCode: id,
+  catalogId: optional(catalogId),
   vehicle: optional(vehicleSchema),
   color: optional(namedChoice),
   coverage: optional(namedChoice),

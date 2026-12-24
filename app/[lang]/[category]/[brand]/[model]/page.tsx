@@ -65,7 +65,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
     image: "model",
     description,
     english: hasEnglish(category.name, brand.name, model.name, model.description),
-    noindex: !kits.some((kit) => !kit.isSample),
+    noindex: !kits.some((kit) => !kit.isSample && !kit.general),
   });
 }
 

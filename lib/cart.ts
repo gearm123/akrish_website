@@ -4,6 +4,8 @@ import { coverages, type Coverage } from "./types";
 export type CartItem = {
   slug: string;
   designCode: string;
+  /** The product's number in the CRM. */
+  catalogId?: number;
   color?: string;
   coverage?: Coverage;
   material?: string;
@@ -75,6 +77,7 @@ export function toItems(value: unknown): CartItem[] {
     return addItem(items, {
       slug,
       designCode,
+      catalogId: Number.isInteger(entry.catalogId) && entry.catalogId > 0 ? entry.catalogId : undefined,
       color: text(entry.color),
       coverage: coverages.find((c) => c === entry.coverage),
       material: text(entry.material),

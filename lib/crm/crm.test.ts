@@ -15,7 +15,7 @@ const checkout: Checkout = {
   idempotencyKey: "0123456789abcdef0123456789abcdef",
   language: "en",
   customer: { name: "Test Person", phone: "050-123-4567", email: "test@example.com" },
-  items: [{ slug: kit.slug, designCode: kit.designCode, color: kit.variants[0].color, coverage: kit.variants[0].coverage, material: "white", finish: "gloss", quantity: 2 }],
+  items: [{ slug: kit.slug, designCode: kit.designCode, catalogId: kit.catalogId, color: kit.variants[0].color, coverage: kit.variants[0].coverage, material: "white", finish: "gloss", quantity: 2 }],
   delivery: { method: "pickup" },
   paymentMethod: "bit",
   photos: [photo("front"), photo("rear")],
@@ -75,7 +75,7 @@ describe("mock CRM", () => {
   it("takes a full snapshot order and returns the same id for the same key", async () => {
     const order = await buildOrder(checkout);
     expect(parse(orderSchema, order)).toEqual(order);
-    expect(order.items[0]).toMatchObject({ designCode: kit.designCode, kitName: kit.name.en, quantity: 2, material: { id: "white", name: "White" } });
+    expect(order.items[0]).toMatchObject({ designCode: kit.designCode, catalogId: 1, kitName: kit.name.en, quantity: 2, material: { id: "white", name: "White" } });
     expect(order.items[0].price).toMatchObject({ basePrice: kit.price, total: kit.price! * 2 });
     expect(order.items[0].vehicle?.model).toBeTruthy();
     expect(order.price.subtotal).toBe(kit.price! * 2);

@@ -17,7 +17,7 @@ export async function kitPhoto(kit: Kit, { exact = false } = {}): Promise<StockP
 }
 
 /** Whether the photo is of the vehicle the kit is made for, so the model may be named beside it. */
-export const showsModel = (kit: Kit, photo: StockPhoto) => !kit.modelId || photo.shows === kit.modelId;
+export const showsModel = (kit: Kit, photo: StockPhoto) => kit.modelIds.length === 0 || kit.modelIds.includes(photo.shows ?? "");
 
 /** A photo that really is of this model, for its tile and page head. */
 export const modelPhoto = (modelId: string) => tempEntries().find((entry) => entry.shows === modelId)?.src;

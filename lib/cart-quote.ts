@@ -1,6 +1,6 @@
 /** Turns what a visitor chose into names, photos and CRM prices. Server only. */
 import { itemKey, toItems, type CartItem } from "./cart";
-import { getKitColors, getKitDetails, modelYears } from "./catalog";
+import { getKitColors, getKitDetails } from "./catalog";
 import { getCrm } from "./crm";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { kitPhoto } from "./stock";
@@ -21,6 +21,7 @@ export type CartDetails = {
 export async function resolveItem(item: CartItem) {
   const details = await getKitDetails(item.slug);
   if (!details || details.kit.designCode !== item.designCode) return;
+  if (item.catalogId && item.catalogId !== details.kit.catalogId) return;
   const variant = matchVariant(details.kit.variants, item.color, item.coverage);
   if (details.kit.variants.length ? !variant : item.color || item.coverage) return;
   const colors = await getKitColors();
@@ -29,7 +30,7 @@ export async function resolveItem(item: CartItem) {
   if (details.materials.length ? !material : item.material) return;
   if (details.finishes.length ? !finish : item.finish) return;
   // A year is optional, but has to be one the vehicle was sold in.
-  if (item.year && !(details.model && modelYears(details.model).includes(item.year))) return;
+  if (item.year && !details.years.includes(item.year)) return;
   const color = colors.find((c) => c.id === variant?.color);
   return { ...details, variant, color, chosenMaterial: material, chosenFinish: finish };
 }

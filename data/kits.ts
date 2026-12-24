@@ -1,8 +1,10 @@
-import { coverages, type Kit, type KitStyle, type KitVariant, type Localized } from "@/lib/types";
+import type { Kit, KitStyle, KitVariant, Localized } from "@/lib/types";
 import { lamed } from "@/lib/hebrew";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
 import imported from "./imported-kits.json";
 import { colors } from "./options";
+import { dirtBikes, productBrands, productCategories, productModels } from "./product-models";
+import products from "./products.json";
 import { brands, models } from "./vehicles";
 
 /** Written by scripts/import-kits.mjs. */
@@ -22,9 +24,10 @@ const aliasLine = (modelId?: string) => {
   return alias ? ` מתאים לאופנוע ים של ${alias}.` : "";
 };
 
+/** `modelId` when the design is drawn for one model. */
 const fitting = (name: Localized, modelId?: string): Localized => ({
-  he: `${name.he}: עוצבה לפי הדגם, וייתכנו הבדלים קטנים בהתאמה. כולל למינציה והוראות התקנה.${aliasLine(modelId)}`,
-  en: `${name.en}: designed for this model; small differences in fit are possible. Comes with lamination and fitting instructions.`,
+  he: `${name.he}: ${modelId ? "עוצבה לפי הדגם, וייתכנו הבדלים קטנים בהתאמה. " : ""}כולל למינציה והוראות התקנה.${aliasLine(modelId)}`,
+  en: `${name.en}: ${modelId ? "designed for this model; small differences in fit are possible. " : ""}Comes with lamination and fitting instructions.`,
 });
 
 /** `extra` tells apart kits whose names are alike; each language gets what fits in 155 characters. */
@@ -55,58 +58,7 @@ const modelName = (id: string) => {
   return { he: full(model.name.he), en: full(model.name.en!) };
 };
 
-// SAMPLE KITS: names, design codes and prices are made up. Remove before going live.
-type VehicleSample = [modelId: string, he: string, en: string, colorGroup: string, style: KitStyle, price: number];
-
-const vehicleSamples: VehicleSample[] = [
-  ["maverick-x3", "להב", "Blade", "red", "regular", 2390],
-  ["maverick-x3", "קניון", "Canyon", "blue", "carbon", 2150],
-  ["maverick-x3", "צל", "Shadow", "black", "oem", 1980],
-  ["rzr-pro", "סערה", "Storm", "orange", "regular", 1890],
-  ["rzr-pro", "דיונה", "Dune", "yellow", "special", 2150],
-  ["wildcat-xx", "רכס", "Ridge", "green", "regular", 1790],
-  ["krx-1000", "צפע", "Viper", "green", "carbon", 1850],
-  ["yfz-450r", "טופר", "Claw", "blue", "oem", 990],
-  ["yfz-450r", "גחלת", "Ember", "red", "regular", 940],
-  ["yfz-450r", "צור", "Flint", "gray", "partial", 590],
-  ["raptor-700", "שביל", "Trail", "yellow", "regular", 1090],
-  ["raptor-700", "בז", "Falcon", "white", "special", 1190],
-  ["tr300", "נווד", "Nomad", "orange", "regular", 890],
-  ["zx-10", "שיא", "Apex", "green", "oem", 890],
-  ["zx-10", "אשד", "Rapid", "black", "carbon", 950],
-  ["mt-07", "לילה", "Night", "blue", "regular", 790],
-  ["mt-07", "רעש", "Quake", "purple", "special", 850],
-  ["tmax", "אורבן", "Urban", "gray", "regular", 690],
-  ["xmax", "מיראז'", "Mirage", "black", "partial", 450],
-  ["spark", "גל", "Wave", "blue", "regular", 990],
-  ["spark", "קצף", "Foam", "pink", "special", 1090],
-  ["vx", "גאות", "Tide", "red", "oem", 1150],
-];
-
-type ProductSample = [categoryId: string, he: string, en: string, colorGroup: string, price: number, isCustomMade: boolean, hasOptions: boolean];
-
-const productSamples: ProductSample[] = [
-  ["kids", "סט מדבקות כוכב לטרקטורון ילדים", "Star decal set for a kids ATV", "pink", 390, false, true],
-  ["kids", "סט מדבקות ברק לאופנוע ילדים", "Lightning decal set for a kids dirt bike", "green", 350, false, true],
-  ["e-scooters", "סט מדבקות קווי עיר לקורקינט", "City lines e-scooter decal set", "blue", 290, false, true],
-  ["e-scooters", "סט מדבקות ניאון לקורקינט", "Neon e-scooter decal set", "green", 320, false, true],
-  ["vehicle-branding", "סט מדבקות מיתוג לרכב מסחרי", "Commercial van branding decal set", "blue", 2400, true, true],
-  ["vehicle-branding", "סט מדבקות מיתוג לצי רכבים", "Fleet branding decal set", "red", 5200, true, true],
-  ["boat-mats", "שטיח סיפון דמוי טיק", "Teak-look deck mat", "orange", 1450, true, false],
-  ["boat-mats", "שטיח למשטח הרחצה", "Swim platform mat", "blue", 890, true, false],
-  ["accessories", "ערכת כלים להתקנה", "Fitting tool set", "yellow", 120, false, false],
-  ["accessories", "תרסיס ניקוי למדבקות", "Decal cleaning spray", "blue", 60, false, false],
-  // Added at the end so earlier design codes and URLs stay the same.
-  ["scooters", "סט מדבקות רחוב לקטנוע", "Street scooter decal set", "red", 650, false, true],
-  ["scooters", "סט מדבקות פסים לקטנוע", "Stripe scooter decal set", "green", 590, false, true],
-  ["e-scooters", "סט מדבקות פחמן לקורקינט", "Carbon e-scooter decal set", "orange", 340, false, true],
-  ["e-scooters", "סט מדבקות גרפיטי לקורקינט", "Graffiti e-scooter decal set", "yellow", 310, false, true],
-  ["kids", "סט מדבקות מרוץ לקארט ילדים", "Race decal set for a kids go-kart", "red", 380, false, true],
-  ["kids", "סט מדבקות חלל לטרקטורון ילדים", "Space decal set for a kids ATV", "blue", 390, false, true],
-  ["jet-skis", "סט מדבקות אדוה לאופנוע ים", "Ripple jet ski decal set", "green", 990, false, true],
-];
-
-/** Products the business sells. No price or photo yet: price on request, and a plain box for the picture. */
+/** Accessories and mats the business sells beside the CRM export. No price or photo yet. */
 const realProducts: [designCode: string, categoryId: string, he: string, en: string][] = [
   ["MAT-JETSKI", "boat-mats", "שטיחים לאופנוע ים", "Jet ski mats"],
   ["ACC-X3-ROOF", "accessories", "גג ל-Maverick X3", "Maverick X3 roof"],
@@ -116,80 +68,111 @@ const realProducts: [designCode: string, categoryId: string, he: string, en: str
 
 type Draft = Omit<Kit, "id" | "slug" | "isFeatured" | "createdAt"> & { createdAt?: string };
 
-const placeholderImage = (colorGroup: string) =>
-  `/images/kit-${["red", "blue", "green", "orange", "yellow"].includes(colorGroup) ? colorGroup : "blue"}.jpg`;
+/** Where a product of the customer's catalog is listed. */
+function placeOf({ category, models: names }: (typeof products)[number]) {
+  const categoryId = productCategories[category] ?? category;
+  const inCategory = models.filter((m) => m.categoryId === categoryId);
+  // No vehicle named: the whole category, which among motorcycles means dirt or street.
+  if (names.length === 0) {
+    const all = category === "dirt-bikes" || category === "street-bikes" ? inCategory.filter((m) => dirtBikes.has(m.id) === (category === "dirt-bikes")) : inCategory;
+    return { categoryId, modelIds: all.map((m) => m.id), general: true };
+  }
+  let general = false;
+  const ids = names.flatMap((name) => {
+    const brandId = productBrands[name];
+    general ||= Boolean(brandId);
+    const found = brandId ? inCategory.filter((m) => m.brandId === brandId).map((m) => m.id) : (productModels[name] ?? []);
+    if (found.length === 0 || found.some((id) => !inCategory.some((m) => m.id === id))) throw new Error(`No model in ${categoryId} for "${name}"`);
+    return found;
+  });
+  return { categoryId, modelIds: [...new Set(ids)], general };
+}
 
-const sample = (n: number) => ({
-  designCode: `SAMPLE-${String(n).padStart(3, "0")}`,
-  isSample: true,
-});
+/** "Name (2012–2018)", which tells apart sets of the same model. */
+function productName({ nameHe, nameEn, yearFrom, yearTo }: (typeof products)[number]): Localized {
+  if (!yearFrom || nameEn.includes(String(yearFrom))) return { he: nameHe, en: nameEn };
+  const range = yearTo ? `${yearFrom}–${yearTo}` : undefined;
+  return { he: `${nameHe} (${range ?? `משנת ${yearFrom}`})`, en: `${nameEn} (${range ?? `${yearFrom} on`})` };
+}
+
+/** Page titles stop at 60 characters. The end tells sets apart, so the middle gives way. */
+const shortTitle = (name: string) => (name.length <= 60 ? pageTitle(name) : `${name.slice(0, 36).replace(/\s+\S*$/, "")}… ${name.slice(-22).replace(/^\S*\s+/, "")}`);
+
+const decal = new Set(["set", "oem", "addon", "part", "bundle"]);
+
+function fromProduct(product: (typeof products)[number]): Draft {
+  const { id, type, priceIls } = product;
+  const price = priceIls ?? undefined;
+  const designCode = `AKR-${id}`;
+  const name = productName(product);
+  const place = placeOf(product);
+  const own = !place.general && place.modelIds.length === 1 ? place.modelIds[0] : undefined;
+  const isDecal = decal.has(type);
+  return {
+    ...place,
+    catalogId: id,
+    designCode,
+    isSample: false,
+    ...("yearFrom" in product && product.yearFrom ? { years: [(product.yearTo ? [product.yearFrom, product.yearTo] : [product.yearFrom]) as [number, number?]] } : {}),
+    ...("addsTo" in product ? { addsTo: product.addsTo } : {}),
+    name,
+    description: type === "set" || type === "oem" ? fitting(name, own) : { he: `${name.he}. לפרטים ולהתאמה דברו איתנו.`, en: `${name.en}. Contact us for details and fit.` },
+    seoTitle: { he: shortTitle(name.he), en: shortTitle(name.en!) },
+    seoDescription: {
+      he: fitDescription(`${name.he}.`, price === undefined ? "מחיר לפי הצעה." : `מחיר: ${price} ₪ כולל מע״מ.`, "לפרטים, להתאמה ולהזמנה שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח.", "אספקה תוך 1-4 ימי עסקים.", `קוד ${designCode}.`, "מבית AKRISH."),
+      en: fitDescription(`${name.en}.`, price === undefined ? "Price on request." : `Price: ${price} ILS including VAT.`, "For details, fit and ordering, message us on WhatsApp.", "Pickup or shipping.", "Supply in 1-4 business days.", `Code ${designCode}.`, "By AKRISH."),
+    },
+    variants: [],
+    style: type === "oem" ? "oem" : type === "set" ? "regular" : undefined,
+    flatImage: "",
+    installedPhotos: [],
+    price,
+    isCustomMade: false,
+    materialIds: isDecal ? vehicleMaterials : [],
+    finishIds: isDecal ? vehicleFinishes : [],
+    createdAt: "2026-12-24",
+  };
+}
 
 /**
- * The two demo designs, drawn on one vehicle by scripts/demo-kits/render.py, in four
- * two-colour versions and two coverages each. Prices are samples.
+ * Product 1 is sold in two designs. Their pictures are still demo ones, drawn on one vehicle
+ * by scripts/demo-kits/render.py, so they stay marked as samples; the price is the real one.
  */
-const demoPrices: Record<string, Record<(typeof coverages)[number], number>> = {
-  "SAMPLE-001": { full: 2390, partial: 1590 },
-  "SAMPLE-002": { full: 2150, partial: 1390 },
-};
-/** "<body>-<accent>", the default first. render.py draws the same list. */
-const demoColors: Record<string, string[]> = {
-  "SAMPLE-001": ["black-red", "white-blue", "black-green", "sand-black", "gray-orange", "blue-white", "green-yellow", "red-black"],
-  "SAMPLE-002": ["white-blue", "black-yellow", "sand-red", "blue-white", "gray-orange", "green-black", "white-red", "black-green"],
-};
+const demoDesigns: { designCode: string; he: string; en: string; colorGroup: string; style: KitStyle; colors: string[] }[] = [
+  // "<body>-<accent>", the default first. render.py draws the same list.
+  { designCode: "SAMPLE-001", he: "להב", en: "Blade", colorGroup: "red", style: "regular", colors: ["black-red", "white-blue", "black-green", "sand-black", "gray-orange", "blue-white", "green-yellow", "red-black"] },
+  { designCode: "SAMPLE-002", he: "קניון", en: "Canyon", colorGroup: "blue", style: "carbon", colors: ["white-blue", "black-yellow", "sand-red", "blue-white", "gray-orange", "green-black", "white-red", "black-green"] },
+];
+const designed = products.find((p) => p.id === 1)!;
 
-const demoVariants = (code: string): KitVariant[] | undefined =>
-  demoColors[code]?.flatMap((color) =>
-    coverages.map((coverage) => ({ color, coverage, image: `/images/demo/${code}_${color}_${coverage}.webp`, price: demoPrices[code][coverage] })),
-  );
-
-const fromVehicles: Draft[] = vehicleSamples.map(([modelId, he, en, colorGroup, style, price], i) => {
-  const name = { he: `סט מדבקות ${he} ${lamed(modelName(modelId).he)}`, en: `${en} decal set for ${modelName(modelId).en}` };
-  const { designCode } = sample(i + 1);
-  // SAMPLE-021 (Sea-Doo) has no confirmed photo, so it shows the plain tile.
-  const flat = designCode === "SAMPLE-021" ? "" : placeholderImage(colorGroup);
-  const variants = demoVariants(designCode) ?? [{ color: colorGroup, image: flat, price }];
+const fromDesigns: Draft[] = demoDesigns.map(({ designCode, he, en, style, colors: versions }) => {
+  const { categoryId, modelIds } = placeOf(designed);
+  const name = { he: `סט מדבקות ${he} ${lamed(modelName(modelIds[0]).he)}`, en: `${en} decal set for ${modelName(modelIds[0]).en}` };
+  const price = designed.priceIls!;
+  const variants: KitVariant[] = versions.map((color) => ({ color, image: `/images/demo/${designCode}_${color}_full.webp`, price }));
   return {
-    ...sample(i + 1),
-    modelId,
-    categoryId: modelById(modelId).categoryId,
+    catalogId: designed.id,
+    designCode,
+    isSample: true,
+    categoryId,
+    modelIds,
     name,
-    description: fitting(name, modelId),
-    ...setSeo(name, variants.length > 1 ? undefined : colorGroup, designCode),
+    description: fitting(name, modelIds[0]),
+    ...setSeo(name, undefined, designCode),
     variants,
     style,
     flatImage: variants[0].image,
-    installedPhotos: ["/images/vehicle.jpg", "/images/banner.jpg"],
-    price: variants[0].price,
-    isCustomMade: i % 5 === 1,
+    installedPhotos: [],
+    price,
+    isCustomMade: false,
     materialIds: vehicleMaterials,
     finishIds: vehicleFinishes,
+    createdAt: "2026-12-24",
   };
 });
 
-const fromProducts: Draft[] = productSamples.map(([categoryId, he, en, colorGroup, price, isCustomMade, hasOptions], i) => ({
-  ...sample(vehicleSamples.length + i + 1),
-  categoryId,
-  name: { he, en },
-  // Nothing more is known about a made-up product than what can be chosen for it.
-  description: hasOptions
-    ? { he: `${he}: אפשר לבקש שינוי צבעים, ולהוסיף לוגו, שם או מספר.`, en: `${en}: ask for colour changes, and add a logo, name or number.` }
-    : { he: `${he}: לפרטים דברו איתנו.`, en: `${en}: contact us for details.` },
-  ...(hasOptions
-    ? setSeo({ he, en }, colorGroup, sample(vehicleSamples.length + i + 1).designCode)
-    : seo(
-        { he, en },
-        [`צבע ${colorName(colorGroup).he}.`, "מוצר לדוגמה מהקטלוג של AKRISH.", "לפרטים, להתאמה ולמחיר שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח."],
-        [`Colour: ${colorName(colorGroup).en!.toLowerCase()}.`, "A sample product in the AKRISH catalogue.", "For details, fit and price, message us on WhatsApp.", "Pickup or shipping."],
-      )),
-  variants: [{ color: colorGroup, image: placeholderImage(colorGroup), price }],
-  flatImage: placeholderImage(colorGroup),
-  installedPhotos: [],
-  price,
-  isCustomMade,
-  materialIds: hasOptions ? vehicleMaterials : [],
-  finishIds: hasOptions ? ["gloss", "matte"] : [],
-}));
+// A product for particular vehicles comes before one for a whole category or brand.
+const fromCatalog = products.filter((p) => p.id !== designed.id).map(fromProduct).sort((a, b) => Number(a.general) - Number(b.general));
 
 const { kits: importedKits, installed } = imported as Imported;
 
@@ -202,7 +185,7 @@ const fromImport: Draft[] = importedKits.map((entry) => {
   return {
     designCode: entry.designCode,
     isSample: false,
-    modelId: entry.model,
+    modelIds: entry.model ? [entry.model] : [],
     categoryId: entry.model ? modelById(entry.model).categoryId : entry.category!,
     name,
     description: fitting(name, entry.model),
@@ -220,13 +203,11 @@ const fromImport: Draft[] = importedKits.map((entry) => {
   };
 });
 
-/** Sample kits shown on the home page. */
-const featured = new Set([1, 4, 8, 14, 16, 18, 20, 23, 25].map((n) => sample(n).designCode));
-
 const fromReal: Draft[] = realProducts.map(([designCode, categoryId, he, en]) => ({
   designCode,
   isSample: false,
   categoryId,
+  modelIds: [],
   name: { he, en },
   description: { he: `${he}. לפרטים ולמחיר דברו איתנו.`, en: `${en}. Contact us for details and a price.` },
   ...seo(
@@ -243,10 +224,10 @@ const fromReal: Draft[] = realProducts.map(([designCode, categoryId, he, en]) =>
   createdAt: "2026-12-22",
 }));
 
-export const kits: Kit[] = [...fromVehicles, ...fromProducts, ...fromImport, ...fromReal].map((kit, index) => ({
+export const kits: Kit[] = [...fromDesigns, ...fromCatalog, ...fromImport, ...fromReal].map((kit) => ({
   ...kit,
   id: kitSlug(kit.designCode),
   slug: kitSlug(kit.designCode),
-  isFeatured: featured.has(kit.designCode),
-  createdAt: kit.createdAt ?? new Date(Date.UTC(2026, 0, 1 + index * 7)).toISOString().slice(0, 10),
+  isFeatured: kit.catalogId === designed.id,
+  createdAt: kit.createdAt ?? "2026-12-24",
 }));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { kits } from "@/data/kits";
 import { categoryContent, modelContent } from "@/data/seo-content";
+import { models } from "@/data/vehicles";
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 const langs = ["he", "en"] as const;
@@ -17,10 +17,11 @@ describe("search wording", () => {
     }
   });
 
-  it("gives every model with kits 80-150 words", () => {
-    for (const id of new Set(kits.flatMap((kit) => kit.modelId ?? []))) {
+  it("gives each model text 80-150 words", () => {
+    for (const id of Object.keys(modelContent)) {
+      expect(models.map((m) => m.id)).toContain(id);
       for (const lang of langs) {
-        const n = words(modelContent[id]?.[lang] ?? "");
+        const n = words(modelContent[id][lang]);
         expect(n, `${id} ${lang}`).toBeGreaterThanOrEqual(80);
         expect(n, `${id} ${lang}`).toBeLessThanOrEqual(150);
       }

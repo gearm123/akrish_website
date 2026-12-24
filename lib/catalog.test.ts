@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { kits } from "@/data/kits";
 import { models } from "@/data/vehicles";
-import { formatYears, getKits, getNeighbourKits, getRelatedKits, modelYears, searchCatalog } from "./catalog";
+import { formatYears, getKits, getNeighbourKits, getRelatedKits, kitYears, modelYears, searchCatalog } from "./catalog";
 import { getNavTree } from "./view";
 
 describe("catalog", () => {
@@ -14,24 +14,24 @@ describe("catalog", () => {
   });
 
   it("finds a kit by its design code, with or without punctuation", async () => {
-    for (const query of ["SAMPLE-008", "sample008"]) {
-      expect((await searchCatalog(query)).kits.map((k) => k.designCode)).toEqual(["SAMPLE-008"]);
+    for (const query of ["AKR-289", "akr289"]) {
+      expect((await searchCatalog(query)).kits.map((k) => k.designCode)).toEqual(["AKR-289"]);
     }
   });
 
   it("relates the same model first, and steps through its designs", async () => {
     const [first, second] = await getRelatedKits("sample-001", 2);
-    expect([first.modelId, second.modelId]).toEqual(["maverick-x3", "maverick-x3"]);
+    expect([first.modelIds, second.modelIds]).toEqual([["maverick-x3"], ["maverick-x3"]]);
     const around = (await getNeighbourKits("sample-001"))!;
     expect((await getNeighbourKits(around.next.slug))!.previous.slug).toBe("sample-001");
-    expect(around.previous.modelId).toBe("maverick-x3");
+    expect(around.previous.modelIds).toContain("maverick-x3");
   });
 
   it("keeps one-colour links and carts working, and filters by either colour", async () => {
     for (const kit of kits.filter((k) => k.variants.length > 1)) {
       // The four colours sold before the two-colour versions.
       for (const color of ["red", "blue", "green", "orange"]) {
-        expect(matchVariant(kit.variants, color, "partial")?.color.endsWith(`-${color}`)).toBe(true);
+        expect(matchVariant(kit.variants, color)?.color.endsWith(`-${color}`)).toBe(true);
       }
     }
     expect((await getKits({ colorId: "yellow" })).map((k) => k.designCode)).toContain("SAMPLE-001");
@@ -43,12 +43,13 @@ describe("catalog", () => {
     expect(found.every((k) => k.style === "carbon")).toBe(true);
   });
 
-  it("lists every model in the menu, and no made-up kits or their models in the sitemap", async () => {
+  it("lists every model in the menu, and only models with a product of their own in the sitemap", async () => {
     const menu = (await getNavTree("he")).flatMap((c) => c.brands.flatMap((b) => b.models.map((m) => m.href)));
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(menu).toContain("/atv/yamaha/yfz-450b");
     expect(menu).toContain("/electric-atvs/tiger/tiger-12");
-    expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450r"))).toBe(false);
+    expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450r"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/atv/suzuki/ltr"))).toBe(false);
     expect(urls.some((url) => url.includes("/kits/sample-"))).toBe(false);
     expect(urls.some((url) => url.endsWith("/kits/acc-trolley"))).toBe(true);
     expect(urls.some((url) => url.endsWith("/atv"))).toBe(true);
@@ -60,6 +61,7 @@ describe("catalog", () => {
     expect(modelYears(rxt)).not.toContain(2010);
     expect(formatYears(rxt, "now")).toBe("2005–2009, 2011–2017, 2018–2024");
     expect(modelYears(models.find((m) => m.slug === "spark")!)).toEqual([]);
+    expect(kitYears(kits.find((k) => k.catalogId === 46)!)).toEqual([2023, 2022, 2021, 2020, 2019]);
   });
 });
 

@@ -11,10 +11,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if ((await getKits({ categoryId: c.id })).length === 0) continue;
     pages.push({ path: `/${c.slug}`, english: hasEnglish(c.name, c.description, c.seoTitle, c.seoDescription) });
     for (const b of await getBrands(c.id)) {
-      if (!(await getKits({ categoryId: c.id, brandId: b.id })).some((k) => !k.isSample)) continue;
+      if (!(await getKits({ categoryId: c.id, brandId: b.id })).some((k) => !k.isSample && !k.general)) continue;
       pages.push({ path: `/${c.slug}/${b.slug}`, english: hasEnglish(c.name, b.name, b.description) });
       for (const m of await getModels({ categoryId: c.id, brandId: b.id })) {
-        if (!(await getKits({ modelId: m.id })).some((k) => !k.isSample)) continue;
+        if (!(await getKits({ modelId: m.id })).some((k) => !k.isSample && !k.general)) continue;
         pages.push({ path: `/${c.slug}/${b.slug}/${m.slug}`, english: hasEnglish(c.name, b.name, m.name, m.description) });
       }
     }

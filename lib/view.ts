@@ -127,7 +127,7 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
         categoryId: d.category.id,
         href: shown?.href ?? localePath(lang, `/kits/${kit.slug}`),
         name,
-        vehicle: d.brand && d.model ? [tr(d.brand.name, lang), d.model.wholeBrand ? "" : tr(d.model.name, lang)].join(" ").trim() : undefined,
+        vehicle: d.brand && !kit.general ? [tr(d.brand.name, lang), d.model && !d.model.wholeBrand ? tr(d.model.name, lang) : ""].join(" ").trim() : undefined,
         kind: tr(d.category.name, lang),
         price: shown?.price ?? (kit.price === undefined ? t.kit.onRequest : formatPrice(kit.price, lang)),
         badges: [...(kit.isSample ? [t.kit.sample] : []), ...(kit.isCustomMade ? [t.kit.customMade] : [])],

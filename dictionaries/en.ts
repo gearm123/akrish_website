@@ -44,7 +44,7 @@ export const en: Dictionary = {
   },
   preview: {
     title: "See the set on the vehicle",
-    text: "The Canyon set for Maverick X3: pick a colour and coverage and see it on the vehicle.",
+    text: "The Canyon set for Maverick X3: pick a colour and see it on the vehicle.",
     cta: "View the set",
   },
   installBanner: {
@@ -153,7 +153,7 @@ export const en: Dictionary = {
     brandIntro: "{brand} {kind} decals and graphic sets. Choose your model, colour and finish.",
     brandIntroAlias: "{brand} {kind} decals and graphic sets. Choose your model, colour and finish.",
     brandDescription: "{brand} {kind} decals: choose your model, material and finish, ask for colour or logo changes and attach 2 photos.",
-    modelHeading: "{model} decal set",
+    modelHeading: "{model} decals",
     modelIntro: "Decals and graphic sets for the {vehicle}, designed for the model. Small differences in fit are possible.",
     modelIntroAlias: "Decals and graphic sets for the Sea-Doo {model}, designed for the model. Small differences in fit are possible.",
     modelDescription: "A decal set for the {vehicle}, designed for the model: choose material and finish, ask for colours or a logo, add 2 photos.",
@@ -202,7 +202,6 @@ export const en: Dictionary = {
     sampleOnVehicle: "Placeholder photo {number} of {name}",
     designCode: "Design code",
     priceNote: "Base price. The final price depends on the options you choose.",
-    sampleAdditionsNote: "Includes sample additions for the material and finish you chose.",
     supply: "Delivery within 1-4 business days, not including shipping time",
     preview: "Illustration only; colours may vary by screen. On chrome and hologram, white areas look metallic. Glitter is not shown in the preview.",
     previewParts: "Wheel, cage and suspension colours are for illustration only and are not part of the kit.",
@@ -215,6 +214,7 @@ export const en: Dictionary = {
     previousDesign: "Previous design",
     nextDesign: "Next design",
     extras: "Total extras",
+    addExtras: "Add to it",
     shippingTitle: "Shipping and pickup",
     shippingText: "Pickup or shipping. Shipping times depend on the courier company only.",
     share: "Share",
@@ -226,7 +226,7 @@ export const en: Dictionary = {
     fitNote: "Slight differences in size are possible between one vehicle and another or between model years.",
     customiseTitle: "How to customise it",
     customise: {
-      variants: "Pick a colour and coverage from the options above.",
+      variants: "Pick a colour from the options above.",
       colorChange: "Write which colours to change.",
       lettering: "Add a logo, name or number.",
       material: "Choose a material: {list}.",
