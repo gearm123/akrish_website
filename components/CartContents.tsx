@@ -39,7 +39,7 @@ export function LineInfo({ line, quantity, lang, onRequest, onNavigate, children
         {line.image.src ? (
           <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className="object-contain" />
         ) : (
-          <LogoMark className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+          <LogoMark className="absolute top-1/2 left-1/2 w-16 -translate-x-1/2 -translate-y-1/2" />
         )}
       </div>
       <div className="min-w-0 flex-1">

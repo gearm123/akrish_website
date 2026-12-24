@@ -55,13 +55,17 @@ describe("catalog", () => {
     expect(urls.some((url) => url.endsWith("/atv"))).toBe(true);
   });
 
-  it("takes a model's years only from its own products", async () => {
+  it("takes a model's years only from its sets, and only when all of them have years", async () => {
     const dated = await getModels();
     const years = (slug: string) => dated.find((m) => m.slug === slug)!.years;
     expect(years("spark")).toEqual([[2019, 2023]]);
     // FX sets cover 2008–2011, 2012–2018 and 2019 on.
     expect(years("fx")).toEqual([[2008]]);
-    expect(years("maverick-r")).toBeUndefined();
+    // Its wheel decals name a year, which says nothing about the model.
+    expect(years("maverick-x3")).toBeUndefined();
+    expect(kitYears(kits.find((k) => k.catalogId === 100)!, dated).length).toBeGreaterThan(0);
+    // One of its sets has years and two have none.
+    expect(years("rzr-1000-xp")).toBeUndefined();
   });
 
   it("knows years only as ranges, gaps included", () => {

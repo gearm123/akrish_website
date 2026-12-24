@@ -7,7 +7,7 @@ import { addItem } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import type { ItemRow } from "@/lib/view";
 
-type Labels = { addToCart: string; quote: string; vat: string; newTab: string; version: string; chooseVersion: string; versionRequired: string };
+type Labels = { rowNote: string; addToCart: string; quote: string; vat: string; newTab: string; version: string; chooseVersion: string; versionRequired: string };
 
 const button = "label-caps grid min-h-11 cursor-pointer place-items-center rounded-[3px] px-3 text-center text-xs";
 
@@ -82,12 +82,16 @@ function Row({ row, labels }: { row: ItemRow; labels: Labels }) {
 /** Extras and single items: two compact rows across, one on a phone. */
 export function ItemRows({ rows, labels }: { rows: ItemRow[]; labels: Labels }) {
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
-      {rows.map((row) => (
-        <li key={row.slug} className="min-w-0">
-          <Row row={row} labels={labels} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {/* Only a row that is added to the cart in a material and finish. */}
+      {rows.some((row) => row.price && row.material) && <p className="-mt-2 mb-4 text-sm text-muted">{labels.rowNote}</p>}
+      <ul className="grid gap-3 md:grid-cols-2">
+        {rows.map((row) => (
+          <li key={row.slug} className="min-w-0">
+            <Row row={row} labels={labels} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

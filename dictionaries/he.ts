@@ -191,6 +191,7 @@ export const he = {
     apply: "הצגה",
   },
   product: {
+    rowNote: "נוסף לסל בלבן מבריק. לבחירת חומר וגימור אחרים, לחצו על שם הפריט",
     doors: { legend: "דלתות", without: "ללא דלתות", with: "כולל השלמת דלתות" },
     version: "גרסת הכלי",
     chooseVersion: "בחרו את הגרסה של הכלי שלכם",

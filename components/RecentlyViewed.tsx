@@ -67,9 +67,9 @@ export function RecentlyViewed({ current, lang, title, photoSoon }: { current: V
                   <Image src={kit.image} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain" />
                 </span>
               ) : (
-                <span className="relative grid h-24 place-items-center overflow-hidden border border-line bg-white">
-                  <LogoMark className="absolute h-20" />
-                  <span className="relative text-xs text-muted">{photoSoon}</span>
+                <span className="flex h-24 flex-col items-center justify-center gap-2 border border-line bg-white">
+                  <LogoMark className="w-20" />
+                  <span className="text-xs text-muted">{photoSoon}</span>
                 </span>
               )}
               <span className="mt-2 block font-bold group-hover:underline">{tr(kit.name, lang)}</span>

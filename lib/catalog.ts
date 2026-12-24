@@ -28,10 +28,14 @@ function joinYears(ranges: Years): Years {
   return joined;
 }
 
-/** The models with their years, which come only from the products made for them. */
+/**
+ * The models with their years, which come only from their sets and factory-match sets. One set
+ * without years means the model's are not known.
+ */
 function datedModels(kits: Kit[]): Model[] {
   return models.map((model) => {
-    const years = joinYears(kits.filter((kit) => !kit.general && kit.modelIds.includes(model.id)).flatMap((kit) => kit.years ?? []));
+    const sets = kits.filter((kit) => (kit.type === "set" || kit.type === "oem") && !kit.general && kit.modelIds.includes(model.id));
+    const years = sets.every((kit) => kit.years) ? joinYears(sets.flatMap((kit) => kit.years!)) : [];
     return years.length ? { ...model, years } : model;
   });
 }
@@ -66,8 +70,12 @@ export function modelYears(model: Pick<Model, "years">): number[] {
   return [...new Set(years)].sort((a, b) => b - a);
 }
 /** The years a customer can pick for a product: its own, else those of its models. */
-export const kitYears = (kit: Kit, all: Model[] = []): number[] =>
-  kit.years ? modelYears(kit) : kit.general ? [] : [...new Set(modelsOf(kit, all).flatMap(modelYears))].sort((a, b) => b - a);
+export function kitYears(kit: Kit, all: Model[] = []): number[] {
+  if (kit.years) return modelYears(kit);
+  const years = kit.general ? [] : modelsOf(kit, all).map(modelYears);
+  // One model with unknown years, and the others' would wrongly narrow the choice.
+  return years.every((list) => list.length) ? [...new Set(years.flat())].sort((a, b) => b - a) : [];
+}
 /** "2005–2009, 2011–2017", or nothing while unknown. */
 export const formatYears = (model: Pick<Model, "years">, present: string) =>
   model.years?.map(([from, to]) => (from === to ? `${from}` : `${from}–${to ?? present}`)).join(", ");

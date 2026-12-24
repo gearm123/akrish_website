@@ -7,7 +7,7 @@ import { brands, models } from "@/data/vehicles";
 import { getKits } from "./catalog";
 import { localePath, tr } from "./i18n";
 import { placeholderFor, siteLive } from "./seo";
-import { hasPhoto } from "./stock";
+import { photosFirst } from "./stock";
 import { tempImage } from "./temp";
 import type { Lang } from "./types";
 
@@ -47,18 +47,17 @@ export function getRecentWork(lang: Lang, photos: HomeMedia["work"] = homeMedia.
 /**
  * The Blade and Canyon designs, then the main full sets, gathered by vehicle type. The designs'
  * pictures are demo ones, so they step aside once the site is live. `realCount` leaves them out.
- * Only products with a photo are shown.
+ * Four to a type, those with a photo first.
  */
-export async function getFeaturedKits() {
+export async function getFeaturedKits(live = siteLive) {
   const all = await getKits();
   const realCount: Record<string, number> = {};
   for (const kit of all.filter((k) => !k.isSample)) realCount[kit.categoryId] = (realCount[kit.categoryId] ?? 0) + 1;
 
-  const designs = siteLive ? [] : all.filter((kit) => kit.isSample && kit.isFeatured);
+  const designs = live ? [] : all.filter((kit) => kit.isSample && kit.isFeatured);
   const sets = featuredProducts.flatMap((id) => all.find((kit) => kit.catalogId === id) ?? []);
-  const picked = [...designs, ...sets];
-  const photographed = await Promise.all(picked.map(hasPhoto));
-  const pool = picked.filter((_, i) => photographed[i]);
-  const kits = [...new Set(pool.map((kit) => kit.categoryId))].flatMap((id) => pool.filter((kit) => kit.categoryId === id).slice(0, 4));
+  const pool = [...designs, ...sets];
+  const tabs = [...new Set(pool.map((kit) => kit.categoryId))].map(async (id) => (await photosFirst(pool.filter((kit) => kit.categoryId === id))).slice(0, 4));
+  const kits = (await Promise.all(tabs)).flat();
   return { kits, realCount };
 }

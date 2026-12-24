@@ -5,12 +5,21 @@ import { getFeaturedKits, getRecentWork } from "./home";
 import { toKitCards, withStockPhoto } from "./view";
 
 describe("featured kits", () => {
-  it("shows only featured products with a photo, and counts real products only", async () => {
+  it("shows four to a type, photos first, and counts real products only", async () => {
     const { kits, realCount } = await getFeaturedKits();
-    // Only the two demo designs have pictures so far.
-    expect(kits.map((kit) => kit.designCode)).toEqual(["SAMPLE-001", "SAMPLE-002"]);
+    expect(kits.slice(0, 4).map((kit) => kit.designCode)).toEqual(["SAMPLE-001", "SAMPLE-002", "AKR-5", "AKR-2"]);
+    for (const id of ["off-road", "atv", "motorcycles", "jet-skis"]) expect(kits.filter((kit) => kit.categoryId === id), id).toHaveLength(4);
     expect(realCount).toMatchObject({ accessories: 3 });
     expect(realCount["off-road"]).toBeGreaterThan(0);
+  });
+});
+
+describe("featured kits at launch", () => {
+  it("still fills every tab without the demo designs", async () => {
+    const { kits } = await getFeaturedKits(true);
+    expect(kits.some((kit) => kit.isSample)).toBe(false);
+    expect(kits.slice(0, 4).map((kit) => kit.designCode)).toEqual(["AKR-5", "AKR-2", "AKR-4", "AKR-99"]);
+    expect(kits).toHaveLength(16);
   });
 });
 

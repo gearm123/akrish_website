@@ -193,6 +193,7 @@ export const en: Dictionary = {
     apply: "Show",
   },
   product: {
+    rowNote: "Added to the cart in white gloss. For another material or finish, tap the item's name",
     doors: { legend: "Doors", without: "Without doors", with: "With door completion" },
     version: "Vehicle version",
     chooseVersion: "Choose your vehicle's version",
