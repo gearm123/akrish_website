@@ -1,5 +1,5 @@
 /** What the site shows from data/site-media.ts, following the live flag. */
-import { realInstalls, social } from "@/data/site-media";
+import { guideVideo, realInstalls, social } from "@/data/site-media";
 import { toEmbed } from "./embed";
 import { fill, getDictionary, tr } from "./i18n";
 import { tempImage } from "./temp";
@@ -21,6 +21,13 @@ export const socialItems = (): SocialItem[] =>
     .filter((item) => item.href);
 
 export const sameAs = () => (Object.keys(names) as SocialId[]).map(socialUrl).filter((url) => url !== undefined);
+
+/** The install guides' video, if one is set. */
+export function getGuideVideo(lang: Lang) {
+  const embed = toEmbed(guideVideo);
+  const { title, note } = getDictionary(lang).guides.video;
+  return embed && { src: embed.src, tall: embed.tall, title, note };
+}
 
 export function getRealInstallCards(lang: Lang): VideoCard[] {
   const cards = realInstalls.flatMap((video, i) => {

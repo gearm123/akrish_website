@@ -24,7 +24,7 @@ export function toEmbed(value: string): Embed | null {
       (host === "youtu.be"
         ? path.match(/^\/([\w-]{11})\/?$/)?.[1]
         : (path.match(/^\/embed\/([\w-]{11})\/?$/)?.[1] ?? url.searchParams.get("v")?.match(/^[\w-]{11}$/)?.[0]));
-    return id ? { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`, tall: Boolean(short) } : null;
+    return id ? { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`, tall: Boolean(short) } : null;
   }
   if (host === "tiktok.com") {
     const id = path.match(/^\/@[\w.-]+\/video\/(\d+)\/?$/)?.[1];

@@ -3,9 +3,9 @@ import { toEmbed } from "./embed";
 
 describe("toEmbed", () => {
   it.each([
-    ["https://www.youtube.com/watch?v=abcdefghijk&t=3", "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&rel=0", false],
-    ["https://youtu.be/abcdefghijk", "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&rel=0", false],
-    ["https://youtube.com/shorts/abcdefghijk", "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&rel=0", true],
+    ["https://www.youtube.com/watch?v=abcdefghijk&t=3", "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&rel=0&playsinline=1", false],
+    ["https://youtu.be/abcdefghijk", "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&rel=0&playsinline=1", false],
+    ["https://youtube.com/shorts/abcdefghijk", "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&rel=0&playsinline=1", true],
     ["https://www.instagram.com/reel/Abc_1-2/", "https://www.instagram.com/reel/Abc_1-2/embed", true],
   ])("builds a player for %s", (url, src, tall) => {
     expect(toEmbed(url)).toEqual({ src, tall });

@@ -33,6 +33,12 @@ export const realInstalls: RealInstall[] = [
   title: { he, en },
 }));
 
+/**
+ * The video in the install guides (home page card and product pages), a YouTube link.
+ * Not the business's own yet: replace it with theirs. Empty hides it.
+ */
+export const guideVideo: string = "https://www.youtube.com/watch?v=B9uPPTkqSN4";
+
 /** One installation video (TikTok, Instagram or YouTube URL). The home page's install banner shows only once this is set. */
 export const installVideo: string = "";
 

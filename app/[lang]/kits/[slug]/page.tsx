@@ -9,10 +9,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { VideoPopup } from "@/components/VideoPopup";
 import { formatYears, getKitDetails, getKits, getModels, getNeighbourKits, kitYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList } from "@/lib/jsonld";
 import { lamed } from "@/lib/hebrew";
+import { getGuideVideo } from "@/lib/media";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { kitPhoto, realPicture } from "@/lib/stock";
@@ -58,6 +60,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   const initial = { color: one(query.color), coverage: one(query.coverage) };
   const t = getDictionary(lang);
+  const guideVideo = getGuideVideo(lang);
   const name = tr(kit.name, lang);
   // A product for several brands, or a whole category, has neither; a brand without
   // listed models has no model page.
@@ -245,6 +248,11 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
               <>
                 <Fold title={t.product.installTitle}>
                   <p>{t.product.installText}</p>
+                  {guideVideo && (
+                    <VideoPopup video={guideVideo} close={t.guides.close} className="tap mt-3 cursor-pointer font-bold underline">
+                      {guideVideo.title}
+                    </VideoPopup>
+                  )}
                 </Fold>
                 <Fold title={t.materials.title}>
                   <dl className="space-y-2">

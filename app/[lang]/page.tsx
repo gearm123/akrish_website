@@ -17,7 +17,7 @@ import { homeTiles } from "@/data/home-tiles";
 import { getFeaturedKits, homeMedia } from "@/lib/home";
 import { tempImage } from "@/lib/temp";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
-import { getRealInstallCards, sameAs } from "@/lib/media";
+import { getGuideVideo, getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, placeholderFor, siteLive, siteUrl } from "@/lib/seo";
 import { getNavTree, toKitCards } from "@/lib/view";
 
@@ -56,6 +56,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     // The kit's own instructions cover fitting only, the first three.
     note: i < 3 ? t.guides.note : undefined,
   }));
+  const guideVideo = getGuideVideo(lang);
+  // A guide photo as the cover: nothing is fetched from YouTube before a click.
+  const video = guideVideo ? { ...guideVideo, image: tempImage("guide-3") ?? placeholderFor("/images/guide.jpg") } : undefined;
   const realInstalls = getRealInstallCards(lang);
   const stockInstalls = realInstalls.some((card) => card.isStock);
   const profiles = sameAs();
@@ -199,7 +202,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <section id="guides" className="pt-12 pb-10 md:pt-16" aria-labelledby="guides-title">
           <div className="wrap">
             <SectionHeading id="guides-title" eyebrow={t.eyebrows.guides} title={t.guides.title} />
-            <InstallGuides guides={guides} close={t.guides.close} />
+            <InstallGuides guides={guides} close={t.guides.close} video={video} />
           </div>
         </section>
 

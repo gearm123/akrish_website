@@ -88,6 +88,7 @@ export const en: Dictionary = {
       ["Warm the old decal gently, keeping the heat moving.", "Lift a corner and peel slowly, with no knife or metal tool.", "Clean off glue with a product safe for plastic and paint, after testing a hidden corner."],
       ["Let the set dry before use and before washing.", "Wash with water and mild soap, using a soft sponge.", "Keep pressure washers off the edges, and avoid abrasives and solvents."],
     ],
+    video: { title: "How to install a decal kit", note: "Exact instructions for your model come with the kit" },
     close: "Close",
     note: "Full instructions come with the kit.",
   },
