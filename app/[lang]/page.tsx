@@ -10,7 +10,7 @@ import { VideoCards } from "@/components/VideoCards";
 import { InstallGuides } from "@/components/InstallGuides";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories, getKits } from "@/lib/catalog";
-import { address } from "@/data/business";
+import { address, phoneHref } from "@/data/business";
 import { installVideo, social } from "@/data/site-media";
 import { toEmbed } from "@/lib/embed";
 import { homeTiles } from "@/data/home-tiles";
@@ -59,6 +59,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const realInstalls = getRealInstallCards(lang);
   const stockInstalls = realInstalls.some((card) => card.isStock);
   const profiles = sameAs();
+  const logo = `${siteUrl}/images/brand/akrish-logo-full.png`;
 
   // One entry per brand, with its models grouped by vehicle type.
   const finder = new Map<string, FinderBrand>();
@@ -78,7 +79,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription, logo: `${siteUrl}/images/brand/akrish-logo-full.png`, address: { "@type": "PostalAddress", streetAddress: tr(address.street, lang), addressLocality: tr(address.city, lang), postalCode: address.postalCode, addressCountry: address.country }, ...(profiles.length ? { sameAs: profiles } : {}) },
+            { "@type": "Store", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription, telephone: phoneHref.replace("tel:", ""), logo, image: logo, areaServed: { "@type": "Country", name: lang === "he" ? "ישראל" : "Israel" }, address: { "@type": "PostalAddress", streetAddress: tr(address.street, lang), addressLocality: tr(address.city, lang), postalCode: address.postalCode, addressCountry: address.country }, ...(profiles.length ? { sameAs: profiles } : {}) },
             { "@type": "WebSite", name: t.brand, url: absoluteUrl(lang, "/"), inLanguage: lang, publisher: { "@id": `${siteUrl}/#organization` } },
           ],
         }}

@@ -3,11 +3,14 @@ import { lamed } from "@/lib/hebrew";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
 import doorPairs from "./doors.json";
 import imported from "./imported-kits.json";
+import kitSlugs from "./kit-slugs.json";
 import { colors } from "./options";
 import { featuredProducts } from "./featured";
 import { dirtBikes, productBrands, productCategories, productModels, productVersions, wholeVersions } from "./product-models";
 import products from "./products.json";
 import { brands, models } from "./vehicles";
+
+const pinned: Record<string, string> = kitSlugs;
 
 /** Written by scripts/import-kits.mjs. */
 type Imported = {
@@ -17,6 +20,12 @@ type Imported = {
 };
 
 export const kitSlug = (designCode: string) => designCode.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** "Full decal set for Maverick R" and 5: "maverick-r-full-decal-set-5", the vehicle first. */
+function readableSlug(name: string, number: string) {
+  const [, what, vehicle, rest = ""] = /^(.*) for (.*?)((?:,| \().*)?$/.exec(name) ?? [];
+  return kitSlug(`${what ? `${vehicle.replace(/^the /, "")} ${what}${rest}` : name} ${number}`);
+}
 
 const vehicleMaterials = ["white", "chrome", "holographic"];
 const vehicleFinishes = ["gloss", "matte", "glitter-color", "glitter-gold", "glitter-silver"];
@@ -278,7 +287,8 @@ const fromReal: Draft[] = realProducts.map(([designCode, categoryId, he, en]) =>
 export const kits: Kit[] = [...fromDesigns, ...fromCatalog, ...fromImport, ...fromReal].map((kit) => ({
   ...kit,
   id: kitSlug(kit.designCode),
-  slug: kitSlug(kit.designCode),
+  // An address already published stays when a name changes: data/kit-slugs.json.
+  slug: pinned[kitSlug(kit.designCode)] ?? readableSlug(kit.name.en!, String((!kit.isSample && kit.catalogId) || kitSlug(kit.designCode))),
   isFeatured: kit.catalogId === designed.id || featuredProducts.includes(kit.catalogId ?? 0),
   createdAt: kit.createdAt ?? "2026-12-24",
 }));

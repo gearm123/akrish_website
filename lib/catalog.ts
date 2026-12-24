@@ -205,7 +205,8 @@ export async function searchCatalog(query: string) {
 /** A kit with everything it belongs to and offers. */
 export async function getKitDetails(slug: string) {
   const kits = await allKits();
-  const kit = kits.find((k) => k.slug === slug);
+  // A cart saved under the old addresses names a kit by its id.
+  const kit = kits.find((k) => k.slug === slug) ?? kits.find((k) => k.id === slug);
   if (!kit) return undefined;
   const dated = datedModels(kits);
   const model = modelOf(kit, dated);

@@ -60,7 +60,8 @@ describe("products", () => {
       for (let n = 3; n <= 39; n++) {
         expect(redirects.find((r) => r.source === `${lang}/kits/sample-${String(n).padStart(3, "0")}`), String(n)).toBeDefined();
       }
-      expect(redirects.some((r) => /sample-00[12]$/.test(r.source))).toBe(false);
+      // The two designs lead to their new addresses, not to a category.
+      for (const design of redirects.filter((r) => /sample-00[12]$/.test(r.source))) expect(design.destination).toContain("-decal-set-sample-00");
     }
   });
 });
@@ -109,6 +110,6 @@ describe("showing the products", () => {
 
   it("has one jet ski mats product, and sends the old entry to it", async () => {
     expect(kits.filter((kit) => kit.designCode === "MAT-JETSKI")).toEqual([]);
-    expect(await config("test").redirects!()).toContainEqual({ source: "/kits/mat-jetski", destination: "/kits/akr-95", permanent: true });
+    expect(await config("test").redirects!()).toContainEqual({ source: "/kits/mat-jetski", destination: "/kits/jet-ski-mat-set-by-model-choice-of-colour-and-texture-95", permanent: true });
   });
 });

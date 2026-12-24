@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import doorPairs from "./data/doors.json";
 import homeMedia from "./data/home-media.json";
+import kitSlugs from "./data/kit-slugs.json";
 import tempImages from "./data/temp-images.json";
 
 /** The sample kits that were removed, by number, under the category each was in. */
@@ -24,9 +25,15 @@ const sampleRedirects = Object.entries(removedSamples).flatMap(([category, numbe
   ),
 );
 
+const slugs: Record<string, string> = kitSlugs;
+/** Product pages were at /kits/<code> before their addresses got readable names. */
+const slugRedirects = Object.entries(slugs).flatMap(([id, slug]) =>
+  ["", "/en"].map((prefix) => ({ source: `${prefix}/kits/${id}`, destination: `${prefix}/kits/${slug}`, permanent: true })),
+);
+
 // A set with door completion is a choice on the page of the set without it.
 const doorRedirects = doorPairs.flatMap((pair) =>
-  ["", "/en"].map((prefix) => ({ source: `${prefix}/kits/akr-${pair.with}`, destination: `${prefix}/kits/akr-${pair.without}?doors=with`, permanent: true })),
+  ["", "/en"].map((prefix) => ({ source: `${prefix}/kits/akr-${pair.with}`, destination: `${prefix}/kits/${slugs[`akr-${pair.without}`]}?doors=with`, permanent: true })),
 );
 
 // Hebrew has no URL prefix: unprefixed paths are served by app/[lang] with lang="he".
@@ -47,9 +54,10 @@ const nextConfig: NextConfig = {
       { source: "/he/:path*", destination: "/:path*", permanent: true },
       ...sampleRedirects,
       ...doorRedirects,
+      ...slugRedirects,
       // The old jet ski mats entry, priced on request, is the priced product now.
-      { source: "/kits/mat-jetski", destination: "/kits/akr-95", permanent: true },
-      { source: "/en/kits/mat-jetski", destination: "/en/kits/akr-95", permanent: true },
+      { source: "/kits/mat-jetski", destination: `/kits/${slugs["akr-95"]}`, permanent: true },
+      { source: "/en/kits/mat-jetski", destination: `/en/kits/${slugs["akr-95"]}`, permanent: true },
       // Tom Ride is electric and moved out of ATVs.
       { source: "/atv/tom-ride/:path*", destination: "/electric-atvs/tom-ride/:path*", permanent: true },
       { source: "/en/atv/tom-ride/:path*", destination: "/en/electric-atvs/tom-ride/:path*", permanent: true },

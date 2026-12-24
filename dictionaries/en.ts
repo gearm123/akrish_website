@@ -377,7 +377,7 @@ export const en: Dictionary = {
   },
   notFound: { title: "Page not found", text: "The address you asked for does not exist.", back: "Back to home", search: "Search" },
   meta: {
-    homeTitle: "Decals for off-road vehicles, ATVs, motorcycles | AKRISH",
-    homeDescription: "Decals for off-road vehicles, ATVs and motorcycles: custom decal sets printed and fitted in Israel, also for jet skis and commercial vehicles.",
+    homeTitle: "Decals, installation in Karmiel and shipping | AKRISH",
+    homeDescription: "Custom decal sets for off-road vehicles, ATVs, motorcycles and jet skis, printed in Israel. Installation at our shop in Karmiel, at your home, or shipping.",
   },
 };

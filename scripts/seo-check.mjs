@@ -1,6 +1,8 @@
 /**
  * Reads every page of a running site and lists missing or repeated titles, descriptions and
- * H1s, wrong lengths, and text that is nearly the same on different pages.
+ * H1s, wrong lengths, and text that is nearly the same on different pages. Also checks the
+ * product addresses and their old ones, the brand in model titles, the structured data, and
+ * that a model with no product and no text of its own is noindex and out of the sitemap.
  *
  *   npm run dev            (in one window)
  *   npm run seo-check      (or: node scripts/seo-check.mjs http://localhost:3000)
@@ -8,6 +10,8 @@
  * Text marked `data-shared` is left out: the same product facts on every product page, and
  * the one-line templates of brand and model pages.
  */
+import { readFileSync } from "node:fs";
+
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/+$/, "");
 const MIN_WORDS = 12;
 /** Share of three-word runs two paragraphs have in common before they count as the same. */
@@ -23,16 +27,35 @@ const queue = ["/", "/en", ...["/cart", "/checkout", "/search", "/terms"].flatMa
 const seen = new Set(queue);
 const broken = [];
 
+/** The sitemap's pages are read too, linked or not. */
+const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+const sitemap = new Set([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname));
+for (const path of sitemap) if (!seen.has(path)) queue.push((seen.add(path), path));
+
 async function read(path) {
   const response = await fetch(base + path);
   if (!response.ok) return broken.push(`${response.status} ${path}`);
-  const html = (await response.text()).replace(/<script\b.*?<\/script>/gs, "");
+  const source = await response.text();
+  const data = [...source.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+    .map((m) => JSON.parse(m[1]))
+    .flatMap((item) => item["@graph"] ?? [item]);
+  const html = source.replace(/<script\b.*?<\/script>/gs, "");
   for (const [, href] of html.matchAll(/<a\b[^>]*?href="(\/[^"#?]*)"/g)) {
     if (!seen.has(href) && !href.startsWith("/images")) queue.push((seen.add(href), href));
   }
   const main = /<main\b[^>]*>(.*)<\/main>/s.exec(html)?.[1] ?? "";
   const own = main.replace(/<(p|div|section)\b[^>]*\bdata-shared\b[^>]*>.*?<\/\1>/gs, "");
+  const link = (rel, lang) => new RegExp(`<link rel="${rel}"${lang ? ` hrefLang="${lang}"` : ""} href="(.*?)"`, "i").exec(html)?.[1];
+  const pathOf = (url) => url && new URL(url).pathname;
   pages.set(path, {
+    data,
+    canonical: pathOf(link("canonical")),
+    he: pathOf(link("alternate", "he")),
+    en: pathOf(link("alternate", "en")),
+    noindex: /<meta name="robots" content="noindex/.test(html),
+    links: [...html.matchAll(/<a\b[^>]*?href="(\/[^"#?]*)/g)].map((m) => m[1]),
+    noProduct: html.includes("data-no-product"),
+    ownText: html.includes("data-page-text"),
     title: decode(/<title>(.*?)<\/title>/s.exec(html)?.[1] ?? ""),
     description: decode(/<meta name="description" content="(.*?)"/s.exec(html)?.[1] ?? ""),
     h1: [...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gs)].map((m) => decode(m[1])),
@@ -65,6 +88,76 @@ for (const [kind, values] of Object.entries(groups)) {
   for (const [value, paths] of values) if (paths.length > 1) problems.push(`same ${kind} on ${paths.join(", ")}: ${value}`);
 }
 for (const image of images) if (!(await fetch(base + image)).ok) problems.push(`missing image: ${image}`);
+
+const kind = (path) => path.replace(/^\/en(?=\/|$)/, "");
+const slugs = JSON.parse(readFileSync(new URL("../data/kit-slugs.json", import.meta.url), "utf8"));
+
+// Product addresses: readable, with their own canonical and language links.
+const oldPaths = new Set(Object.keys(slugs).flatMap((id) => [`/kits/${id}`, `/en/kits/${id}`]));
+for (const [path, page] of pages) {
+  for (const href of page.links) if (oldPaths.has(href)) problems.push(`link to an old address on ${path}: ${href}`);
+  const own = kind(path);
+  if (!own.startsWith("/kits/")) continue;
+  if (!/^\/kits\/[a-z0-9-]+-(\d+|sample-\d+|acc-[a-z0-9-]+)$/.test(own)) problems.push(`product address is not readable: ${path}`);
+  if (page.canonical !== path) problems.push(`canonical is ${page.canonical}: ${path}`);
+  if (page.he !== own || (page.en && page.en !== `/en${own}`)) problems.push(`wrong language links: ${path}`);
+  if (!own.includes("-sample-") && !sitemap.has(path)) problems.push(`product not in the sitemap: ${path}`);
+}
+for (const path of sitemap) if (oldPaths.has(path)) problems.push(`old address in the sitemap: ${path}`);
+for (const [id, slug] of Object.entries(slugs)) {
+  for (const prefix of ["", "/en"]) {
+    const response = await fetch(`${base}${prefix}/kits/${id}`, { redirect: "manual" });
+    const to = response.headers.get("location");
+    if (response.status !== 308 || new URL(to ?? "", base).pathname !== `${prefix}/kits/${slug}`) {
+      problems.push(`no permanent redirect from ${prefix}/kits/${id}: ${response.status} ${to}`);
+    } else if (!pages.has(`${prefix}/kits/${slug}`) && !(await fetch(`${base}${prefix}/kits/${slug}`)).ok) {
+      problems.push(`redirect to a missing page: ${prefix}/kits/${slug}`);
+    }
+  }
+}
+
+// Model pages: the brand once in each language's spelling, and the noindex rule.
+const HEBREW_ALIASES = { "Sea-Doo": "סידו" };
+const times = (text, part) => text.split(part).length - 1;
+const crumbs = (page) => page?.data.find((item) => item["@type"] === "BreadcrumbList")?.itemListElement ?? [];
+const live = !pages.get("/")?.noindex;
+let modelPages = 0;
+for (const [path, page] of pages) {
+  const trail = crumbs(page);
+  if (kind(path).startsWith("/kits/") || trail.length !== 4) continue;
+  modelPages++;
+  const brand = trail[2].name;
+  const latin = crumbs(pages.get(`/en${kind(path)}`))[2]?.name;
+  if (!latin) problems.push(`no English page to take the brand from: ${path}`);
+  const hebrew = path.startsWith("/en/") ? undefined : (HEBREW_ALIASES[latin] ?? (brand === latin ? undefined : brand));
+  for (const [where, text] of [["title", page.title], ["H1", page.h1[0] ?? ""]]) {
+    for (const name of [latin, hebrew].filter(Boolean)) {
+      if (times(text, name) !== 1) problems.push(`${where} names ${name} ${times(text, name)} times: ${path}`);
+    }
+  }
+  const empty = page.noProduct && !page.ownText;
+  if (empty && !page.noindex) problems.push(`empty model page is indexable: ${path}`);
+  if (empty && sitemap.has(path)) problems.push(`empty model page is in the sitemap: ${path}`);
+  if (!empty && !sitemap.has(path)) problems.push(`model page is not in the sitemap: ${path}`);
+  if (!empty && live && page.noindex) problems.push(`model page is noindex: ${path}`);
+}
+if (!modelPages) problems.push("no model pages found");
+
+// Structured data: the business is a store, and products are made to order.
+for (const path of ["/", "/en"]) {
+  const store = pages.get(path)?.data.find((item) => item["@type"] === "Store");
+  const missing = ["telephone", "address", "logo", "sameAs", "areaServed"].filter((key) => !store?.[key]?.length && !store?.[key]?.["@type"]);
+  if (missing.length) problems.push(`store data is missing ${missing.join(", ")}: ${path}`);
+}
+for (const [path, page] of pages) {
+  const product = page.data.find((item) => item["@type"] === "Product");
+  if (!product) {
+    if (kind(path).startsWith("/kits/")) problems.push(`no product data: ${path}`);
+    continue;
+  }
+  if ("image" in product && !product.image.length) problems.push(`product data has an empty image: ${path}`);
+  if (product.offers && product.offers.availability !== "https://schema.org/MadeToOrder") problems.push(`product is not made to order: ${path}`);
+}
 
 const shingles = (text) => {
   const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];

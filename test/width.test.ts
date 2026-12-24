@@ -11,7 +11,7 @@ const paths = [
   "/off-road", "/off-road/sets", "/off-road/can-am", "/off-road/can-am/maverick-x3",
   "/atv", "/electric-atvs", "/motorcycles", "/scooters", "/e-scooters", "/kids",
   "/vehicle-branding", "/jet-skis", "/boat-mats", "/accessories",
-  "/kits/akr-95",
+  "/kits/jet-ski-mat-set-by-model-choice-of-colour-and-texture-95",
 ];
 const pages = paths.flatMap((path) => [path, path === "/" ? "/en" : `/en${path}`]);
 const widths = [360, 390, 768];

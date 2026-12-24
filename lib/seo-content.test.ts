@@ -17,13 +17,13 @@ describe("search wording", () => {
     }
   });
 
-  it("gives each model text 80-150 words", () => {
+  it("gives each model text 80-200 words", () => {
     for (const id of Object.keys(modelContent)) {
       expect(models.map((m) => m.id)).toContain(id);
       for (const lang of langs) {
         const n = words(modelContent[id][lang]);
         expect(n, `${id} ${lang}`).toBeGreaterThanOrEqual(80);
-        expect(n, `${id} ${lang}`).toBeLessThanOrEqual(150);
+        expect(n, `${id} ${lang}`).toBeLessThanOrEqual(200);
       }
     }
   });

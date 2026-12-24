@@ -42,7 +42,7 @@ describe("door completion", () => {
 
   it("sends the old links to the choice", async () => {
     const redirects = await config("test").redirects!();
-    expect(redirects).toContainEqual({ source: "/kits/akr-88", destination: "/kits/akr-86?doors=with", permanent: true });
-    expect(redirects).toContainEqual({ source: "/en/kits/akr-272", destination: "/en/kits/akr-273?doors=with", permanent: true });
+    expect(redirects).toContainEqual({ source: "/kits/akr-88", destination: "/kits/x3-xrs-factory-match-set-86?doors=with", permanent: true });
+    expect(redirects).toContainEqual({ source: "/en/kits/akr-272", destination: "/en/kits/rzr-turbo-s-factory-match-set-273?doors=with", permanent: true });
   });
 });

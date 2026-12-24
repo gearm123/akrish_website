@@ -11,6 +11,7 @@ import { photosFirst } from "@/lib/stock";
 import { quoteHref, toItemRows, toKitCards } from "@/lib/view";
 import { whatsappHref } from "@/lib/cart-message";
 import { whatsappNumber } from "@/data/site-media";
+import { brandText, categoryText } from "@/data/page-text";
 import { categoryContent, modelContent } from "@/data/seo-content";
 import { Filters } from "./Filters";
 import { InfoStrip } from "./InfoStrip";
@@ -106,7 +107,14 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   // Under the products, on the page itself only: a filtered or later page would repeat it.
   const main = !all && !isFiltered(applied) && applied.page === 1 && applied.sort === "newest";
   const content = main && !scope.brandId ? categoryContent[scope.categoryId!]?.[lang] : undefined;
-  const modelText = main && scope.modelId && stock.length > 0 ? modelContent[scope.modelId]?.[lang] : undefined;
+  // A page's own text: a model's, a brand's, or that of a category without the longer wording.
+  const own = !main || all
+    ? undefined
+    : scope.modelId
+      ? modelContent[scope.modelId]
+      : scope.brandId
+        ? brandText[`${scope.categoryId}/${scope.brandId}`]
+        : categoryText[scope.categoryId!];
 
   return (
     <>
@@ -136,7 +144,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
             </a>
           </div>
         ) : (stock.length === 0 || noProduct) && (
-          <div data-shared className="notch mb-8 bg-panel p-6 md:p-8">
+          <div data-shared data-no-product={subject.isModel || undefined} className="notch mb-8 bg-panel p-6 md:p-8">
             <p className="max-w-2xl text-lg">{subject.isModel ? fill(t.listing.emptyModel, { name: subject.name }) : t.listing.empty}</p>
             <a
               href={subject.isModel ? quoteHref(subject.name, lang) : whatsappHref(whatsappNumber, message)}
@@ -231,7 +239,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
 
         {main && (
           <SeoContent
-            text={content ? { heading: content.heading, paragraphs: content.text } : modelText ? { paragraphs: [modelText] } : undefined}
+            text={content ? { heading: content.heading, paragraphs: content.text } : own ? { paragraphs: own[lang].split("\n") } : undefined}
             faq={content && { heading: t.listing.faq, items: content.faq }}
             links={links}
           />

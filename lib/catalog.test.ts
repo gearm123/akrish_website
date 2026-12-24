@@ -20,10 +20,11 @@ describe("catalog", () => {
   });
 
   it("relates the same model first, and steps through its designs", async () => {
-    const [first, second] = await getRelatedKits("sample-001", 2);
+    const sample = "maverick-x3-blade-decal-set-sample-001";
+    const [first, second] = await getRelatedKits(sample, 2);
     expect([first.modelIds, second.modelIds]).toEqual([["maverick-x3"], ["maverick-x3"]]);
-    const around = (await getNeighbourKits("sample-001"))!;
-    expect((await getNeighbourKits(around.next.slug))!.previous.slug).toBe("sample-001");
+    const around = (await getNeighbourKits(sample))!;
+    expect((await getNeighbourKits(around.next.slug))!.previous.slug).toBe(sample);
     expect(around.previous.modelIds).toContain("maverick-x3");
   });
 
@@ -51,7 +52,7 @@ describe("catalog", () => {
     expect(urls.some((url) => url.endsWith("/atv/yamaha/yfz-450r"))).toBe(true);
     expect(urls.some((url) => url.endsWith("/atv/suzuki/ltr"))).toBe(false);
     expect(urls.some((url) => url.includes("/kits/sample-"))).toBe(false);
-    expect(urls.some((url) => url.endsWith("/kits/acc-trolley"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/kits/trolley-kit-acc-trolley"))).toBe(true);
     expect(urls.some((url) => url.endsWith("/atv"))).toBe(true);
   });
 

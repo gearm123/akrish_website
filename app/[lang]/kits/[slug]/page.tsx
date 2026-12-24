@@ -102,6 +102,8 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   // The demo renders are drawn on a CC BY-SA photo, which has to be credited where it is shown.
   const credit = drawn.some((src) => src.startsWith("/images/demo/")) ? "Photo: Calreyn88, CC BY-SA 4.0, edited" : undefined;
   const colors = await getColorOptions(kit, lang);
+  const images = [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${src}`);
+  const availability = "https://schema.org/MadeToOrder";
   const facts = [
     { label: t.product.designCode, value: kit.doors?.map((o) => o.designCode).join(" / ") ?? kit.designCode },
     { label: t.filters.style, value: style && tr(style.name, lang) },
@@ -147,16 +149,17 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
             description: tr(kit.description, lang),
             sku: kit.designCode,
             inLanguage: lang,
-            image: [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${src}`),
+            ...(images.length ? { image: images } : {}),
             brand: { "@type": "Brand", name: t.brand },
             // No offer without a real price.
             ...(kit.price === undefined
               ? {}
               : {
                   offers: kit.doors
-                    ? { "@type": "AggregateOffer", lowPrice: kit.doors[0].price, highPrice: kit.doors[1].price, offerCount: 2, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) }
+                    ? { "@type": "AggregateOffer", lowPrice: kit.doors[0].price, highPrice: kit.doors[1].price, offerCount: 2, availability, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) }
                     : {
                     "@type": "Offer",
+                    availability,
                     price: kit.price,
                     priceCurrency: defaultCurrency,
                     url: absoluteUrl(lang, path),

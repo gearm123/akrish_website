@@ -6,6 +6,8 @@
  * to order, two vehicle photos, 1-4 business days, delivery and installation options, and what
  * /terms says. Run `npm run seo-check` after editing: it finds lengths and repeated text.
  */
+import { modelText } from "./page-text";
+
 export type Faq = [question: string, answer: string];
 export type CategoryContent = { title: string; description: string; heading: string; text: string[]; faq: Faq[] };
 
@@ -197,12 +199,8 @@ export const categoryContent: Record<string, { he: CategoryContent; en: Category
   },
 };
 
-/** 80-150 words under the kits of each model that has some. */
-export const modelContent: Record<string, { he: string; en: string }> = {
-  "maverick-x3": {
-    he: "סט מדבקות ל-Maverick X3 מתחיל בבחירת עיצוב, וממשיך בהתאמה אישית: החלפת גוון, שם הנהג על הדלתות או לוגו של חבורת הרכיבה. מי שיש לו את הגרסה הארוכה ימצא עמוד נפרד לדגם 4 מושבים, כי אורך הגוף שונה. כל אחד משלושת החומרים, לבן, כרום והולוגרמה, זמין בחמישה גימורים. אחרי ההוספה לסל מעלים 2 תמונות של רכב השטח, למשל מלפנים ומהצד, ובוחרים בין איסוף, משלוח או התקנה. הסט מסופק תוך 1-4 ימי עסקים, וזמן המשלוח נוסף על כך. יש לכם כבר גג או אביזר אחר על הכלי? ציינו זאת בהערות להזמנה.",
-    en: "A decal set for the Maverick X3 starts with picking a design and goes on to make it yours: a different shade, the driver's name on the doors or your riding group's logo. Owners of the long version will find a separate page for the 4-seat model, since the body length differs. White, chrome and hologram each come in all five finishes. After adding to the cart, upload 2 photos of the side-by-side, say from the front and from the side, and choose pickup, shipping or installation. The set is supplied within 1-4 business days, with shipping time on top. Already have a roof or another accessory on it? Mention that in the order notes.",
-  },
+/** 80-150 words for a few models beside those of data/page-text.ts. */
+const shortModelText: Record<string, { he: string; en: string }> = {
   "rzr-pro": {
     he: "לרכב שטח מסוג Polaris RZR PRO אפשר לבחור סט מדבקות בסגנון רגיל או מיוחד, ולשנות בו את הצבעים לפי הטעם. לוחות הצד הגדולים נותנים מקום למספר, שם או לוגו, ואת הבקשה כותבים ישירות בעמוד הסט. בחומר הולוגרמה החלקים הלבנים בעיצוב משנים מראה לפי האור, ובלבן רגיל הצבעים נשארים כמו בהדמיה. אפשר להוסיף גימור מבריק, מאט או נצנצים. כדי שנתאים את העבודה לרכב שלכם, מצרפים להזמנה 2 תמונות לפחות. ההתקנה יכולה להיות בבית העסק או אצלכם, ומי שמעדיף יקבל את הסט במשלוח.",
     en: "For the Polaris RZR PRO you can choose a regular or a special-style decal set and change its colours to taste. The large side panels leave room for a number, a name or a logo, and you write the request straight on the set's page. With hologram, the white parts of the design change appearance with the light, while plain white keeps the colours as previewed. Add a gloss, matte or glitter finish. So that we can match the work to your vehicle, attach at least 2 photos to the order. Fitting can be at our shop or at your place, and if you prefer, the set can be shipped to you.",
@@ -214,14 +212,6 @@ export const modelContent: Record<string, { he: string; en: string }> = {
   "krx-1000": {
     he: "מחפשים מראה חדש ל-Kawasaki KRX 1000? בוחרים סט מדבקות, מציינים אילו צבעים להחליף, ומוסיפים לוגו או שם. הדלתות והמכסה נראים אחרת לגמרי בין גימור מאט לגימור מבריק, ולכן כדאי לחשוב על זה לפני ההזמנה. מי שרוצה ברק יכול לבחור נצנצים בזהב, בכסף או בצבע, ולזכור שהם לא מוצגים בתצוגה. אחרי שמעלים 2 תמונות של הרכב, בוחרים איסוף, משלוח, התקנה בבית העסק או מתקין עד אליכם. האספקה תוך 1-4 ימי עסקים, לא כולל זמן משלוח, והאחריות היא ל-12 חודשים על דהייה ופגמים בחומר.",
     en: "After a new look for your Kawasaki KRX 1000? Pick a decal set, say which colours you want swapped, and add a logo or a name. Doors and hood look quite different in matte than in gloss, so decide that before ordering. For sparkle, choose gold, silver or colour glitter, remembering that the preview does not show it. Once you have uploaded 2 photos of the vehicle, select pickup, shipping, installation at our shop or an installer at your door.",
-  },
-  "yfz-450r": {
-    he: "ה-Yamaha YFZ 450R הוא טרקטורון ספורט, ויש לו כמה כיוונים אפשריים: סט מדבקות בסגנון תואם מקור שנשאר קרוב למראה של היצרן, או עיצוב רגיל וצבעוני. כדי להתאים את הסט אליכם, כתבו איזה צבע להחליף ואיזה מספר להדפיס. בכרום ובהולוגרמה, השטחים הלבנים של העיצוב יוצאים מתכתיים. מצרפים להזמנה 2 תמונות של הטרקטורון, ועדיף שאחת מהן תראה את הכנפיים מלמעלה. האספקה 1-4 ימי עסקים, ואפשר לקבוע התקנה אצלנו או אצלכם. כשיש שנת ייצור ידועה לכלי שלכם, ציינו אותה בהערות. אפשר גם לאסוף אותו בעצמכם.",
-    en: "The Yamaha YFZ 450R is a sport quad, and there are several ways to dress it: a decal set in factory style that stays close to the maker's own look, or a bright regular design. To make it yours, tell us which colour to change and which number to print. On chrome and hologram, the white surfaces of the design come out metallic. Attach 2 photos of the quad to the order, ideally one showing the fenders from above. Supply takes 1-4 business days, and fitting can be at our shop or at your home. If you know the model year of your machine, put it in the notes.",
-  },
-  "raptor-700": {
-    he: "בעלי Yamaha Raptor 700 שרוצים להחליף את המראה יכולים להזמין סט מדבקות במקום לצבוע את הפלסטיקה. אפשר לבחור עיצוב רגיל או מיוחד, לבקש צבעים אחרים, ולשים שם או מספר בחזית. לגימור יש חמש אפשרויות, ממאט שקט ועד נצנצים כסף, והחומר לבן, כרום או הולוגרמה. ההזמנה נשלחת מהאתר עם 2 תמונות של הכלי מזוויות שונות. שריטות ופגיעות שיגיעו אחר כך בשטח אינן מכוסות באחריות, שניתנת על דהייה ופגמי חומר. זמן האספקה הוא 1-4 ימי עסקים, בתוספת משלוח אם בחרתם בו. אפשר גם לתאם התקנה.",
-    en: "Yamaha Raptor 700 owners who want a change can order a decal set instead of painting the plastics. Choose a regular or special design, ask for different colours and put a name or number on the front. There are five finishes, from a quiet matte to silver glitter, on white, chrome or hologram. The order goes in through the site with 2 photos of your quad from different angles. Scratches and knocks picked up on the trail afterwards are outside the warranty, which covers fading and material defects. Supply time is 1-4 business days, plus shipping if you chose it.",
   },
   tr300: {
     he: "ה-Tom Ride TR-300 הוא טרקטורון חשמלי, וסט מדבקות הופך אותו לכלי שהילדים מזהים כשלהם. בקשו את הצבע האהוב, הוסיפו שם פרטי או מספר, ובחרו אם להדפיס על לבן, כרום או הולוגרמה. את הגימור בוחרים בין מבריק, מאט ונצנצים. לפני שמעצבים אנחנו רוצים לראות את הכלי, לכן ההזמנה כוללת 2 תמונות שלו לפחות. אפשר לאסוף את הסט, לקבל אותו בדואר שליחים או להזמין התקנה. האספקה תוך 1-4 ימי עסקים, לא כולל זמן המשלוח. שם הדגם מופיע בדרך כלל על הכלי או בחשבונית, וכדאי לבדוק אותו לפני הבחירה.",
@@ -252,3 +242,5 @@ export const modelContent: Record<string, { he: string; en: string }> = {
     en: "For the Yamaha VX from 2005 to 2009 you can order a decal set and change its colours to taste. Pick the year on the set's page before adding it to the cart, so we know which hull to design for. A name, a number or a club logo goes in the dedicated field. Three materials and five finishes are available, and on chrome and hologram white comes out metallic. Upload 2 photos of the craft from different angles, then choose pickup, shipping or installation. Supply in 1-4 business days, without shipping time.",
   },
 };
+
+export const modelContent: Record<string, { he: string; en: string }> = { ...shortModelText, ...modelText };

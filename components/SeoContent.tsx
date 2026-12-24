@@ -34,7 +34,7 @@ export function SeoContent({ text, faq, links = [] }: Props) {
       {(text || faq) && (
         <div className="mt-14 grid items-start gap-12 lg:grid-cols-2">
           {text && (
-            <section className="max-w-3xl lg:max-w-none">
+            <section data-page-text className="max-w-3xl lg:max-w-none">
               {text.heading && <h2 className="mb-4 text-2xl">{text.heading}</h2>}
               {text.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="mt-3 first:mt-0">{paragraph}</p>

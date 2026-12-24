@@ -30,7 +30,7 @@ export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
     async getPriceQuote(items: CartChoice[]) {
       await wait();
       const lines: PriceQuote["lines"] = items.flatMap((item) => {
-        const kit = kits.find((k) => k.slug === item.slug);
+        const kit = kits.find((k) => k.slug === item.slug || k.id === item.slug);
         const sold = kit && soldAs(kit, item.designCode);
         if (!kit || !sold) return [];
         const variant = matchVariant(kit.variants, item.color, item.coverage);
