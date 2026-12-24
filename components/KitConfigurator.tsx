@@ -8,9 +8,10 @@ import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
 import { formatPrice } from "@/lib/price";
 import type { Coverage, KitVariant, Lang } from "@/lib/types";
-import { findVariant, variantQuery } from "@/lib/variants";
+import { doorQuery, findVariant, variantQuery } from "@/lib/variants";
 import type { ColorOption } from "@/lib/view";
 import { QuantityInput } from "./CartContents";
+import { PhotoSoon } from "./PhotoSoon";
 import { ShareButtons, type ShareLabels } from "./ShareButtons";
 import { StackedImage } from "./StackedImage";
 import { Swatches } from "./Swatches";
@@ -19,10 +20,15 @@ import { ZoomButton } from "./ZoomButton";
 export type Choice = { id: string; name: string };
 /** A product sold alone too, offered here as an addition. */
 export type Extra = { slug: string; designCode: string; catalogId?: number; name: string; href: string; price?: number; material: boolean; finish: boolean; years: number[] };
+/** One of a set's two door options, ordered under its own code. */
+export type Door = { id: "without" | "with"; designCode: string; catalogId: number; label: string; price: number };
 type Props = {
   /** What goes into the cart besides the choices made here. */
   kit: { slug: string; designCode: string; catalogId?: number };
   extras: Extra[];
+  /** For a set sold without and with doors, and which the address asked for. */
+  doors?: Door[];
+  initialDoor?: string;
   /** The colours and coverages on sale, and which of them the address asked for. */
   variants: KitVariant[];
   colors: ColorOption[];
@@ -38,7 +44,7 @@ type Props = {
   photos: { src: string; alt: string }[];
   labels: {
     year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; previewParts: string; addToCart: string; quantity: string; increase: string; decrease: string;
-    color: string; addExtras: string; coverage: string; version: string; chooseVersion: string; versionNote: string; versionRequired: string; materialNote: string; total: string; coverages: Record<Coverage, string>; zoom: string; close: string;
+    color: string; addExtras: string; coverage: string; version: string; chooseVersion: string; versionNote: string; versionRequired: string; materialNote: string; total: string; doors: { legend: string }; photoSoon: string; coverages: Record<Coverage, string>; zoom: string; close: string;
   };
   lang: Lang;
   /** The base price of a product without colours. Omitted for kits sold by quote. */
@@ -63,7 +69,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, extras, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, pager, share }: Props) {
+export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -75,12 +81,14 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
   const [chosen, setChosen] = useState<string[]>([]);
   const [version, setVersion] = useState("");
   const [missing, setMissing] = useState(false);
+  const [doorId, setDoorId] = useState(initialDoor === "with" ? "with" : "without");
+  const door = doors?.find((d) => d.id === doorId);
   const versionField = useRef<HTMLSelectElement>(null);
 
   const main = { src: picture?.src ?? variant?.image ?? "", alt, cover: picture?.cover };
   const images = [main, ...photos.map((photo) => ({ ...photo, cover: true }))];
   const offered = variants.filter((v) => v.color === variant?.color && v.coverage);
-  const basePrice = variant ? variant.price : price;
+  const basePrice = door ? door.price : variant ? variant.price : price;
   const added = extras.filter((extra) => chosen.includes(extra.slug));
   const extrasPrice = added.reduce((sum, extra) => sum + (extra.price ?? 0), 0);
   const total = basePrice === undefined ? undefined : (basePrice + extrasPrice) * quantity;
@@ -91,6 +99,11 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
     setView(0);
     // The address follows the choice, so it can be shared; no new step in the browser's history.
     window.history.replaceState(null, "", `${window.location.pathname}${variantQuery({ variants }, next)}`);
+  }
+
+  function chooseDoor(id: string) {
+    setDoorId(id);
+    window.history.replaceState(null, "", `${window.location.pathname}${doorQuery(id as Door["id"])}`);
   }
 
   function add() {
@@ -111,6 +124,7 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
     }));
     updateCart((items) => lines.reduce(addItem, addItem(items, {
       ...kit,
+      ...(door ? { designCode: door.designCode, catalogId: door.catalogId } : {}),
       color: variant?.color,
       coverage: variant?.coverage,
       material,
@@ -147,9 +161,16 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
     );
   }
 
+  // Nothing to show: a light panel stands in, and nothing is said about a preview.
+  const bare = !main.src && images.length === 1;
+
   return (
     <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,815fr)_minmax(0,540fr)]">
       <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+1rem)]">
+        {bare ? (
+          <PhotoSoon label={labels.photoSoon} />
+        ) : (
+        <>
         {/* The box keeps its shape, so switching pictures moves nothing. */}
         <div className={`relative -mx-4 aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] overflow-hidden bg-white md:mx-0 ${crop}`}>
           {images[view].src ? (
@@ -192,6 +213,8 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
           {variants.length > 1 && ` ${labels.previewParts}`}
         </p>
         {credit && <p data-shared dir="ltr" className="mt-1 text-xs text-muted rtl:text-right">{credit}</p>}
+        </>
+        )}
       </div>
       <div className="min-w-0">
         {pager}
@@ -216,6 +239,7 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
           </div>
         )}
         {facts}
+        {doors && group(labels.doors.legend, "doors", doors.map((d) => ({ id: d.id, name: `${d.label} · ${formatPrice(d.price, lang)}` })), doorId, chooseDoor)}
         {quoteHref ? (
           <a data-wa-avoid href={quoteHref} target="_blank" rel="noopener noreferrer" className="label-caps mt-4 grid min-h-14 place-items-center rounded-[3px] bg-paper px-3 text-center text-sm text-ink">
             {priceLabels.quote}
@@ -321,7 +345,7 @@ export function KitConfigurator({ kit, extras, variants, colors, initial, materi
           </>
         )}
         {children}
-        <ShareButtons url={`${share.url}${variantQuery({ variants }, variant)}`} title={share.title} labels={share.labels} />
+        <ShareButtons url={`${share.url}${variantQuery({ variants }, variant) || doorQuery(door?.id)}`} title={share.title} labels={share.labels} />
       </div>
     </div>
   );

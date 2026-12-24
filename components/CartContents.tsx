@@ -11,6 +11,7 @@ import { fill, localePath } from "@/lib/i18n";
 import { formatPrice } from "@/lib/price";
 import type { Lang } from "@/lib/types";
 import type { Dictionary } from "@/dictionaries/he";
+import { LogoMark } from "./PhotoSoon";
 
 export type CartLabels = Dictionary["cart"] & { onRequest: string };
 
@@ -38,7 +39,7 @@ export function LineInfo({ line, quantity, lang, onRequest, onNavigate, children
         {line.image.src ? (
           <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className="object-contain" />
         ) : (
-          <span className="dark-texture absolute inset-0 bg-[#101014]" />
+          <LogoMark className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
         )}
       </div>
       <div className="min-w-0 flex-1">

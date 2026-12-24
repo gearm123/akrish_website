@@ -6,8 +6,9 @@ import { Pagination } from "@/components/Pagination";
 import { getKits, searchCatalog } from "@/lib/catalog";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
 import { pageCount, pageOf, parseQuery } from "@/lib/listing";
+import { photosFirst } from "@/lib/stock";
 import { buildMetadata } from "@/lib/seo";
-import { photosFirst, toKitCards } from "@/lib/view";
+import { toKitCards } from "@/lib/view";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/search">): Promise<Metadata> {
   const { lang } = await params;
@@ -30,7 +31,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const { page } = await parseQuery(searchParams);
   // Without a query the page lists every kit.
-  const found = query ? await searchCatalog(query) : { brands: [], models: [], kits: await photosFirst(await getKits({ sort: "newest" })) };
+  const matches = query ? await searchCatalog(query) : { brands: [], models: [], kits: await getKits({ sort: "newest" }) };
+  const found = { ...matches, kits: await photosFirst(matches.kits) };
   const pages = pageCount(found.kits.length);
   if (page > pages) notFound();
   const action = localePath(lang, "/search");

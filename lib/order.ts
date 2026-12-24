@@ -20,7 +20,7 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
       const quoted = quote.lines.find((line) => line.key === itemKey(item));
       // Never order something other than what the visitor saw.
       if (!found || !quoted) throw new CrmError("conflict", `${item.designCode} is no longer offered`, 409);
-      const { kit, category, brand, model, variant, color, chosenMaterial, chosenFinish } = found;
+      const { kit, sold, category, brand, model, variant, color, chosenMaterial, chosenFinish } = found;
       // A product for several models names what they share.
       const vehicle: Vehicle | undefined = kit.modelIds.length
         ? {
@@ -34,9 +34,9 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
         : undefined;
       return {
         slug: kit.slug,
-        kitName: tr(kit.name, language),
-        designCode: kit.designCode,
-        catalogId: kit.catalogId,
+        kitName: tr(sold.name, language),
+        designCode: sold.designCode,
+        catalogId: sold.catalogId,
         vehicle,
         color: named(color),
         coverage: variant?.coverage && { id: variant.coverage, name: getDictionary(language).product.coverages[variant.coverage] },

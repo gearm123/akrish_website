@@ -7,6 +7,7 @@ import { brands, models } from "@/data/vehicles";
 import { getKits } from "./catalog";
 import { localePath, tr } from "./i18n";
 import { placeholderFor, siteLive } from "./seo";
+import { hasPhoto } from "./stock";
 import { tempImage } from "./temp";
 import type { Lang } from "./types";
 
@@ -46,6 +47,7 @@ export function getRecentWork(lang: Lang, photos: HomeMedia["work"] = homeMedia.
 /**
  * The Blade and Canyon designs, then the main full sets, gathered by vehicle type. The designs'
  * pictures are demo ones, so they step aside once the site is live. `realCount` leaves them out.
+ * Only products with a photo are shown.
  */
 export async function getFeaturedKits() {
   const all = await getKits();
@@ -54,7 +56,9 @@ export async function getFeaturedKits() {
 
   const designs = siteLive ? [] : all.filter((kit) => kit.isSample && kit.isFeatured);
   const sets = featuredProducts.flatMap((id) => all.find((kit) => kit.catalogId === id) ?? []);
-  const pool = [...designs, ...sets];
+  const picked = [...designs, ...sets];
+  const photographed = await Promise.all(picked.map(hasPhoto));
+  const pool = picked.filter((_, i) => photographed[i]);
   const kits = [...new Set(pool.map((kit) => kit.categoryId))].flatMap((id) => pool.filter((kit) => kit.categoryId === id).slice(0, 4));
   return { kits, realCount };
 }

@@ -10,7 +10,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` have made-up pictures.
 - Products: put the CRM export at `media-source/catalog/akrish-products.json` and run `npm run import-products`; it writes `data/products.json`
   without original names, descriptions, hold reasons or held products. A new vehicle name needs a line in `data/product-models.ts`.
-- Models and years: `data/vehicles.ts`. Leave years out while unknown. Models without kits are noindex and out of the menu and sitemap.
+- Models: `data/vehicles.ts`. A model's years come only from its products (`yearFrom`/`yearTo`). Sets sold with and without doors are paired in `data/doors.json`. Models without kits are noindex and out of the menu and sitemap.
 - Demo kit pictures (SAMPLE-001 and -002) are drawn offline by `python scripts/demo-kits/render.py`.
 - Real kits: put finished pictures in `media-source/kits/<model>/<designCode>_<colour>_<full|partial>.jpg` (one design code is
   one kit), or flat artwork in `media-source/kits/<model>/<color>/<designCode>.jpg` and `media-source/installed/<model>/`,

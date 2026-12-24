@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { kits } from "@/data/kits";
 import { models } from "@/data/vehicles";
-import { formatYears, getKits, getNeighbourKits, getRelatedKits, kitYears, modelYears, searchCatalog } from "./catalog";
+import { formatYears, getKits, getModels, getNeighbourKits, getRelatedKits, kitYears, modelYears, searchCatalog } from "./catalog";
 import { getNavTree } from "./view";
 
 describe("catalog", () => {
@@ -55,8 +55,17 @@ describe("catalog", () => {
     expect(urls.some((url) => url.endsWith("/atv"))).toBe(true);
   });
 
+  it("takes a model's years only from its own products", async () => {
+    const dated = await getModels();
+    const years = (slug: string) => dated.find((m) => m.slug === slug)!.years;
+    expect(years("spark")).toEqual([[2019, 2023]]);
+    // FX sets cover 2008–2011, 2012–2018 and 2019 on.
+    expect(years("fx")).toEqual([[2008]]);
+    expect(years("maverick-r")).toBeUndefined();
+  });
+
   it("knows years only as ranges, gaps included", () => {
-    const rxt = models.find((m) => m.slug === "gtx-rxt")!;
+    const rxt = { years: [[2005, 2009], [2011, 2017], [2018, 2024]] as [number, number][] };
     expect(modelYears(rxt)).toHaveLength(5 + 7 + 7);
     expect(modelYears(rxt)).not.toContain(2010);
     expect(formatYears(rxt, "now")).toBe("2005–2009, 2011–2017, 2018–2024");

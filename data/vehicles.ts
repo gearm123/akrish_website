@@ -41,13 +41,10 @@ export const brands: Brand[] = [
 
 /** A name, or [Hebrew, English] where they differ. */
 type Name = string | [he: string, en: string];
-/** Model years as ranges, only where the business gave them. An open end means still sold. */
-type Years = [from: number, to?: number][];
-
 const seats = (name: string): Name => [`${name} 4 מושבים`, `${name} 4-seat`];
 
-/** Model names per category and brand, as [slug, name, years]. Slugs are page addresses: never change one. */
-const lineup: [categoryId: string, brandId: string, models: [slug: string, name: Name, years?: Years][]][] = [
+/** Model names per category and brand, as [slug, name]. Slugs are page addresses: never change one. Years come from the products. */
+const lineup: [categoryId: string, brandId: string, models: [slug: string, name: Name][]][] = [
   ["off-road", "can-am", [
     ["maverick-x3", "Maverick X3"], ["maverick-x3-4-seat", seats("Maverick X3")], ["maverick-r", "Maverick R"],
     ["maverick-1000", "Maverick 1000"], ["maverick-1000-4-seat", seats("Maverick 1000")], ["maverick-1000-sport", "Maverick 1000 Sport"], ["traxter", "Traxter"],
@@ -93,16 +90,16 @@ const lineup: [categoryId: string, brandId: string, models: [slug: string, name:
   ["scooters", "vespa", [["sprint", "Sprint 125"]]],
   ["jet-skis", "sea-doo", [
     ["spark", "Spark"],
-    ["rxp", "RXP", [[2021, 2024]]],
-    ["gtx-rxt", "RXT/GTX", [[2005, 2009], [2011, 2017], [2018, 2024]]],
-    ["gti-gtr", "GTI/GTR", [[2006, 2009], [2010, 2016], [2017, 2024]]],
+    ["rxp", "RXP"],
+    ["gtx-rxt", "RXT/GTX"],
+    ["gti-gtr", "GTI/GTR"],
     ["gtr-230", "GTR 230"],
     ["wake-170", "Wake 170"],
   ]],
   ["jet-skis", "yamaha", [
-    ["fx", "FX", [[2008, 2011], [2012, 2016], [2019, 2021]]],
-    ["vx", "VX", [[2021, 2024]]],
-    ["vxr-vxs", "VXR/VXS", [[2018, 2018]]],
+    ["fx", "FX"],
+    ["vx", "VX"],
+    ["vxr-vxs", "VXR/VXS"],
     ["gp", "GP"], ["ex-deluxe", "EX Deluxe"], ["superjet", "SuperJet"], ["xlt", "XLT"], ["fzr", "FZR"], ["fzs", "FZS"],
   ]],
   ["jet-skis", "kawasaki", [["ultra", "Ultra"]]],
@@ -120,7 +117,7 @@ const brandOnly: [categoryId: string, brandId: string][] = [
   ["motorcycles", "surron"],
 ];
 
-const model = (slug: string, brandId: string, categoryId: string, name: Name, years?: Years): Model => {
+const model = (slug: string, brandId: string, categoryId: string, name: Name): Model => {
   const [he, en] = typeof name === "string" ? [name, name] : name;
   return {
     id: slug,
@@ -129,12 +126,11 @@ const model = (slug: string, brandId: string, categoryId: string, name: Name, ye
     categoryId,
     name: { he, en },
     description: { he: `סט מדבקות בהתאמה ל-${he}.`, en: `A decal set designed for the ${en}.` },
-    years,
   };
 };
 
 export const models: Model[] = [
-  ...lineup.flatMap(([categoryId, brandId, list]) => list.map(([slug, name, years]) => model(slug, brandId, categoryId, name, years))),
+  ...lineup.flatMap(([categoryId, brandId, list]) => list.map(([slug, name]) => model(slug, brandId, categoryId, name))),
   ...brandOnly.map(([categoryId, brandId]) => ({
     ...model(brandId, brandId, categoryId, brands.find((b) => b.id === brandId)!.name.en!),
     wholeBrand: true,

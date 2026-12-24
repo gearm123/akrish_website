@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { localePath, tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
+import { LogoMark } from "./PhotoSoon";
 import { addViewed, toViewed, type Viewed } from "@/lib/viewed";
 
 const storageKey = "akrish-viewed";
@@ -41,7 +42,7 @@ function subscribe(onChange: () => void) {
 }
 
 /** Remembers this page and shows the ones seen before it; nothing at all on a first visit. */
-export function RecentlyViewed({ current, lang, title }: { current: Viewed; lang: Lang; title: string }) {
+export function RecentlyViewed({ current, lang, title, photoSoon }: { current: Viewed; lang: Lang; title: string; photoSoon: string }) {
   const seen = useSyncExternalStore(subscribe, read, () => none);
   const entry = JSON.stringify(current);
 
@@ -57,13 +58,20 @@ export function RecentlyViewed({ current, lang, title }: { current: Viewed; lang
   return (
     <section aria-labelledby="recent" className="mx-auto mt-16 max-w-[88.75rem]">
       <h2 id="recent" className="mb-6 border-b border-paper pb-3 text-2xl">{title}</h2>
-      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 items-start gap-4 lg:grid-cols-4">
         {others.map((kit) => (
           <li key={kit.slug} className="min-w-0">
             <Link href={localePath(lang, `/kits/${kit.slug}`)} className="group block">
-              <span className="relative block aspect-[4/3] overflow-hidden bg-panel">
-                {kit.image && <Image src={kit.image} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain" />}
-              </span>
+              {kit.image ? (
+                <span className="relative block aspect-[4/3] overflow-hidden bg-panel">
+                  <Image src={kit.image} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain" />
+                </span>
+              ) : (
+                <span className="relative grid h-24 place-items-center overflow-hidden border border-line bg-white">
+                  <LogoMark className="absolute h-20" />
+                  <span className="relative text-xs text-muted">{photoSoon}</span>
+                </span>
+              )}
               <span className="mt-2 block font-bold group-hover:underline">{tr(kit.name, lang)}</span>
             </Link>
           </li>

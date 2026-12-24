@@ -1,10 +1,20 @@
-import type { Kit, KitVariant } from "./types";
+import type { DoorOption, Kit, KitVariant } from "./types";
 
 /** The address of one colour and coverage: "?color=red&coverage=full", or "" for a kit sold one way only. */
 export const variantQuery = (kit: Pick<Kit, "variants">, variant?: Pick<KitVariant, "color" | "coverage">) =>
   kit.variants.length > 1 && variant
     ? `?${new URLSearchParams({ color: variant.color, ...(variant.coverage ? { coverage: variant.coverage } : {}) })}`
     : "";
+
+/** The product a code of this kit orders: the kit itself, or one of its two door options. */
+export function soldAs(kit: Kit, designCode: string): { designCode: string; catalogId?: number; name: Kit["name"]; price?: number; door?: DoorOption["id"] } | undefined {
+  if (!kit.doors) return designCode === kit.designCode ? kit : undefined;
+  const option = kit.doors.find((o) => o.designCode === designCode);
+  return option && { ...option, door: option.id };
+}
+
+/** The address of a door choice; the set without doors is the plain page. */
+export const doorQuery = (door?: DoorOption["id"]) => (door === "with" ? "?doors=with" : "");
 
 /** Whether a one- or two-colour id ("black-red") has this colour in it. */
 export const hasColor = (id: string, color: string) => id.split("-").includes(color);

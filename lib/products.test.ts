@@ -7,7 +7,6 @@ import { models } from "@/data/vehicles";
 import { importProducts, source } from "@/scripts/import-products.mjs";
 import { quoteCart } from "./cart-quote";
 import { getKits } from "./catalog";
-import { illustration } from "./illustration";
 
 // The export itself is not in the repository, so these run only where it is.
 describe.skipIf(!existsSync(source))("the customer's export", () => {
@@ -22,7 +21,8 @@ describe.skipIf(!existsSync(source))("the customer's export", () => {
 
   it("gives every product on sale its price from the file, and never shows a held one", () => {
     for (const product of file()) {
-      const sold = kits.filter((kit) => kit.catalogId === product.id);
+      // A set sold with and without doors is one entry, with an option for each product.
+      const sold = kits.flatMap((kit) => (kit.doors ?? [kit]).filter((o) => o.catalogId === product.id).map((o) => ({ ...o, variants: kit.variants })));
       if (product.status === "hold") {
         expect(sold, String(product.id)).toEqual([]);
         continue;
@@ -105,19 +105,6 @@ describe("showing the products", () => {
       expect((await getKits({ categoryId })).map((k) => k.slug)).toContain(slug);
       for (const model of models.filter((m) => m.brandId === brandId)) expect((await getKits({ modelId: model.id })).map((k) => k.slug)).not.toContain(slug);
     }
-  });
-
-  it("illustrates a product only with a photo that cannot pass for another vehicle", () => {
-    const off = "/images/temp/category-off-road.webp";
-    // The off-road photo is of a Maverick R.
-    expect(illustration(byId(5))).toBe(off);
-    expect(illustration(byId(1))).toBeUndefined();
-    expect(illustration(byId(2))).toBeUndefined();
-    // The motorcycle photo is of a KTM dirt bike; the ATV one of a single Yamaha.
-    expect(illustration(byId(32))).toBeUndefined();
-    expect(illustration(byId(154))).toBeUndefined();
-    expect(illustration(byId(24))).toBeDefined();
-    expect(illustration(byId(167))).toBeUndefined();
   });
 
   it("has one jet ski mats product, and sends the old entry to it", async () => {

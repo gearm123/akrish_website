@@ -121,7 +121,7 @@ export const en: Dictionary = {
   },
   kit: {
     vat: "including VAT",
-    illustration: "Illustrative photo",
+    photoSoon: "Photo coming soon",
     quote: "Request a quote",
     quoteMessage: "Hi, I would like a quote for {name}",
     versions: "Version",
@@ -193,6 +193,7 @@ export const en: Dictionary = {
     apply: "Show",
   },
   product: {
+    doors: { legend: "Doors", without: "Without doors", with: "With door completion" },
     version: "Vehicle version",
     chooseVersion: "Choose your vehicle's version",
     versionNote: "This product fits only some versions of the model.",

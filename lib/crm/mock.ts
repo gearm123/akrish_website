@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { kits } from "@/data/kits";
 import { addBusinessDays } from "../business-days";
 import { itemKey } from "../cart";
-import { matchVariant } from "../variants";
+import { matchVariant, soldAs } from "../variants";
 import { CrmError, type CrmClient } from "./client";
 import type { CartChoice, InstallationSlot, OrderStatus, PriceQuote } from "./types";
 
@@ -30,11 +30,12 @@ export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
     async getPriceQuote(items: CartChoice[]) {
       await wait();
       const lines: PriceQuote["lines"] = items.flatMap((item) => {
-        const kit = kits.find((k) => k.slug === item.slug && k.designCode === item.designCode);
-        if (!kit) return [];
+        const kit = kits.find((k) => k.slug === item.slug);
+        const sold = kit && soldAs(kit, item.designCode);
+        if (!kit || !sold) return [];
         const variant = matchVariant(kit.variants, item.color, item.coverage);
         if (kit.variants.length && !variant) return [];
-        const basePrice = variant ? variant.price : kit.price;
+        const basePrice = variant ? variant.price : sold.price;
         // The business's prices are the same for every material and finish.
         const price =
           basePrice === undefined

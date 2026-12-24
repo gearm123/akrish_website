@@ -9,15 +9,14 @@ import { JsonLd } from "@/components/JsonLd";
 import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
-import { formatYears, getKitDetails, getKits, getNeighbourKits, kitYears } from "@/lib/catalog";
+import { formatYears, getKitDetails, getKits, getModels, getNeighbourKits, kitYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList } from "@/lib/jsonld";
 import { lamed } from "@/lib/hebrew";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
-import { kitPhoto } from "@/lib/stock";
-import { illustration } from "@/lib/illustration";
-import { getColorOptions, getRelatedCards, quoteHref, realPicture } from "@/lib/view";
+import { kitPhoto, realPicture } from "@/lib/stock";
+import { getColorOptions, getRelatedCards, quoteHref } from "@/lib/view";
 
 const textures = ["white", "chrome", "holographic"];
 
@@ -77,6 +76,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
     }));
   const fitted: { name: string; path: string; years?: string }[] = links.length > 1 || !vehicle ? links : [vehicle];
   const quote = kit.price === undefined ? quoteHref(name, lang) : undefined;
+  const dated = await getModels();
   const extras = (await getKits({}))
     .filter((extra) => kit.catalogId !== undefined && extra.addsTo?.includes(kit.catalogId))
     .map((extra) => ({
@@ -88,7 +88,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
       price: extra.price,
       material: extra.materialIds.length > 0,
       finish: extra.finishIds.length > 0,
-      years: kitYears(extra),
+      years: kitYears(extra, dated),
     }));
   const alt = fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name });
   const installed = kit.installedPhotos.map((src, i) => ({
@@ -98,13 +98,12 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   // Before launch one temporary photo stands in for a sample kit's placeholder pictures.
   // Only a photo of this very model: the page is headed by its name.
   const photo = await kitPhoto(kit, { exact: true });
-  const standIn = !photo && !kit.flatImage ? illustration(kit) : undefined;
   const drawn = [...new Set([kit.flatImage, ...kit.variants.map((v) => v.image)])].filter(Boolean);
   // The demo renders are drawn on a CC BY-SA photo, which has to be credited where it is shown.
   const credit = drawn.some((src) => src.startsWith("/images/demo/")) ? "Photo: Calreyn88, CC BY-SA 4.0, edited" : undefined;
   const colors = await getColorOptions(kit, lang);
   const facts = [
-    { label: t.product.designCode, value: kit.designCode },
+    { label: t.product.designCode, value: kit.doors?.map((o) => o.designCode).join(" / ") ?? kit.designCode },
     { label: t.filters.style, value: style && tr(style.name, lang) },
     { label: t.kit.versions, value: kit.versions?.join(" / ") },
   ].filter((fact) => fact.value);
@@ -154,7 +153,9 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
             ...(kit.price === undefined
               ? {}
               : {
-                  offers: {
+                  offers: kit.doors
+                    ? { "@type": "AggregateOffer", lowPrice: kit.doors[0].price, highPrice: kit.doors[1].price, offerCount: 2, priceCurrency: defaultCurrency, url: absoluteUrl(lang, path) }
+                    : {
                     "@type": "Offer",
                     price: kit.price,
                     priceCurrency: defaultCurrency,
@@ -172,13 +173,15 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           key={kit.slug}
           kit={{ slug: kit.slug, designCode: kit.designCode, catalogId: kit.catalogId }}
           extras={extras}
+          doors={kit.doors?.map(({ id, designCode, catalogId, price }) => ({ id, designCode, catalogId, price, label: t.product.doors[id] }))}
+          initialDoor={one(query.doors)}
           variants={kit.variants}
           colors={colors}
           initial={initial}
           picture={
-            photo ? { src: photo.src, cover: true } : kit.variants.length ? undefined : standIn ? { src: standIn, cover: true, note: t.kit.illustration } : { src: kit.flatImage }
+            photo ? { src: photo.src, cover: true } : kit.variants.length ? undefined : { src: realPicture(kit.flatImage) }
           }
-          alt={standIn ? t.kit.illustration : alt}
+          alt={alt}
           quoteHref={quote}
           versions={kit.confirmVersion ? kit.versions : undefined}
           photos={kit.isSample ? [] : installed}
@@ -186,7 +189,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
           years={pickable}
-          labels={{ ...t.product, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease, close: t.nav.close }}
+          labels={{ ...t.product, photoSoon: t.kit.photoSoon, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease, close: t.nav.close }}
           heading={
             <>
               <h1 className="text-3xl md:text-5xl">{name}</h1>
@@ -314,6 +317,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
         <RecentlyViewed
           lang={lang}
           title={t.product.recent}
+          photoSoon={t.kit.photoSoon}
           current={{ slug: kit.slug, name: kit.name, image: photo?.src ?? realPicture(kit.flatImage) }}
         />
       </div>

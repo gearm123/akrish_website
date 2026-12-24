@@ -119,7 +119,7 @@ export const he = {
   },
   kit: {
     vat: "כולל מע״מ",
-    illustration: "תמונה להמחשה",
+    photoSoon: "תמונה בקרוב",
     quote: "בקשת הצעת מחיר",
     quoteMessage: "היי, אשמח להצעת מחיר עבור {name}",
     versions: "גרסה",
@@ -191,6 +191,7 @@ export const he = {
     apply: "הצגה",
   },
   product: {
+    doors: { legend: "דלתות", without: "ללא דלתות", with: "כולל השלמת דלתות" },
     version: "גרסת הכלי",
     chooseVersion: "בחרו את הגרסה של הכלי שלכם",
     versionNote: "המוצר מתאים רק לחלק מגרסאות הדגם.",

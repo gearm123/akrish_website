@@ -16,6 +16,17 @@ export async function kitPhoto(kit: Kit, { exact = false } = {}): Promise<StockP
   return exact && photo && !showsModel(kit, photo) ? undefined : photo;
 }
 
+/** A picture of its own: not the drawn placeholder of a sample kit. "" otherwise. */
+export const realPicture = (src: string) => (src.startsWith("/images/kit-") ? "" : src);
+
+export const hasPhoto = async (kit: Kit) => Boolean((await kitPhoto(kit)) || realPicture(kit.flatImage));
+
+/** Products with a photo first. Otherwise the order stays. */
+export async function photosFirst(kits: Kit[]): Promise<Kit[]> {
+  const ranked = await Promise.all(kits.map(async (kit) => ({ kit, rank: (await hasPhoto(kit)) ? 0 : 1 })));
+  return ranked.sort((a, b) => a.rank - b.rank).map(({ kit }) => kit);
+}
+
 /** Whether the photo is of the vehicle the kit is made for, so the model may be named beside it. */
 export const showsModel = (kit: Kit, photo: StockPhoto) => kit.modelIds.length === 0 || kit.modelIds.includes(photo.shows ?? "");
 

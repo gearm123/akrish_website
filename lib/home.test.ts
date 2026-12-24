@@ -5,11 +5,10 @@ import { getFeaturedKits, getRecentWork } from "./home";
 import { toKitCards, withStockPhoto } from "./view";
 
 describe("featured kits", () => {
-  it("shows the two demo designs, then the main full sets by type, and counts real products only", async () => {
+  it("shows only featured products with a photo, and counts real products only", async () => {
     const { kits, realCount } = await getFeaturedKits();
-    expect(kits.slice(0, 4).map((kit) => kit.designCode)).toEqual(["SAMPLE-001", "SAMPLE-002", "AKR-5", "AKR-2"]);
-    expect(kits.slice(2).every((kit) => kit.type === "set" && kit.price !== undefined)).toBe(true);
-    expect([...new Set(kits.map((kit) => kit.categoryId))]).toEqual(["off-road", "atv", "motorcycles", "jet-skis"]);
+    // Only the two demo designs have pictures so far.
+    expect(kits.map((kit) => kit.designCode)).toEqual(["SAMPLE-001", "SAMPLE-002"]);
     expect(realCount).toMatchObject({ accessories: 3 });
     expect(realCount["off-road"]).toBeGreaterThan(0);
   });

@@ -1,18 +1,20 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
-import { getBrands, getColors, getKits, getModels, getStyles, kitYears, modelYears, type KitFilter } from "@/lib/catalog";
+import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
 import { hasColor } from "@/lib/variants";
 import { fill, getDictionary, localePath, realKitCount, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
 import type { Kit, Lang } from "@/lib/types";
-import { quoteHref, toKitCards } from "@/lib/view";
+import { photosFirst } from "@/lib/stock";
+import { quoteHref, toItemRows, toKitCards } from "@/lib/view";
 import { whatsappHref } from "@/lib/cart-message";
 import { whatsappNumber } from "@/data/site-media";
 import { categoryContent, modelContent } from "@/data/seo-content";
 import { Filters } from "./Filters";
 import { InfoStrip } from "./InfoStrip";
+import { ItemRows } from "./ItemRows";
 import { JsonLd } from "./JsonLd";
 import { KitGrid } from "./KitGrid";
 import { PageBanner } from "./PageBanner";
@@ -65,11 +67,13 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
   const styles = (await getStyles()).filter((s) => stock.some((kit) => kit.style === s.id));
   const color = colors.find((c) => c.id === query.color);
   const style = styles.find((s) => s.id === query.style);
-  const years = [...new Set([...inScope.flatMap(modelYears), ...stock.flatMap(kitYears)])].sort((a, b) => b - a);
+  // A model's page offers its own years only; wider pages also those a whole brand's or type's product names.
+  const named = scope.modelId ? [] : stock.filter((kit) => kit.years).flatMap(modelYears);
+  const years = [...new Set([...inScope.flatMap(modelYears), ...named])].sort((a, b) => b - a);
   const year = query.year && years.includes(query.year) ? query.year : undefined;
   const applied: ListingQuery = { ...query, brand: brand?.slug, model: model?.slug, year, color: color?.id, style: style?.id };
 
-  const kits = await getKits({
+  const found = await getKits({
     categoryId: scope.categoryId,
     brandId: scope.brandId ?? brand?.id,
     modelId: scope.modelId ?? model?.id,
@@ -78,14 +82,16 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
     styleId: applied.style,
     sort: applied.sort,
   });
+  // A chosen price order stays as asked.
+  const kits = applied.sort === "newest" ? await photosFirst(found) : found;
   // A model's page shows everything it has at once, in groups; other full lists are paged.
   const pages = scope.modelId ? 1 : pageCount(kits.length);
   if (applied.page > pages) notFound();
   const count = kits.length === 1 ? t.listing.setCountOne : fill(t.listing.setCount, { count: String(kits.length) });
   // The business's own picks first: the drawn demo designs, then the featured sets.
   const rank = (kit: Kit) => (kit.variants.length > 1 ? 0 : kit.isFeatured ? 1 : kit.type === "set" ? 2 : kit.type === "oem" ? 3 : 4);
-  const popular = full ? [] : stock.filter((kit) => !kit.brandId).sort((a, b) => rank(a) - rank(b)).slice(0, POPULAR);
-  const brandWide = full ? [] : stock.filter((kit) => kit.brandId);
+  const popular = full ? [] : (await photosFirst(stock.filter((kit) => !kit.brandId).sort((a, b) => rank(a) - rank(b)))).slice(0, POPULAR);
+  const brandWide = full ? [] : await photosFirst(stock.filter((kit) => kit.brandId));
   const group = (kit: Kit) => (kit.variants.length ? "designs" : (kit.type ?? "item"));
   const groups = scope.modelId
     ? (["designs", "set", "oem", "item"] as const).map((id) => ({ id, kits: kits.filter((kit) => group(kit) === id) })).filter((g) => g.kits.length > 0)
@@ -177,9 +183,13 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
                     {scope.modelId ? (
                       await Promise.all(
                         groups.map(async (g) => (
-                          <section key={g.id} aria-labelledby={`group-${g.id}`} className="mb-12">
+                          <section key={g.id} aria-labelledby={`group-${g.id}`} data-shared={g.id === "item" || undefined} className="mb-12">
                             <h2 id={`group-${g.id}`} className="mb-5 border-b border-paper pb-3 text-2xl">{t.listing.groups[g.id]}</h2>
-                            <KitGrid key={applied.color ?? ""} kits={await cards(g.kits)} labels={t.kit} wide />
+                            {g.id === "item" ? (
+                              <ItemRows rows={await toItemRows(g.kits, lang)} labels={{ ...t.product, quote: t.kit.quote, vat: t.kit.vat, newTab: t.media.newTab }} />
+                            ) : (
+                              <KitGrid key={applied.color ?? ""} kits={await cards(g.kits)} labels={t.kit} wide />
+                            )}
                           </section>
                         )),
                       )

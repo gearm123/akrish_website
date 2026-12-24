@@ -58,6 +58,9 @@ export type KitVariant = {
   price?: number;
 };
 
+/** One of the two ways a factory-match set is sold. Each is a CRM product of its own. */
+export type DoorOption = { id: "without" | "with"; catalogId: number; designCode: string; name: Localized; price: number };
+
 export type Kit = {
   id: string;
   slug: string;
@@ -80,6 +83,8 @@ export type Kit = {
   years?: [from: number, to?: number][];
   /** `catalogId`s of the products this is an optional extra for. It is also sold alone. */
   addsTo?: number[];
+  /** Sold without and with door completion, in that order. The kit's own code and price are the first's. */
+  doors?: DoorOption[];
   name: Localized;
   description: Localized;
   seoTitle: Localized;

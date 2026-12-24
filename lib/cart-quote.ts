@@ -4,7 +4,7 @@ import { getKitColors, getKitDetails } from "./catalog";
 import { getCrm } from "./crm";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { kitPhoto } from "./stock";
-import { matchVariant, variantQuery } from "./variants";
+import { doorQuery, matchVariant, soldAs, variantQuery } from "./variants";
 import type { Lang } from "./types";
 
 export type CartDetails = {
@@ -20,8 +20,9 @@ export type CartDetails = {
 /** The item with its catalog records, or nothing if the catalog no longer offers it so. */
 export async function resolveItem(item: CartItem) {
   const details = await getKitDetails(item.slug);
-  if (!details || details.kit.designCode !== item.designCode) return;
-  if (item.catalogId && item.catalogId !== details.kit.catalogId) return;
+  const sold = details && soldAs(details.kit, item.designCode);
+  if (!details || !sold) return;
+  if (item.catalogId && item.catalogId !== sold.catalogId) return;
   const variant = matchVariant(details.kit.variants, item.color, item.coverage);
   if (details.kit.variants.length ? !variant : item.color || item.coverage) return;
   const colors = await getKitColors();
@@ -32,10 +33,10 @@ export async function resolveItem(item: CartItem) {
   // A year is optional, but has to be one the vehicle was sold in.
   if (item.year && !details.years.includes(item.year)) return;
   // A product sold by quote is asked about, never added to a cart.
-  if ((variant ? variant.price : details.kit.price) === undefined) return;
+  if ((variant ? variant.price : sold.price) === undefined) return;
   if (details.kit.confirmVersion ? !details.kit.versions?.includes(item.version ?? "") : item.version) return;
   const color = colors.find((c) => c.id === variant?.color);
-  return { ...details, variant, color, chosenMaterial: material, chosenFinish: finish };
+  return { ...details, sold, variant, color, chosenMaterial: material, chosenFinish: finish };
 }
 
 /** The browser sends what was chosen, never what it costs. */
@@ -50,16 +51,17 @@ export async function quoteCart(items: CartItem[], lang: Lang): Promise<CartDeta
       const key = itemKey(item);
       const quoted = quote.lines.find((line) => line.key === key);
       if (!found || !quoted) return;
-      const { kit, variant, color, chosenMaterial, chosenFinish } = found;
-      const name = tr(kit.name, lang);
+      const { kit, sold, variant, color, chosenMaterial, chosenFinish } = found;
+      const name = tr(sold.name, lang);
       const photo = await kitPhoto(kit, { exact: true });
       return {
         key,
         name,
-        href: localePath(lang, `/kits/${kit.slug}${variantQuery(kit, variant)}`),
+        href: localePath(lang, `/kits/${kit.slug}${variantQuery(kit, variant) || doorQuery(sold.door)}`),
         image: { src: photo?.src ?? variant?.image ?? kit.flatImage, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
         options: [
-          { label: t.product.designCode, value: kit.designCode },
+          { label: t.product.designCode, value: sold.designCode },
+          { label: t.product.doors.legend, value: sold.door && t.product.doors[sold.door] },
           { label: t.product.color, value: color && tr(color.name, lang) },
           { label: t.product.coverage, value: variant?.coverage && t.product.coverages[variant.coverage] },
           { label: t.product.material, value: chosenMaterial && tr(chosenMaterial.name, lang) },

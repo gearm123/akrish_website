@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import doorPairs from "./data/doors.json";
 import homeMedia from "./data/home-media.json";
 import tempImages from "./data/temp-images.json";
 
@@ -23,6 +24,11 @@ const sampleRedirects = Object.entries(removedSamples).flatMap(([category, numbe
   ),
 );
 
+// A set with door completion is a choice on the page of the set without it.
+const doorRedirects = doorPairs.flatMap((pair) =>
+  ["", "/en"].map((prefix) => ({ source: `${prefix}/kits/akr-${pair.with}`, destination: `${prefix}/kits/akr-${pair.without}?doors=with`, permanent: true })),
+);
+
 // Hebrew has no URL prefix: unprefixed paths are served by app/[lang] with lang="he".
 const nextConfig: NextConfig = {
   // Send metadata in <head> to everyone: filtered pages render per request, and a
@@ -40,6 +46,7 @@ const nextConfig: NextConfig = {
       { source: "/he", destination: "/", permanent: true },
       { source: "/he/:path*", destination: "/:path*", permanent: true },
       ...sampleRedirects,
+      ...doorRedirects,
       // The old jet ski mats entry, priced on request, is the priced product now.
       { source: "/kits/mat-jetski", destination: "/kits/akr-95", permanent: true },
       { source: "/en/kits/mat-jetski", destination: "/en/kits/akr-95", permanent: true },

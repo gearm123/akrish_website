@@ -1,6 +1,7 @@
-import type { Kit, KitStyle, KitVariant, Localized } from "@/lib/types";
+import type { DoorOption, Kit, KitStyle, KitVariant, Localized } from "@/lib/types";
 import { lamed } from "@/lib/hebrew";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
+import doorPairs from "./doors.json";
 import imported from "./imported-kits.json";
 import { colors } from "./options";
 import { featuredProducts } from "./featured";
@@ -124,11 +125,34 @@ const shortTitle = (name: string) => (name.length <= 60 ? pageTitle(name) : `${n
 
 const decal = new Set(["set", "oem", "addon", "part", "bundle"]);
 
+const codeOf = (id: number) => `AKR-${id}`;
+
+/** The two products that are one set without and with door completion, if this is the first of them. */
+function doorsOf(id: number): DoorOption[] | undefined {
+  const pair = doorPairs.find((p) => p.without === id);
+  if (!pair) return undefined;
+  return (["without", "with"] as const).map((option) => {
+    const product = products.find((p) => p.id === pair[option])!;
+    return { id: option, catalogId: product.id, designCode: codeOf(product.id), name: productName(product), price: product.priceIls! };
+  });
+}
+
+/** An add-on that is now a choice on the set itself is not offered with it again. It is still sold alone. */
+function extraFor(id: number, addsTo: number[]) {
+  const left = addsTo.filter((to) => !doorPairs.some((p) => p.addOn === id && p.without === to));
+  return left.length ? { addsTo: left } : {};
+}
+
 function fromProduct(product: (typeof products)[number]): Draft {
   const { id, type, priceIls } = product;
   const price = priceIls ?? undefined;
-  const designCode = `AKR-${id}`;
-  const name = productName(product);
+  const designCode = codeOf(id);
+  const doors = doorsOf(id);
+  const full = productName(product);
+  // One card and page for both, so the name says nothing about the doors.
+  const name = doors ? { he: full.he.replace(/, ללא השלמת דלתות$/, ""), en: full.en!.replace(/, without door completion$/, "") } : full;
+  const priceHe = doors ? `${doors[0].price} ₪ ללא דלתות, ${doors[1].price} ₪ כולל השלמת דלתות` : `מחיר: ${price} ₪ כולל מע״מ`;
+  const priceEn = doors ? `${doors[0].price} ILS without doors, ${doors[1].price} ILS with door completion` : `Price: ${price} ILS including VAT`;
   const place = placeOf(product);
   const own = !place.general && place.modelIds.length === 1 ? place.modelIds[0] : undefined;
   const isDecal = decal.has(type);
@@ -139,13 +163,14 @@ function fromProduct(product: (typeof products)[number]): Draft {
     designCode,
     isSample: false,
     ...("yearFrom" in product && product.yearFrom ? { years: [(product.yearTo ? [product.yearFrom, product.yearTo] : [product.yearFrom]) as [number, number?]] } : {}),
-    ...("addsTo" in product ? { addsTo: product.addsTo } : {}),
+    ...("addsTo" in product ? extraFor(id, product.addsTo!) : {}),
+    ...(doors ? { doors } : {}),
     name,
     description: type === "set" || type === "oem" ? fitting(name, own) : { he: `${name.he}. לפרטים ולהתאמה דברו איתנו.`, en: `${name.en}. Contact us for details and fit.` },
     seoTitle: { he: shortTitle(name.he), en: shortTitle(name.en!) },
     seoDescription: {
-      he: fitDescription(`${name.he}.`, price === undefined ? "מחיר לפי הצעה." : `מחיר: ${price} ₪ כולל מע״מ.`, "לפרטים, להתאמה ולהזמנה שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח.", "אספקה תוך 1-4 ימי עסקים.", `קוד ${designCode}.`, "מבית AKRISH."),
-      en: fitDescription(`${name.en}.`, price === undefined ? "Price on request." : `Price: ${price} ILS including VAT.`, "For details, fit and ordering, message us on WhatsApp.", "Pickup or shipping.", "Supply in 1-4 business days.", `Code ${designCode}.`, "By AKRISH."),
+      he: fitDescription(`${name.he}.`, price === undefined ? "מחיר לפי הצעה." : `${priceHe}.`, "לפרטים, להתאמה ולהזמנה שלחו לנו הודעה בוואטסאפ.", "איסוף עצמי או משלוח.", "אספקה תוך 1-4 ימי עסקים.", `קוד ${designCode}.`, "מבית AKRISH."),
+      en: fitDescription(`${name.en}.`, price === undefined ? "Price on request." : `${priceEn}.`, "For details, fit and ordering, message us on WhatsApp.", "Pickup or shipping.", "Supply in 1-4 business days.", `Code ${designCode}.`, "By AKRISH."),
     },
     variants: [],
     style: type === "oem" ? "oem" : type === "set" ? "regular" : undefined,
@@ -198,7 +223,7 @@ const fromDesigns: Draft[] = demoDesigns.map(({ designCode, he, en, style, color
 });
 
 // A product for particular vehicles comes before one for a whole category or brand.
-const fromCatalog = products.filter((p) => p.id !== designed.id).map(fromProduct).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)));
+const fromCatalog = products.filter((p) => p.id !== designed.id && !doorPairs.some((pair) => pair.with === p.id)).map(fromProduct).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)));
 
 const { kits: importedKits, installed } = imported as Imported;
 
