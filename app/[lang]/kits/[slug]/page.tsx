@@ -10,6 +10,7 @@ import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { VideoPopup } from "@/components/VideoPopup";
+import { demoRenders } from "@/data/demo-renders";
 import { formatYears, getKitDetails, getKits, getModels, getNeighbourKits, kitYears } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { breadcrumbList } from "@/lib/jsonld";
@@ -102,8 +103,8 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   // Only a photo of this very model: the page is headed by its name.
   const photo = await kitPhoto(kit, { exact: true });
   const drawn = [...new Set([kit.flatImage, ...kit.variants.map((v) => v.image)])].filter(Boolean);
-  // The demo renders are drawn on a CC BY-SA photo, which has to be credited where it is shown.
-  const credit = drawn.some((src) => src.startsWith("/images/demo/")) ? "Photo: Calreyn88, CC BY-SA 4.0, edited" : undefined;
+  // A demo picture is drawn on a photo that may have to be credited where it is shown.
+  const demo = demoRenders[kit.designCode];
   const colors = await getColorOptions(kit, lang);
   const images = [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${src}`);
   const availability = "https://schema.org/MadeToOrder";
@@ -191,7 +192,8 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           quoteHref={quote}
           versions={kit.confirmVersion ? kit.versions : undefined}
           photos={kit.isSample ? [] : installed}
-          credit={credit}
+          credit={demo?.credit}
+          tinted={demo?.tinted}
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
           years={pickable}

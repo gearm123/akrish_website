@@ -193,19 +193,36 @@ function fromProduct(product: (typeof products)[number]): Draft {
   };
 }
 
-/**
- * Product 1 is sold in two designs. Their pictures are still demo ones, drawn on one vehicle
- * by scripts/demo-kits/render.py, so they stay marked as samples; the price is the real one.
- */
-const demoDesigns: { designCode: string; he: string; en: string; colorGroup: string; style: KitStyle; colors: string[] }[] = [
-  // "<body>-<accent>", the default first. render.py draws the same list.
-  { designCode: "SAMPLE-001", he: "להב", en: "Blade", colorGroup: "red", style: "regular", colors: ["black-red", "white-blue", "black-green", "sand-black", "gray-orange", "blue-white", "green-yellow", "red-black"] },
-  { designCode: "SAMPLE-002", he: "קניון", en: "Canyon", colorGroup: "blue", style: "carbon", colors: ["white-blue", "black-yellow", "sand-red", "blue-white", "gray-orange", "green-black", "white-red", "black-green"] },
-];
-const designed = products.find((p) => p.id === 1)!;
+type DemoDesign = {
+  designCode: string;
+  he: string;
+  en: string;
+  style: KitStyle;
+  /** "<body>-<accent>", the default first. The render scripts draw the same list. */
+  colors: string[];
+  /** The catalog product this is a design of, which gives the price. */
+  product: number;
+  /** The one model in the picture, where the product fits others too. */
+  model?: string;
+};
 
-const fromDesigns: Draft[] = demoDesigns.map(({ designCode, he, en, style, colors: versions }) => {
-  const { categoryId, modelIds } = placeOf(designed);
+/**
+ * Designs shown on demo pictures, so they stay marked as samples; the prices are the real ones.
+ * Product 1 is sold as its two designs only (scripts/demo-kits/render.py). The others are also
+ * listed as the product itself, without a picture (scripts/demo-kits/vehicles.py).
+ */
+const demoDesigns: DemoDesign[] = [
+  { product: 1, designCode: "SAMPLE-001", he: "להב", en: "Blade", style: "regular", colors: ["black-red", "white-blue", "black-green", "sand-black", "gray-orange", "blue-white", "green-yellow", "red-black"] },
+  { product: 1, designCode: "SAMPLE-002", he: "קניון", en: "Canyon", style: "carbon", colors: ["white-blue", "black-yellow", "sand-red", "blue-white", "gray-orange", "green-black", "white-red", "black-green"] },
+  { product: 22, model: "raptor-700", designCode: "SAMPLE-040", he: "טופר", en: "Talon", style: "regular", colors: ["black-red", "white-blue", "orange-black", "green-white"] },
+  { product: 6, model: "rzr-900-xp", designCode: "SAMPLE-041", he: "דיונה", en: "Dune", style: "regular", colors: ["black-orange", "white-red", "blue-white", "green-black"] },
+  { product: 46, model: "spark", designCode: "SAMPLE-042", he: "גל", en: "Wake", style: "regular", colors: ["white-blue", "black-orange", "red-white", "blue-yellow"] },
+];
+
+function fromDesign({ product: id, model, designCode, he, en, style, colors: versions }: DemoDesign): Draft {
+  const designed = products.find((p) => p.id === id)!;
+  const place = placeOf(designed);
+  const modelIds = model ? [model] : place.modelIds;
   const name = { he: `סט מדבקות ${he} ${lamed(modelName(modelIds[0]).he)}`, en: `${en} decal set for ${modelName(modelIds[0]).en}` };
   const price = designed.priceIls!;
   const variants: KitVariant[] = versions.map((color) => ({ color, image: `/images/demo/${designCode}_${color}_full.webp`, price }));
@@ -214,8 +231,9 @@ const fromDesigns: Draft[] = demoDesigns.map(({ designCode, he, en, style, color
     type: "set" as const,
     designCode,
     isSample: true,
-    categoryId,
+    categoryId: place.categoryId,
     modelIds,
+    ...("yearFrom" in designed && designed.yearFrom ? { years: [[designed.yearFrom, designed.yearTo ?? undefined] as [number, number?]] } : {}),
     name,
     description: fitting(name, modelIds[0]),
     ...setSeo(name, undefined, designCode),
@@ -229,10 +247,13 @@ const fromDesigns: Draft[] = demoDesigns.map(({ designCode, he, en, style, color
     finishIds: vehicleFinishes,
     createdAt: "2026-12-24",
   };
-});
+}
+
+/** Sold only as its designs. */
+const DESIGNS_ONLY = 1;
 
 // A product for particular vehicles comes before one for a whole category or brand.
-const fromCatalog = products.filter((p) => p.id !== designed.id && !doorPairs.some((pair) => pair.with === p.id)).map(fromProduct).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)));
+const fromCatalog = products.filter((p) => p.id !== DESIGNS_ONLY && !doorPairs.some((pair) => pair.with === p.id)).map(fromProduct).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)));
 
 const { kits: importedKits, installed } = imported as Imported;
 
@@ -284,11 +305,18 @@ const fromReal: Draft[] = realProducts.map(([designCode, categoryId, he, en]) =>
   createdAt: "2026-12-22",
 }));
 
-export const kits: Kit[] = [...fromDesigns, ...fromCatalog, ...fromImport, ...fromReal].map((kit) => ({
+export const kits: Kit[] = [
+  ...demoDesigns.filter((d) => d.product === DESIGNS_ONLY).map(fromDesign),
+  ...fromCatalog,
+  ...fromImport,
+  ...fromReal,
+  // After the catalog, so that a product looked up by its number is the product itself.
+  ...demoDesigns.filter((d) => d.product !== DESIGNS_ONLY).map(fromDesign),
+].map((kit) => ({
   ...kit,
   id: kitSlug(kit.designCode),
   // An address already published stays when a name changes: data/kit-slugs.json.
   slug: pinned[kitSlug(kit.designCode)] ?? readableSlug(kit.name.en!, String((!kit.isSample && kit.catalogId) || kitSlug(kit.designCode))),
-  isFeatured: kit.catalogId === designed.id || featuredProducts.includes(kit.catalogId ?? 0),
+  isFeatured: kit.isSample || featuredProducts.includes(kit.catalogId ?? 0),
   createdAt: kit.createdAt ?? "2026-12-24",
 }));

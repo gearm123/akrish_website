@@ -45,7 +45,7 @@ export function getRecentWork(lang: Lang, photos: HomeMedia["work"] = homeMedia.
 }
 
 /**
- * The Blade and Canyon designs, then the main full sets, gathered by vehicle type. The designs'
+ * The demo designs, then the main full sets, gathered by vehicle type. The designs'
  * pictures are demo ones, so they step aside once the site is live. `realCount` leaves them out.
  * Four to a type, those with a photo first.
  */
@@ -55,7 +55,7 @@ export async function getFeaturedKits(live = siteLive) {
   for (const kit of all.filter((k) => !k.isSample)) realCount[kit.categoryId] = (realCount[kit.categoryId] ?? 0) + 1;
 
   const designs = live ? [] : all.filter((kit) => kit.isSample && kit.isFeatured);
-  const sets = featuredProducts.flatMap((id) => all.find((kit) => kit.catalogId === id) ?? []);
+  const sets = featuredProducts.flatMap((id) => all.find((kit) => kit.catalogId === id && !kit.isSample) ?? []);
   const pool = [...designs, ...sets];
   const tabs = [...new Set(pool.map((kit) => kit.categoryId))].map(async (id) => (await photosFirst(pool.filter((kit) => kit.categoryId === id))).slice(0, 4));
   const kits = (await Promise.all(tabs)).flat();

@@ -7,7 +7,7 @@ import { toKitCards, withStockPhoto } from "./view";
 describe("featured kits", () => {
   it("shows four to a type, photos first, and counts real products only", async () => {
     const { kits, realCount } = await getFeaturedKits();
-    expect(kits.slice(0, 4).map((kit) => kit.designCode)).toEqual(["SAMPLE-001", "SAMPLE-002", "AKR-5", "AKR-2"]);
+    expect(kits.slice(0, 4).map((kit) => kit.designCode)).toEqual(["SAMPLE-001", "SAMPLE-002", "SAMPLE-041", "AKR-5"]);
     for (const id of ["off-road", "atv", "motorcycles", "jet-skis"]) expect(kits.filter((kit) => kit.categoryId === id), id).toHaveLength(4);
     expect(realCount).toMatchObject({ accessories: 3 });
     expect(realCount["off-road"]).toBeGreaterThan(0);

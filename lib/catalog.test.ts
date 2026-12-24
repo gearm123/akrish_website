@@ -29,7 +29,8 @@ describe("catalog", () => {
   });
 
   it("keeps one-colour links and carts working, and filters by either colour", async () => {
-    for (const kit of kits.filter((k) => k.variants.length > 1)) {
+    // Product 1, sold in one colour before; the later designs never were.
+    for (const kit of kits.filter((k) => k.catalogId === 1)) {
       // The four colours sold before the two-colour versions.
       for (const color of ["red", "blue", "green", "orange"]) {
         expect(matchVariant(kit.variants, color)?.color.endsWith(`-${color}`)).toBe(true);

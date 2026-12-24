@@ -60,6 +60,8 @@ type Props = {
   children: ReactNode;
   /** Credit under the picture, when its licence asks for one. */
   credit?: string;
+  /** The pictures also colour parts that are not in the set. */
+  tinted?: boolean;
   /** Previous and next design, at the top of the options. */
   pager?: ReactNode;
   /** The page's full address, without the chosen colour. */
@@ -69,7 +71,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, pager, share }: Props) {
+export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, tinted, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -223,7 +225,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
         <p data-shared className="mt-3 text-sm text-muted">
           {labels.preview}
           {/* Only the drawn versions have tinted parts. */}
-          {variants.length > 1 && ` ${labels.previewParts}`}
+          {tinted && ` ${labels.previewParts}`}
         </p>
         {credit && <p data-shared dir="ltr" className="mt-1 text-xs text-muted rtl:text-right">{credit}</p>}
         </>

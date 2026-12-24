@@ -109,3 +109,13 @@ To be replaced by the business's own photos. The live build fails while any is i
 | Source | Author | Licence |
 | --- | --- | --- |
 | https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_X3_Turbo_Talos_T2S.jpg | Calreyn88 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
+
+### Other vehicles
+
+SAMPLE-040, 041 and 042, made by `python scripts/demo-kits/vehicles.py`, one design each in four two-colour versions. Each vehicle was cut out, put on white, its lettering and stickers removed, and artwork drawn on its panels. The Sea-Doo's trailer, the tube behind it and its rope were removed (the hull ends where the trailer's rail covered it), and its seat was made black. The CC BY-SA renders are shared under the same licence, and the product page carries the credit.
+
+| Design | Source | Author | Licence |
+| --- | --- | --- | --- |
+| SAMPLE-040 | https://commons.wikimedia.org/wiki/File:2007_Yamaha_Raptor.JPG | 08gullij at English Wikipedia | Public domain |
+| SAMPLE-041 | https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg | Tsward318 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
+| SAMPLE-042 | https://commons.wikimedia.org/wiki/File:Sea-Doo_Spark.jpg | Cjp24 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
