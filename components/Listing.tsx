@@ -30,6 +30,8 @@ type Props = {
   description: string;
   crumbs: Crumb[];
   banner?: string;
+  /** The words on a banner that is a vehicle photo. */
+  bannerNote?: string;
   /** Large links: brands on a category page, models on a brand page. */
   tiles?: { title: string; items: Tile[]; compact?: boolean };
   /** The vehicle this page is about, for a design request. Set `isModel` on a model page. */
@@ -51,7 +53,7 @@ const POPULAR = 4;
  * Shared layout of the category, brand and model pages. Category and brand pages show
  * a few popular sets; a model page and a category's "all sets" page list everything.
  */
-export async function Listing({ lang, title, description, crumbs, banner, tiles, subject, path, scope, query = unfiltered, all = false, links }: Props) {
+export async function Listing({ lang, title, description, crumbs, banner, bannerNote, tiles, subject, path, scope, query = unfiltered, all = false, links }: Props) {
   const t = getDictionary(lang);
   const action = localePath(lang, path);
   const full = all || Boolean(scope.modelId);
@@ -100,7 +102,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
     : [];
   // Nothing made for this model itself, only what fits any vehicle of its type.
   const noProduct = Boolean(scope.modelId) && !stock.some((kit) => !kit.general && !kit.isSample);
-  const cards = (list: Kit[]) => toKitCards(list, lang, { exact: subject.isModel, color: applied.color });
+  const cards = (list: Kit[]) => toKitCards(list, lang, { exact: subject.isModel, color: applied.color, modelId: scope.modelId });
   // The second part of a brand page's path is its category.
   const categoryPath = path.split("/").slice(0, 2).join("/");
   const message = fill(t.listing.requestMessage, { name: [subject.name, query.year].filter(Boolean).join(" ") });
@@ -132,6 +134,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
         text={description}
         template={Boolean(scope.brandId) || all}
         image={banner}
+        caption={banner ? bannerNote : undefined}
       />
       <div className="light">
       {/* A model page is wider than the others, so three large cards fit across. */}

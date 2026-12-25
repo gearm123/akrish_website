@@ -123,6 +123,8 @@ export const en: Dictionary = {
   kit: {
     vat: "including VAT",
     photoSoon: "Photo coming soon",
+    vehiclePhoto: "Vehicle photo for illustration, decals not shown",
+    similarModel: "Similar model, for illustration only",
     quote: "Request a quote",
     quoteMessage: "Hi, I would like a quote for {name}",
     versions: "Version",
@@ -379,6 +381,11 @@ export const en: Dictionary = {
     description: "Search AKRISH decals and sets by name, design code, brand or model: off-road vehicles, ATVs, motorcycles, jet skis, scooters and more.",
   },
   notFound: { title: "Page not found", text: "The address you asked for does not exist.", back: "Back to home", search: "Search" },
+  photoCredits: {
+    title: "Photo credits",
+    description: "Authors and licences of the openly licensed vehicle photos used on the AKRISH website, with a link to the original of every photo we show.",
+    intro: "The vehicle photos are for illustration and do not show our decals. Each was made by the author named here and is used under its licence.",
+  },
   support: {
     menu: "Support",
     contact: {

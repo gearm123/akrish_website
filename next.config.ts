@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
   // The dev badge sits on top of the page.
   devIndicators: false,
   // Pictures carry their content hash as ?v=, which the optimizer only takes where listed here.
-  images: { formats: ["image/webp"], localPatterns: [{ pathname: "/images/**" }] },
+  images: { formats: ["image/avif", "image/webp"], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }] },
   // Hero videos and posters carry a content hash in their name. netlify.toml repeats this.
   async headers() {
     return [{ source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];

@@ -19,7 +19,7 @@ import { lamed } from "@/lib/hebrew";
 import { getGuideVideo } from "@/lib/media";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
-import { kitPhoto, realPicture } from "@/lib/stock";
+import { illustration, kitPhoto, photoNote, realPicture } from "@/lib/stock";
 import { getColorOptions, getRelatedCards, quoteHref } from "@/lib/view";
 import { keep } from "@/lib/keep";
 
@@ -104,6 +104,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   // Before launch one temporary photo stands in for a sample kit's placeholder pictures.
   // Only a photo of this very model: the page is headed by its name.
   const photo = await kitPhoto(kit, { exact: true });
+  const vehiclePicture = photo ? undefined : illustration(kit);
   const drawn = [...new Set([kit.flatImage, ...kit.variants.map((v) => v.image)])].filter(Boolean);
   // A demo picture is drawn on a photo that may have to be credited where it is shown.
   const demo = demoRenders[kit.designCode];
@@ -188,9 +189,11 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           colors={colors}
           initial={initial}
           picture={
-            photo ? { src: photo.src, cover: true } : kit.variants.length ? undefined : { src: realPicture(kit.flatImage) }
+            photo ? { src: photo.src, cover: true }
+            : vehiclePicture ? { src: vehiclePicture.src, cover: true, note: photoNote(vehiclePicture, t.kit) }
+            : kit.variants.length ? undefined : { src: realPicture(kit.flatImage) }
           }
-          alt={alt}
+          alt={vehiclePicture ? photoNote(vehiclePicture, t.kit) : alt}
           quoteHref={quote}
           versions={kit.confirmVersion ? kit.versions : undefined}
           photos={kit.isSample ? [] : installed}

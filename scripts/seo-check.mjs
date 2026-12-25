@@ -23,7 +23,7 @@ const decode = (s) =>
     .replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 const pages = new Map();
-const queue = ["/", "/en", ...["/cart", "/checkout", "/search", "/terms"].flatMap((p) => [p, `/en${p}`])];
+const queue = ["/", "/en", ...["/cart", "/checkout", "/search", "/terms", "/photo-credits"].flatMap((p) => [p, `/en${p}`])];
 const seen = new Set(queue);
 const broken = [];
 

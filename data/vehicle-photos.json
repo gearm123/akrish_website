@@ -1,0 +1,843 @@
+{
+ "525": {
+  "src": "/images/vehicles/525.webp",
+  "title": "Ktm-525-exc-racing-2007",
+  "author": "Cédric Simon",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "link": "https://commons.wikimedia.org/wiki/File:Ktm-525-exc-racing-2007.jpg",
+  "cropped": true
+ },
+ "1290": {
+  "src": "/images/vehicles/1290.webp",
+  "title": "KTM 1290 Super Duke R Special Edition MY 2016",
+  "author": "KTM AG",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:KTM_1290_Super_Duke_R_Special_Edition_MY_2016.jpg",
+  "cropped": true
+ },
+ "yxz": {
+  "src": "/images/vehicles/yxz.webp",
+  "title": "Yamaha yxz1000r in the ycp",
+  "author": "Rainmaker47",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_yxz1000r_in_the_ycp.JPG",
+  "cropped": true
+ },
+ "maverick-1000-sport": {
+  "src": "/images/vehicles/maverick-1000-sport.webp",
+  "title": "Can-Am Maverick sport DPS 1000R T - Mondial de l'Automobile de Paris 2018 - 001",
+  "author": "Thesupermat",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_sport_DPS_1000R_T_-_Mondial_de_l%27Automobile_de_Paris_2018_-_001.jpg",
+  "cropped": true
+ },
+ "traxter": {
+  "src": "/images/vehicles/traxter.webp",
+  "title": "Can-Am Traxter Pro HD10 T (1)",
+  "author": "Reise Reise",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Traxter_Pro_HD10_T_(1).jpg",
+  "cropped": true
+ },
+ "traxter-max": {
+  "src": "/images/vehicles/traxter-max.webp",
+  "title": "PA CanAm Defender Max XT HD10 1",
+  "author": "Public Affairs Office, Armed Forces of the Philippines",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "link": "https://commons.wikimedia.org/wiki/File:PA_CanAm_Defender_Max_XT_HD10_1.jpg",
+  "cropped": true
+ },
+ "rzr-1000-4-seat": {
+  "src": "/images/vehicles/rzr-1000-4-seat.webp",
+  "title": "Polaris RZR XP 1000 EPS - Calico Ghost Town (22699671725)",
+  "author": "Tomás Del Coro from Las Vegas, Nevada, USA",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_1000_EPS_-_Calico_Ghost_Town_(22699671725).jpg",
+  "cropped": true
+ },
+ "rzr-800-s": {
+  "src": "/images/vehicles/rzr-800-s.webp",
+  "title": "Polaris RZR 800 near Las Vegas",
+  "author": "DatraxMada",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_800_near_Las_Vegas.jpg",
+  "cropped": true
+ },
+ "general": {
+  "src": "/images/vehicles/general.webp",
+  "title": "San Joaquin County Sheriff Polaris General XP 4 1000",
+  "author": "TaurusEmerald",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:San_Joaquin_County_Sheriff_Polaris_General_XP_4_1000.jpg",
+  "cropped": true
+ },
+ "ranger": {
+  "src": "/images/vehicles/ranger.webp",
+  "title": "Polaris Ranger XP 1000 black",
+  "author": "SolanaBogon",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_Ranger_XP_1000_black.jpg",
+  "cropped": true
+ },
+ "rzr-pro-r": {
+  "src": "/images/vehicles/rzr-pro-r.webp",
+  "title": "Polaris RZR Pro R",
+  "author": "Rockford Fosgate",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_Pro_R.jpg",
+  "cropped": true
+ },
+ "rzr-1000-xp": {
+  "src": "/images/vehicles/rzr-1000-xp.webp",
+  "title": "Polaris rzr-xp 1000",
+  "author": "Rainmaker47",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG",
+  "cropped": true
+ },
+ "wildcat-x": {
+  "src": "/images/vehicles/wildcat-x.webp",
+  "title": "Arctic Cat Wildcat 1000X (16743753296)",
+  "author": "order_242 from Chile",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Arctic_Cat_Wildcat_1000X_(16743753296).jpg",
+  "cropped": false
+ },
+ "wildcat-1000": {
+  "src": "/images/vehicles/wildcat-1000.webp",
+  "title": "Arctic Cat Wildcat 1000 HO 4x4 2013 (11809108924)",
+  "author": "order_242 from Chile",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Arctic_Cat_Wildcat_1000_HO_4x4_2013_(11809108924).jpg",
+  "cropped": false
+ },
+ "wildcat-xx": {
+  "src": "/images/vehicles/wildcat-xx.webp",
+  "title": "Wildcat XX",
+  "author": "Arctic Cat",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Wildcat_XX.jpg",
+  "cropped": true
+ },
+ "zforce-1000": {
+  "src": "/images/vehicles/zforce-1000.webp",
+  "title": "Festival VBF 2022 - SxS - CFMoto ZForce 1000 - 01",
+  "author": "NaBUru38",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Festival_VBF_2022_-_SxS_-_CFMoto_ZForce_1000_-_01.jpg",
+  "cropped": true
+ },
+ "uforce-u10-pro": {
+  "src": "/images/vehicles/uforce-u10-pro.webp",
+  "title": "CFMoto UForce vehicle",
+  "author": "Kotivalo",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:CFMoto_UForce_vehicle.jpg",
+  "cropped": true
+ },
+ "villain": {
+  "src": "/images/vehicles/villain.webp",
+  "title": "2023 Segway Villain SX10 X",
+  "author": "Calreyn88",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2023_Segway_Villain_SX10_X.jpg",
+  "cropped": true
+ },
+ "yfz-450r": {
+  "src": "/images/vehicles/yfz-450r.webp",
+  "title": "Paris - Salon de la moto 2011 - Yamaha - YFZ 450 - 001",
+  "author": "Thesupermat",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris_-_Salon_de_la_moto_2011_-_Yamaha_-_YFZ_450_-_001.jpg",
+  "cropped": true
+ },
+ "raptor-350": {
+  "src": "/images/vehicles/raptor-350.webp",
+  "title": "Yamaha 350 Raptor nach Rennen",
+  "author": "Rene Schwarzer",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_350_Raptor_nach_Rennen.JPG",
+  "cropped": true
+ },
+ "renegade-1000": {
+  "src": "/images/vehicles/renegade-1000.webp",
+  "title": "Can-Am Renegade 650, penche",
+  "author": "Cjp24",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Renegade_650,_penche.jpg",
+  "cropped": true
+ },
+ "outlander-1000": {
+  "src": "/images/vehicles/outlander-1000.webp",
+  "title": "Can-Am Outlander Max XT-P 1000R (1)",
+  "author": "Reise Reise",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Outlander_Max_XT-P_1000R_(1).jpg",
+  "cropped": true
+ },
+ "tgb-500-600": {
+  "src": "/images/vehicles/tgb-500-600.webp",
+  "title": "TGB Blade 550",
+  "author": "Reise Reise",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:TGB_Blade_550.jpg",
+  "cropped": false
+ },
+ "maxxer-250-300": {
+  "src": "/images/vehicles/maxxer-250-300.webp",
+  "title": "Maxxer 250 (1)",
+  "author": "Chmee2",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Maxxer_250_(1).jpg",
+  "cropped": true
+ },
+ "atv-cfmoto": {
+  "src": "/images/vehicles/atv-cfmoto.webp",
+  "title": "CForce 850 XC",
+  "author": "Reise Reise",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:CForce_850_XC.jpg",
+  "cropped": true
+ },
+ "atv-arctic-cat": {
+  "src": "/images/vehicles/atv-arctic-cat.webp",
+  "title": "Arctic Cat ATV Finnish Border Guard 20100918",
+  "author": "Sir James",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Arctic_Cat_ATV_Finnish_Border_Guard_20100918.jpg",
+  "cropped": true
+ },
+ "r3": {
+  "src": "/images/vehicles/r3.webp",
+  "title": "Yamaha YZF-R3 2022 v1",
+  "author": "Kuro202",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_YZF-R3_2022_v1.jpg",
+  "cropped": true
+ },
+ "r6": {
+  "src": "/images/vehicles/r6.webp",
+  "title": "2018 YZF-R6 white",
+  "author": "Kuro202",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2018_YZF-R6_white.jpg",
+  "cropped": true
+ },
+ "r1": {
+  "src": "/images/vehicles/r1.webp",
+  "title": "YAMAHA YZF-R1 2010 right-front Yamaha Communication Plaza",
+  "author": "PekePON",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:YAMAHA_YZF-R1_2010_right-front_Yamaha_Communication_Plaza.jpg",
+  "cropped": true
+ },
+ "mt-09": {
+  "src": "/images/vehicles/mt-09.webp",
+  "title": "Yamaha MT-09 2014",
+  "author": "TheMalsa",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_MT-09_2014.jpg",
+  "cropped": true
+ },
+ "mt-10": {
+  "src": "/images/vehicles/mt-10.webp",
+  "title": "Yamaha MT-10 (1)",
+  "author": "Cjp24",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_MT-10_(1).jpg",
+  "cropped": true
+ },
+ "tracer": {
+  "src": "/images/vehicles/tracer.webp",
+  "title": "Moscow, Yamaha MT-09 Tracer, May 2026 02",
+  "author": "Retired electrician",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "link": "https://commons.wikimedia.org/wiki/File:Moscow,_Yamaha_MT-09_Tracer,_May_2026_02.jpg",
+  "cropped": true
+ },
+ "tenere-700": {
+  "src": "/images/vehicles/tenere-700.webp",
+  "title": "2024-05-Greece tenere-700 rear",
+  "author": "Wikisympathisant",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2024-05-Greece_tenere-700_rear.jpg",
+  "cropped": true
+ },
+ "wr": {
+  "src": "/images/vehicles/wr.webp",
+  "title": "Sixth Generation WR450F",
+  "author": "Marcu Bogdan Gabriel",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Sixth_Generation_WR450F.jpg",
+  "cropped": false
+ },
+ "z900": {
+  "src": "/images/vehicles/z900.webp",
+  "title": "KawasakiZ900",
+  "author": "T.doi.z900",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:KawasakiZ900.jpg",
+  "cropped": true
+ },
+ "z800": {
+  "src": "/images/vehicles/z800.webp",
+  "title": "Kawasaki Z800 Mérignac",
+  "author": "A1AA1A",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Kawasaki_Z800_M%C3%A9rignac.jpg",
+  "cropped": true
+ },
+ "z650": {
+  "src": "/images/vehicles/z650.webp",
+  "title": "Kawasaki Z 650 MY 2017",
+  "author": "Sebastian6186",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Kawasaki_Z_650_MY_2017.jpg",
+  "cropped": true
+ },
+ "z500": {
+  "src": "/images/vehicles/z500.webp",
+  "title": "Kawasaki Z500 (ER500) 2024",
+  "author": "Revvnramen",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "link": "https://commons.wikimedia.org/wiki/File:Kawasaki_Z500_(ER500)_2024.jpg",
+  "cropped": true
+ },
+ "z125": {
+  "src": "/images/vehicles/z125.webp",
+  "title": "Kawasaki Z 125",
+  "author": "Southeast Sales Powersports",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Kawasaki_Z_125.png",
+  "cropped": true
+ },
+ "kx": {
+  "src": "/images/vehicles/kx.webp",
+  "title": "Kawasaki KX450 2027",
+  "author": "802xr",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Kawasaki_KX450_2027.jpg",
+  "cropped": true
+ },
+ "gsx-r-1000": {
+  "src": "/images/vehicles/gsx-r-1000.webp",
+  "title": "Suzuki GSX-R1000 in Großbeeren",
+  "author": "UzeyirMikayil",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Suzuki_GSX-R1000_in_Gro%C3%9Fbeeren.jpg",
+  "cropped": true
+ },
+ "rmz": {
+  "src": "/images/vehicles/rmz.webp",
+  "title": "Suzuki RM-Z450 - EICMA 2024",
+  "author": "Saggittarius A",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Suzuki_RM-Z450_-_EICMA_2024.jpg",
+  "cropped": true
+ },
+ "rc-200-390": {
+  "src": "/images/vehicles/rc-200-390.webp",
+  "title": "2015 KTM RC390 right",
+  "author": "Dennis Bratland",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2015_KTM_RC390_right.JPG",
+  "cropped": true
+ },
+ "sting-r": {
+  "src": "/images/vehicles/sting-r.webp",
+  "title": "Talaria Sting Pro 01",
+  "author": "Bene Riobó",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Talaria_Sting_Pro_01.jpg",
+  "cropped": true
+ },
+ "komodo": {
+  "src": "/images/vehicles/komodo.webp",
+  "title": "Talaria Komodo TL6000 L3E",
+  "author": "802xr",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Talaria_Komodo_TL6000_L3E.jpg",
+  "cropped": true
+ },
+ "ryker": {
+  "src": "/images/vehicles/ryker.webp",
+  "title": "2024 Can-Am Ryker",
+  "author": "Calreyn88",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2024_Can-Am_Ryker.jpg",
+  "cropped": true
+ },
+ "cb650r": {
+  "src": "/images/vehicles/cb650r.webp",
+  "title": "2021 Honda CB650R",
+  "author": "Chanokchon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2021_Honda_CB650R.png",
+  "cropped": true
+ },
+ "crf": {
+  "src": "/images/vehicles/crf.webp",
+  "title": "Honda CRF450R",
+  "author": "TTTNIS",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "link": "https://commons.wikimedia.org/wiki/File:Honda_CRF450R.jpg",
+  "cropped": true
+ },
+ "cbr-125": {
+  "src": "/images/vehicles/cbr-125.webp",
+  "title": "Honda CBR125R FV17 HUU, Oban, July 2020",
+  "author": "Blood Red Sandman",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Honda_CBR125R_FV17_HUU,_Oban,_July_2020.jpg",
+  "cropped": true
+ },
+ "cbr-250": {
+  "src": "/images/vehicles/cbr-250.webp",
+  "title": "Honda CBR250R 2011 right",
+  "author": "Douglas Paul Perkins",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Honda_CBR250R_2011_right.jpg",
+  "cropped": true
+ },
+ "cbr-1000": {
+  "src": "/images/vehicles/cbr-1000.webp",
+  "title": "Honda CBR1000RR Fireblade",
+  "author": "Rama .",
+  "licence": "CC BY-SA 2.0 fr",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+  "link": "https://commons.wikimedia.org/wiki/File:Honda_CBR1000RR_Fireblade.jpg",
+  "cropped": true
+ },
+ "s1000rr": {
+  "src": "/images/vehicles/s1000rr.webp",
+  "title": "BMW S1000RR",
+  "author": "Massimo",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:BMW_S1000RR.jpg",
+  "cropped": true
+ },
+ "husaberg": {
+  "src": "/images/vehicles/husaberg.webp",
+  "title": "Husaberg FE 450 blue",
+  "author": "Sonia Fantoli",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Husaberg_FE_450_blue.jpg",
+  "cropped": true
+ },
+ "sherco": {
+  "src": "/images/vehicles/sherco.webp",
+  "title": "Sherco SHX 85",
+  "author": "802xr",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Sherco_SHX_85.jpg",
+  "cropped": true
+ },
+ "beta": {
+  "src": "/images/vehicles/beta.webp",
+  "title": "Beta RR Enduro Race 430F",
+  "author": "802xr",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Beta_RR_Enduro_Race_430F.jpg",
+  "cropped": true
+ },
+ "xmax": {
+  "src": "/images/vehicles/xmax.webp",
+  "title": "Yamaha XMAX, 2020",
+  "author": "Cjp24",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_XMAX,_2020.jpg",
+  "cropped": true
+ },
+ "tmax": {
+  "src": "/images/vehicles/tmax.webp",
+  "title": "Yamaha TMAX 2025",
+  "author": "AVMOTO",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_TMAX_2025.jpg",
+  "cropped": true
+ },
+ "x-adv": {
+  "src": "/images/vehicles/x-adv.webp",
+  "title": "Honda X-ADV - Barcelona",
+  "author": "Herodotptlomeu",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Honda_X-ADV_-_Barcelona.jpg",
+  "cropped": true
+ },
+ "vx": {
+  "src": "/images/vehicles/vx.webp",
+  "title": "Yamaha Waverunner VX - Perissa - Santorini - Greece - 01",
+  "author": "Norbert Nagel",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_Waverunner_VX_-_Perissa_-_Santorini_-_Greece_-_01.jpg",
+  "cropped": true
+ },
+ "superjet": {
+  "src": "/images/vehicles/superjet.webp",
+  "title": "2016 Yamaha SuperJets on trailer",
+  "author": "Hyperduc",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2016_Yamaha_SuperJets_on_trailer.jpg",
+  "cropped": true
+ },
+ "fzr": {
+  "src": "/images/vehicles/fzr.webp",
+  "title": "Amy Green Racing Her Yamaha FZR (5078596656)",
+  "author": "Yamaha Watercraft Group",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Amy_Green_Racing_Her_Yamaha_FZR_(5078596656).jpg",
+  "cropped": true
+ },
+ "fzs": {
+  "src": "/images/vehicles/fzs.webp",
+  "title": "Yamaha Personal water craft wave runner fzs",
+  "author": "Rainmaker47",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_Personal_water_craft_wave_runner_fzs.JPG",
+  "cropped": true
+ },
+ "maverick-x3-4-seat": {
+  "src": "/images/vehicles/maverick-x3-4-seat.webp",
+  "title": "BRP Can-am Maverick X3 Max",
+  "author": "RL GNZLZ",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/juanelo242a/49645221518/",
+  "cropped": true
+ },
+ "maverick-r": {
+  "src": "/images/vehicles/maverick-r.webp",
+  "title": "Can-am Maverick X",
+  "author": "RL GNZLZ",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "link": "https://www.flickr.com/photos/juanelo242a/54719524316/",
+  "cropped": true
+ },
+ "fx": {
+  "src": "/images/vehicles/fx.webp",
+  "title": "2020 Yamaha FX SVHO WaveRunner",
+  "author": "Yamaha Watercraft",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2020_Yamaha_FX_SVHO_WaveRunner.jpg",
+  "cropped": true
+ },
+ "vxr-vxs": {
+  "src": "/images/vehicles/vxr-vxs.webp",
+  "title": "2011 Yamaha VXR WaveRunner",
+  "author": "Yamaha Watercraft Group",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/yamahawatercraft/4926294957/",
+  "cropped": true
+ },
+ "ex-deluxe": {
+  "src": "/images/vehicles/ex-deluxe.webp",
+  "title": "Yamaha EX beside Sea-Doo RXTX 300",
+  "author": "Ehzeta",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_EX_beside_Sea-Doo_RXTX_300.jpg",
+  "cropped": true
+ },
+ "ultra": {
+  "src": "/images/vehicles/ultra.webp",
+  "title": "Japan-Mobility-Show-2025-RuinDig 0599",
+  "author": "RuinDig/Yuki Uchida",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Japan-Mobility-Show-2025-RuinDig_0599.jpg",
+  "cropped": true
+ },
+ "segway": {
+  "src": "/images/vehicles/segway.webp",
+  "title": "Segway Powersports AT10 1000",
+  "author": "AVMOTO",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Segway_Powersports_AT10_1000.jpg",
+  "cropped": true
+ },
+ "outlander-600": {
+  "src": "/images/vehicles/outlander-600.webp",
+  "title": "An ATV On The Cover Of A Chevy Silverado",
+  "author": "DiamondBack Covers",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/diamondbackcovers/16369087633/",
+  "cropped": true,
+  "similar": true
+ },
+ "sportsman-850": {
+  "src": "/images/vehicles/sportsman-850.webp",
+  "title": "2021 Polaris Sportsman 570",
+  "author": "DestinationFearFan",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:2021_Polaris_Sportsman_570.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "ttr110": {
+  "src": "/images/vehicles/ttr110.webp",
+  "title": "Yamaha TTR 50",
+  "author": "Nelson Fernando  Sotelo Castro",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/fernando680411/25388462204/",
+  "cropped": true,
+  "similar": true
+ },
+ "gp": {
+  "src": "/images/vehicles/gp.webp",
+  "title": "Yamaha Wave Runner (MSP16)",
+  "author": "Jakub \"Flyz1\" Maciejewski",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_Wave_Runner_(MSP16).jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "gti-gtr": {
+  "src": "/images/vehicles/gti-gtr.webp",
+  "title": "DFC_5302: A person sits on a bright green Sea-Doo jet ski …",
+  "author": "Pattaya Patrol",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "link": "https://www.flickr.com/photos/pattayapatrol/55200423241/",
+  "cropped": true,
+  "similar": true
+ },
+ "gtx-rxt": {
+  "src": "/images/vehicles/gtx-rxt.webp",
+  "title": "Interboot 2023, Friedrichshafen (P1120810)",
+  "author": "MB-one",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "link": "https://commons.wikimedia.org/wiki/File:Interboot_2023,_Friedrichshafen_(P1120810).jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-900-xp-4-seat": {
+  "src": "/images/vehicles/rzr-900-xp-4-seat.webp",
+  "title": "Polaris RZR XP 900",
+  "author": "Tsward318",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-turbo-s": {
+  "src": "/images/vehicles/rzr-turbo-s.webp",
+  "title": "7324Polaris RZR XP Turbo ProStar Engines DOHC 14",
+  "author": "Judgefloro",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "link": "https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "maverick-1000-sport-4-seat": {
+  "src": "/images/vehicles/maverick-1000-sport.webp",
+  "title": "Can-Am Maverick sport DPS 1000R T - Mondial de l'Automobile de Paris 2018 - 001",
+  "author": "Thesupermat",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_sport_DPS_1000R_T_-_Mondial_de_l%27Automobile_de_Paris_2018_-_001.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-1000-s": {
+  "src": "/images/vehicles/rzr-1000-xp.webp",
+  "title": "Polaris rzr-xp 1000",
+  "author": "Rainmaker47",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-900-s": {
+  "src": "/images/vehicles/rzr-1000-xp.webp",
+  "title": "Polaris rzr-xp 1000",
+  "author": "Rainmaker47",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-900-s-4-seat": {
+  "src": "/images/vehicles/rzr-1000-4-seat.webp",
+  "title": "Polaris RZR XP 1000 EPS - Calico Ghost Town (22699671725)",
+  "author": "Tomás Del Coro from Las Vegas, Nevada, USA",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_1000_EPS_-_Calico_Ghost_Town_(22699671725).jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-turbo-s-4-seat": {
+  "src": "/images/vehicles/rzr-turbo-s.webp",
+  "title": "7324Polaris RZR XP Turbo ProStar Engines DOHC 14",
+  "author": "Judgefloro",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "link": "https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-570": {
+  "src": "/images/vehicles/rzr-800-s.webp",
+  "title": "Polaris RZR 800 near Las Vegas",
+  "author": "DatraxMada",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_800_near_Las_Vegas.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "renegade-500": {
+  "src": "/images/vehicles/renegade-1000.webp",
+  "title": "Can-Am Renegade 650, penche",
+  "author": "Cjp24",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Renegade_650,_penche.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "renegade-800": {
+  "src": "/images/vehicles/renegade-1000.webp",
+  "title": "Can-Am Renegade 650, penche",
+  "author": "Cjp24",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Renegade_650,_penche.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "outlander-800": {
+  "src": "/images/vehicles/outlander-600.webp",
+  "title": "An ATV On The Cover Of A Chevy Silverado",
+  "author": "DiamondBack Covers",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/diamondbackcovers/16369087633/",
+  "cropped": true,
+  "similar": true
+ },
+ "yfz-450b": {
+  "src": "/images/vehicles/yfz-450r.webp",
+  "title": "Paris - Salon de la moto 2011 - Yamaha - YFZ 450 - 001",
+  "author": "Thesupermat",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris_-_Salon_de_la_moto_2011_-_Yamaha_-_YFZ_450_-_001.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "alterra-700": {
+  "src": "/images/vehicles/atv-arctic-cat.webp",
+  "title": "Arctic Cat ATV Finnish Border Guard 20100918",
+  "author": "Sir James",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Arctic_Cat_ATV_Finnish_Border_Guard_20100918.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "cfmoto-520": {
+  "src": "/images/vehicles/atv-cfmoto.webp",
+  "title": "CForce 850 XC",
+  "author": "Reise Reise",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:CForce_850_XC.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "gtr-230": {
+  "src": "/images/vehicles/gti-gtr.webp",
+  "title": "DFC_5302: A person sits on a bright green Sea-Doo jet ski …",
+  "author": "Pattaya Patrol",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "link": "https://www.flickr.com/photos/pattayapatrol/55200423241/",
+  "cropped": true,
+  "similar": true
+ },
+ "wake-170": {
+  "src": "/images/vehicles/gti-gtr.webp",
+  "title": "DFC_5302: A person sits on a bright green Sea-Doo jet ski …",
+  "author": "Pattaya Patrol",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "link": "https://www.flickr.com/photos/pattayapatrol/55200423241/",
+  "cropped": true,
+  "similar": true
+ }
+}

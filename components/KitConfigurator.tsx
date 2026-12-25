@@ -40,6 +40,7 @@ type Props = {
   /** Model years, newest first. Empty while unknown, and then there is no year to choose. */
   years: number[];
   /** Replaces the variant's own picture: a temporary photo, or the plain picture of a product without colours. */
+  /** `note` replaces the words under it, for a photo of the vehicle without the decals. */
   picture?: { src: string; cover?: boolean; note?: string };
   alt: string;
   /** Installed photos, after the main picture. */
@@ -81,6 +82,9 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
   const [finish, setFinish] = useState(finishes[0]?.id);
   const [view, setView] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  // As on a card: the other versions' pictures wait until the options are used.
+  const [wanted, setWanted] = useState(false);
+  const want = () => setWanted(true);
   const [year, setYear] = useState("");
   const [colorChange, setColorChange] = useState("");
   const [lettering, setLettering] = useState("");
@@ -188,7 +192,12 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
   const bare = !cover.src && images.length === 1;
 
   return (
-    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,815fr)_minmax(0,540fr)]">
+    <div
+      className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,815fr)_minmax(0,540fr)]"
+      onPointerOver={(e) => e.pointerType === "mouse" && want()}
+      onFocusCapture={want}
+      onClickCapture={want}
+    >
       <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+1rem)]">
         {bare ? (
           <PhotoSoon label={labels.photoSoon} />
@@ -203,12 +212,11 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
             <>
               {box && view === 0 ? (
                 <div className="absolute" style={box.picture}>
-                  <StackedImage src={images[view].src} alt={images[view].alt} others={others} sizes="(min-width: 768px) 80vw, 130vw" className="object-contain" priority />
+                  <StackedImage src={images[view].src} alt={images[view].alt} others={wanted ? others : []} sizes="(min-width: 768px) 80vw, 130vw" className="object-contain" priority />
                 </div>
               ) : (
-                <StackedImage src={images[view].src} alt={images[view].alt} others={picture ? [] : others} sizes="(min-width: 768px) 66vw, 100vw" className={fit(view)} priority />
+                <StackedImage src={images[view].src} alt={images[view].alt} others={picture || !wanted ? [] : others} sizes="(min-width: 768px) 60vw, 100vw" className={fit(view)} quality={picture?.note ? 60 : 75} priority />
               )}
-              {view === 0 && picture?.note && <p className="label-caps absolute start-3 top-3 bg-paper px-2.5 py-1 text-xs lg:text-[0.625rem] text-ink">{picture.note}</p>}
               <ZoomButton src={images[view].src} alt={images[view].alt} label={labels.zoom} close={labels.close} />
             </>
           ) : (
@@ -233,7 +241,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
           </ul>
         )}
         <p data-shared className="mt-3 text-sm text-muted">
-          {labels.preview}
+          {picture?.note ?? labels.preview}
           {/* Only the drawn versions have tinted parts. */}
           {tinted && ` ${labels.previewParts}`}
         </p>

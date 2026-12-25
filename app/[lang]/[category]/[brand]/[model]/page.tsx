@@ -8,7 +8,7 @@ import { hasOwnContent } from "@/lib/model-content";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
 import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
-import { modelPhoto } from "@/lib/stock";
+import { modelPhoto, photoNote } from "@/lib/stock";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
   const { lang, category: categorySlug, brand: brandSlug, model: modelSlug } = await params;
@@ -86,6 +86,7 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
   });
   const ranges = formatYears(model, t.kit.present);
   const years = ranges && `${t.kit.years}: ${ranges}.`;
+  const photo = modelPhoto(model.id);
 
   return (
     <Listing
@@ -98,7 +99,8 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
         { name: tr(brand.name, lang), path: `/${category.slug}/${brand.slug}` },
         { name: tr(model.name, lang), path },
       ]}
-      banner={modelPhoto(model.id)}
+      banner={photo?.src}
+      bannerNote={photo && photoNote(photo, t.kit)}
       subject={{ name: target, isModel: true }}
       path={path}
       scope={{ modelId: model.id, categoryId: category.id, brandId: brand.id }}

@@ -6,6 +6,7 @@ import { homeMedia } from "@/lib/home";
 import { getDictionary, hasEnglish, isLang, realKitCount, localePath, tr } from "@/lib/i18n";
 import { quotedCategories } from "@/lib/model-content";
 import { buildMetadata } from "@/lib/seo";
+import { brandPicture } from "@/lib/stock";
 import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]">["params"]) {
@@ -39,6 +40,14 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
   const otherTypes = (await getCategories()).filter((c) => c.id !== category.id && c.kind);
   const modelBrand = new Map((await getModels({ categoryId: category.id })).map((m) => [m.id, m.brandId]));
   const ofBrand = (brandId: string) => kits.filter((kit) => kit.modelIds.some((id) => modelBrand.get(id) === brandId));
+  const tiles = await Promise.all(
+    brands.map(async (b) => ({
+      name: tr(b.name, lang),
+      href: localePath(lang, `/${category.slug}/${b.slug}`),
+      ...(await brandPicture(category.id, b.id, tempImage(`brand-${category.slug}-${b.slug}`))),
+      count: realKitCount(ofBrand(b.id), lang),
+    })),
+  );
 
   return (
     <Listing
@@ -52,12 +61,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
       banner={homeMedia.categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
       tiles={{
         title: t.listing.brands,
-        items: brands.map((b) => ({
-          name: tr(b.name, lang),
-          href: localePath(lang, `/${category.slug}/${b.slug}`),
-          image: tempImage(`brand-${category.slug}-${b.slug}`),
-          count: realKitCount(ofBrand(b.id), lang),
-        })),
+        items: tiles,
       }}
       subject={{ name: tr(category.name, lang) }}
       path={`/${category.slug}`}

@@ -100,6 +100,8 @@ export async function Footer({ lang }: { lang: Lang }) {
         {fill(f.rights, { year: String(new Date().getFullYear()) })}
         {" · "}
         <Link href={localePath(lang, "/terms")} className="tap-text underline">{t.terms.title}</Link>
+        {" · "}
+        <Link href={localePath(lang, "/photo-credits")} className="tap-text underline">{t.photoCredits.title}</Link>
       </p>
     </footer>
   );

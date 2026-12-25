@@ -3,7 +3,7 @@ import { navGroups } from "@/data/nav";
 import { getBrands, getCategories, getKitColors, getKitDetails, getModels, getRelatedKits, modelYears } from "./catalog";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
-import { kitPhoto, photosFirst, realPicture, showsModel, type StockPhoto } from "./stock";
+import { illustration, kitPhoto, photoNote, photosFirst, realPicture, showsModel, type StockPhoto } from "./stock";
 import { findVariant, hasColor, resolveColor, variantQuery } from "./variants";
 import { whatsappNumber } from "@/data/site-media";
 import { whatsappHref } from "./cart-message";
@@ -79,7 +79,8 @@ export type KitCardData = {
   /** The colour shown first. */
   color?: string;
   /** `cover` for photos; flat artwork is shown whole. */
-  image: { src: string; alt: string; cover?: boolean };
+  /** `note`: set for a photo of the vehicle without the decals, which the card says. */
+  image: { src: string; alt: string; cover?: boolean; note?: string };
 };
 
 /** A kit's colours, each with its first (full) picture and price. */
@@ -120,8 +121,8 @@ export function withStockPhoto(card: KitCardData, kit: Kit, photo: StockPhoto | 
   return { ...shown, name: card.name.replace(/ ל-.*$/, "").replace(/ decal set for .*$/, " decal set"), vehicle: undefined };
 }
 
-/** `exact`: the model is named around the cards, so only photos of it will do. `color`: the one to show first. */
-export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color }: { exact?: boolean; color?: string } = {}): Promise<KitCardData[]> {
+/** `exact`: the model is named around the cards, so only photos of it will do. `modelId`: whose page they are on. `color`: the one to show first. */
+export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color, modelId }: { exact?: boolean; color?: string; modelId?: string } = {}): Promise<KitCardData[]> {
   const t = getDictionary(lang);
   return Promise.all(
     kits.map(async (kit) => {
@@ -150,7 +151,10 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
         // "" while there is no photo, and then the card is the small one.
         image: { src: picture, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
       };
-      return withStockPhoto(card, kit, await kitPhoto(kit, { exact }));
+      const stock = await kitPhoto(kit, { exact });
+      const vehicle = stock ? undefined : illustration(kit, modelId);
+      if (vehicle) return { ...card, image: { src: vehicle.src, alt: "", cover: true, note: photoNote(vehicle, t.kit) } };
+      return withStockPhoto(card, kit, stock);
     }),
   );
 }

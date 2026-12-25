@@ -1,0 +1,361 @@
+{
+ "525": {
+  "file": "Ktm-525-exc-racing-2007.jpg",
+  "vehicle": [0.172, 0.108, 0.905, 0.826]
+ },
+ "1290": {
+  "file": "KTM 1290 Super Duke R Special Edition MY 2016.jpg",
+  "vehicle": [0.071, 0.102, 0.929, 0.905]
+ },
+ "yxz": {
+  "file": "Yamaha yxz1000r in the ycp.JPG",
+  "vehicle": [0.163, 0.034, 0.816, 0.972]
+ },
+ "maverick-1000-sport": {
+  "file": "Can-Am Maverick sport DPS 1000R T - Mondial de l'Automobile de Paris 2018 - 001.jpg",
+  "vehicle": [0.143, 0.062, 0.888, 0.92]
+ },
+ "traxter": {
+  "file": "Can-Am Traxter Pro HD10 T (1).jpg",
+  "vehicle": [1, 0.031, 1, 0.992]
+ },
+ "traxter-max": {
+  "file": "PA CanAm Defender Max XT HD10 1.jpg",
+  "vehicle": [0, 0.001, 0, 0.858]
+ },
+ "rzr-1000-4-seat": {
+  "file": "Polaris RZR XP 1000 EPS - Calico Ghost Town (22699671725).jpg",
+  "vehicle": [0.122, 0.253, 0.969, 0.871]
+ },
+ "rzr-800-s": {
+  "file": "Polaris RZR 800 near Las Vegas.jpg",
+  "vehicle": [0.175, 0.031, 1, 0.864]
+ },
+ "general": {
+  "file": "San Joaquin County Sheriff Polaris General XP 4 1000.jpg",
+  "vehicle": [0.041, 0.136, 0.949, 0.921]
+ },
+ "ranger": {
+  "file": "Polaris Ranger XP 1000 black.jpg",
+  "vehicle": [0.074, 0.069, 0.984, 0.979]
+ },
+ "rzr-pro-r": {
+  "file": "Polaris RZR Pro R.jpg",
+  "vehicle": [0.184, 0.231, 0.898, 0.843]
+ },
+ "rzr-1000-xp": {
+  "file": "Polaris rzr-xp 1000.JPG",
+  "vehicle": [0.112, 0.125, 0.888, 0.994]
+ },
+ "wildcat-x": {
+  "file": "Arctic Cat Wildcat 1000X (16743753296).jpg",
+  "vehicle": [0.024, 0.111, 0.969, 0.982]
+ },
+ "wildcat-1000": {
+  "file": "Arctic Cat Wildcat 1000 HO 4x4 2013 (11809108924).jpg",
+  "vehicle": [0.071, 0.007, 0.841, 1]
+ },
+ "wildcat-xx": {
+  "file": "Wildcat XX.jpg",
+  "vehicle": [0.004, 0.108, 0.755, 0.843]
+ },
+ "zforce-1000": {
+  "file": "Festival VBF 2022 - SxS - CFMoto ZForce 1000 - 01.jpg",
+  "vehicle": [0.143, 0.144, 0.929, 0.873]
+ },
+ "uforce-u10-pro": {
+  "file": "CFMoto UForce vehicle.jpg",
+  "vehicle": [0.147, 0.148, 0.71, 0.789]
+ },
+ "villain": {
+  "file": "2023 Segway Villain SX10 X.jpg",
+  "vehicle": [0.09, 0.133, 0.89, 0.967]
+ },
+ "yfz-450r": {
+  "file": "Paris - Salon de la moto 2011 - Yamaha - YFZ 450 - 001.jpg",
+  "vehicle": [0.127, 0.077, 0.867, 0.996]
+ },
+ "raptor-350": {
+  "file": "Yamaha 350 Raptor nach Rennen.JPG",
+  "vehicle": [0.102, 0.093, 0.918, 0.954]
+ },
+ "renegade-1000": {
+  "file": "Can-Am Renegade 650, penche.jpg",
+  "vehicle": [0.046, 0.056, 0.966, 0.941]
+ },
+ "outlander-1000": {
+  "file": "Can-Am Outlander Max XT-P 1000R (1).jpg",
+  "vehicle": [0.072, 0.036, 0.987, 0.979]
+ },
+ "tgb-500-600": {
+  "file": "TGB Blade 550.jpg",
+  "vehicle": [0.02, 0.043, 0.98, 0.949]
+ },
+ "maxxer-250-300": {
+  "file": "Maxxer 250 (1).jpg",
+  "vehicle": [0.086, 0.007, 0.959, 0.941]
+ },
+ "atv-cfmoto": {
+  "file": "CForce 850 XC.jpg",
+  "vehicle": [0.019, 0.018, 0.981, 1]
+ },
+ "atv-arctic-cat": {
+  "file": "Arctic Cat ATV Finnish Border Guard 20100918.jpg",
+  "vehicle": [0.015, 0.044, 0.985, 0.967]
+ },
+ "r3": {
+  "file": "Yamaha YZF-R3 2022 v1.jpg",
+  "vehicle": [0.024, 0.009, 0.898, 0.983]
+ },
+ "r6": {
+  "file": "2018 YZF-R6 white.jpg",
+  "vehicle": [0.02, 0.056, 0.943, 0.995]
+ },
+ "r1": {
+  "file": "YAMAHA YZF-R1 2010 right-front Yamaha Communication Plaza.jpg",
+  "vehicle": [0.224, 0.097, 0.786, 0.941]
+ },
+ "mt-09": {
+  "file": "Yamaha MT-09 2014.jpg",
+  "vehicle": [0.057, 0.029, 0.99, 0.992]
+ },
+ "mt-10": {
+  "file": "Yamaha MT-10 (1).jpg",
+  "vehicle": [0.006, 0.121, 0.946, 0.992]
+ },
+ "tracer": {
+  "file": "Moscow, Yamaha MT-09 Tracer, May 2026 02.jpg",
+  "vehicle": [0.029, 0.043, 0.739, 0.968]
+ },
+ "tenere-700": {
+  "file": "2024-05-Greece tenere-700 rear.jpg",
+  "vehicle": [0.204, 0.118, 0.633, 0.864]
+ },
+ "wr": {
+  "file": "Sixth Generation WR450F.jpg",
+  "vehicle": [0, 0, 0.976, 0.968]
+ },
+ "z900": {
+  "file": "KawasakiZ900.jpg",
+  "vehicle": [0.065, 0.001, 0.949, 1]
+ },
+ "z800": {
+  "file": "Kawasaki Z800 Mérignac.jpg",
+  "vehicle": [0.127, 0.079, 0.922, 0.961]
+ },
+ "z650": {
+  "file": "Kawasaki Z 650 MY 2017.jpg",
+  "vehicle": [0.118, 0.053, 0.888, 0.881]
+ },
+ "z500": {
+  "file": "Kawasaki Z500 (ER500) 2024.jpg",
+  "vehicle": [0.108, 0.154, 0.918, 0.769]
+ },
+ "z125": {
+  "file": "Kawasaki Z 125.png",
+  "vehicle": [0.092, 0.021, 0.922, 0.934]
+ },
+ "kx": {
+  "file": "Kawasaki KX450 2027.jpg",
+  "vehicle": [0.07, 0.056, 0.957, 1]
+ },
+ "gsx-r-1000": {
+  "file": "Suzuki GSX-R1000 in Großbeeren.jpg",
+  "vehicle": [0.122, 0.152, 0.806, 0.764],
+  "width": 720
+ },
+ "rmz": {
+  "file": "Suzuki RM-Z450 - EICMA 2024.jpg",
+  "vehicle": [0.01, 0.21, 0.698, 0.915]
+ },
+ "rc-200-390": {
+  "file": "2015 KTM RC390 right.JPG",
+  "vehicle": [0.071, 0.15, 0.939, 0.97]
+ },
+ "sting-r": {
+  "file": "Talaria Sting Pro 01.jpg",
+  "vehicle": [0.102, 0.169, 0.918, 0.843]
+ },
+ "komodo": {
+  "file": "Talaria Komodo TL6000 L3E.jpg",
+  "vehicle": [0.034, 0.056, 0.997, 1]
+ },
+ "ryker": {
+  "file": "2024 Can-Am Ryker.jpg",
+  "vehicle": [0.105, 0.108, 0.895, 0.941]
+ },
+ "cb650r": {
+  "file": "2021 Honda CB650R.png",
+  "vehicle": [0.071, 0.018, 0.918, 0.967]
+ },
+ "crf": {
+  "file": "Honda CRF450R.jpg",
+  "vehicle": [0.101, 0.077, 0.93, 0.985]
+ },
+ "cbr-125": {
+  "file": "Honda CBR125R FV17 HUU, Oban, July 2020.jpg",
+  "vehicle": [0.092, 0.015, 0.918, 0.945]
+ },
+ "cbr-250": {
+  "file": "Honda CBR250R 2011 right.jpg",
+  "vehicle": [0.106, 0.037, 0.867, 0.927]
+ },
+ "cbr-1000": {
+  "file": "Honda CBR1000RR Fireblade.jpg",
+  "vehicle": [0.024, 0.089, 0.929, 0.932]
+ },
+ "s1000rr": {
+  "file": "BMW S1000RR.jpg",
+  "vehicle": [0.122, 0.152, 0.918, 0.886]
+ },
+ "husaberg": {
+  "file": "Husaberg FE 450 blue.jpg",
+  "vehicle": [0.173, 0.097, 0.806, 0.982]
+ },
+ "sherco": {
+  "file": "Sherco SHX 85.jpg",
+  "vehicle": [0.09, 0.018, 0.987, 0.954]
+ },
+ "beta": {
+  "file": "Beta RR Enduro Race 430F.jpg",
+  "vehicle": [0.082, 0.031, 0.969, 0.988]
+ },
+ "xmax": {
+  "file": "Yamaha XMAX, 2020.jpg",
+  "vehicle": [0.015, 0.062, 0.985, 0.933]
+ },
+ "tmax": {
+  "file": "Yamaha TMAX 2025.jpg",
+  "vehicle": [0.024, 0.201, 0.976, 0.941]
+ },
+ "x-adv": {
+  "file": "Honda X-ADV - Barcelona.jpg",
+  "vehicle": [1, 0.044, 1, 0.89]
+ },
+ "vx": {
+  "file": "Yamaha Waverunner VX - Perissa - Santorini - Greece - 01.jpg",
+  "vehicle": [0.18, 0.429, 0.833, 0.737]
+ },
+ "superjet": {
+  "file": "2016 Yamaha SuperJets on trailer.jpg",
+  "vehicle": [0, 0.187, 0.898, 0.999]
+ },
+ "fzr": {
+  "file": "Amy Green Racing Her Yamaha FZR (5078596656).jpg",
+  "vehicle": [0.031, 0.045, 0.796, 0.869]
+ },
+ "fzs": {
+  "file": "Yamaha Personal water craft wave runner fzs.JPG",
+  "vehicle": [0.071, 0.171, 0.918, 0.994]
+ },
+ "maverick-x3-4-seat": {
+  "flickr": "49645221518",
+  "vehicle": [0.024, 0.099, 0.984, 0.949]
+ },
+ "maverick-r": {
+  "flickr": "54719524316",
+  "vehicle": [0.067, 0, 0.98, 0.983]
+ },
+ "fx": {
+  "file": "2020 Yamaha FX SVHO WaveRunner.jpg",
+  "vehicle": [0, 0.246, 0.714, 0.92]
+ },
+ "vxr-vxs": {
+  "flickr": "4926294957",
+  "vehicle": [0.061, 0.185, 0.878, 0.873]
+ },
+ "ex-deluxe": {
+  "file": "Yamaha EX beside Sea-Doo RXTX 300.jpg",
+  "vehicle": [0.041, 0.384, 0.857, 0.999]
+ },
+ "ultra": {
+  "file": "Japan-Mobility-Show-2025-RuinDig 0599.jpg",
+  "vehicle": [0.02, 0.22, 0.888, 0.859]
+ },
+ "segway": {
+  "file": "Segway Powersports AT10 1000.jpg",
+  "vehicle": [0.025, 0.031, 0.927, 0.954]
+ },
+ "outlander-600": {
+  "flickr": "16369087633",
+  "similar": true,
+  "vehicle": [0.076, 0.07, 0.898, 0.737]
+ },
+ "sportsman-850": {
+  "file": "2021 Polaris Sportsman 570.jpg",
+  "similar": true,
+  "vehicle": [0.029, 0.018, 0.903, 0.89]
+ },
+ "ttr110": {
+  "flickr": "25388462204",
+  "similar": true,
+  "vehicle": [0.069, 0.026, 0.881, 0.933]
+ },
+ "gp": {
+  "file": "Yamaha Wave Runner (MSP16).jpg",
+  "similar": true,
+  "vehicle": [0.061, 0.215, 0.949, 0.997]
+ },
+ "gti-gtr": {
+  "flickr": "55200423241",
+  "similar": true,
+  "vehicle": [0.194, 0.368, 0.914, 0.882]
+ },
+ "gtx-rxt": {
+  "file": "Interboot 2023, Friedrichshafen (P1120810).jpg",
+  "similar": true,
+  "vehicle": [0.061, 0.315, 0.949, 0.723]
+ },
+ "rzr-900-xp-4-seat": {
+  "file": "Polaris RZR XP 900.jpg",
+  "similar": true,
+  "vehicle": [0.21, 0.119, 0.81, 0.906]
+ },
+ "rzr-turbo-s": {
+  "file": "7324Polaris RZR XP Turbo ProStar Engines DOHC 14.jpg",
+  "similar": true,
+  "vehicle": [0.194, 0.007, 0.888, 0.933]
+ },
+ "maverick-1000-sport-4-seat": {
+  "like": "maverick-1000-sport"
+ },
+ "rzr-1000-s": {
+  "like": "rzr-1000-xp"
+ },
+ "rzr-900-s": {
+  "like": "rzr-1000-xp"
+ },
+ "rzr-900-s-4-seat": {
+  "like": "rzr-1000-4-seat"
+ },
+ "rzr-turbo-s-4-seat": {
+  "like": "rzr-turbo-s"
+ },
+ "rzr-570": {
+  "like": "rzr-800-s"
+ },
+ "renegade-500": {
+  "like": "renegade-1000"
+ },
+ "renegade-800": {
+  "like": "renegade-1000"
+ },
+ "outlander-800": {
+  "like": "outlander-600"
+ },
+ "yfz-450b": {
+  "like": "yfz-450r"
+ },
+ "alterra-700": {
+  "like": "atv-arctic-cat"
+ },
+ "cfmoto-520": {
+  "like": "atv-cfmoto"
+ },
+ "gtr-230": {
+  "like": "gti-gtr"
+ },
+ "wake-170": {
+  "like": "gti-gtr"
+ }
+}

@@ -125,3 +125,102 @@ SAMPLE-040 to 048, made by `python scripts/demo-kits/vehicles.py`, one design ea
 | SAMPLE-046 | https://commons.wikimedia.org/wiki/File:2006HondaCBR600RR-001.jpg | Rich Niewiroski Jr. | CC BY 2.5 (https://creativecommons.org/licenses/by/2.5/) |
 | SAMPLE-047 | https://commons.wikimedia.org/wiki/File:2021_Polaris_RZR_Pro_XP.jpg | DestinationFearFan | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
 | SAMPLE-048 | https://commons.wikimedia.org/wiki/File:Lava_Red_Sea-Doo_300_RXT-X.jpg | Ehzeta | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
+
+## Vehicle photos
+
+Openly licensed photos of the vehicle models, written by scripts/vehicle-photos.mjs and credited on /photo-credits.
+Unlike the temporary images above they may stay on the live site.
+
+| Key | Source | Author | Licence |
+| --- | --- | --- | --- |
+| 525 | https://commons.wikimedia.org/wiki/File:Ktm-525-exc-racing-2007.jpg | Cédric Simon | Public domain, cropped |
+| 1290 | https://commons.wikimedia.org/wiki/File:KTM_1290_Super_Duke_R_Special_Edition_MY_2016.jpg | KTM AG | CC BY-SA 4.0, cropped |
+| yxz | https://commons.wikimedia.org/wiki/File:Yamaha_yxz1000r_in_the_ycp.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |
+| maverick-1000-sport | https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_sport_DPS_1000R_T_-_Mondial_de_l%27Automobile_de_Paris_2018_-_001.jpg | Thesupermat | CC BY-SA 4.0, cropped |
+| traxter | https://commons.wikimedia.org/wiki/File:Can-Am_Traxter_Pro_HD10_T_(1).jpg | Reise Reise | CC BY-SA 4.0, cropped |
+| traxter-max | https://commons.wikimedia.org/wiki/File:PA_CanAm_Defender_Max_XT_HD10_1.jpg | Public Affairs Office, Armed Forces of the Philippines | Public domain, cropped |
+| rzr-1000-4-seat | https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_1000_EPS_-_Calico_Ghost_Town_(22699671725).jpg | Tomás Del Coro from Las Vegas, Nevada, USA | CC BY-SA 2.0, cropped |
+| rzr-800-s | https://commons.wikimedia.org/wiki/File:Polaris_RZR_800_near_Las_Vegas.jpg | DatraxMada | CC BY-SA 4.0, cropped |
+| general | https://commons.wikimedia.org/wiki/File:San_Joaquin_County_Sheriff_Polaris_General_XP_4_1000.jpg | TaurusEmerald | CC BY-SA 4.0, cropped |
+| ranger | https://commons.wikimedia.org/wiki/File:Polaris_Ranger_XP_1000_black.jpg | SolanaBogon | CC BY 4.0, cropped |
+| rzr-pro-r | https://commons.wikimedia.org/wiki/File:Polaris_RZR_Pro_R.jpg | Rockford Fosgate | CC BY-SA 4.0, cropped |
+| rzr-1000-xp | https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |
+| wildcat-x | https://commons.wikimedia.org/wiki/File:Arctic_Cat_Wildcat_1000X_(16743753296).jpg | order_242 from Chile | CC BY-SA 2.0 |
+| wildcat-1000 | https://commons.wikimedia.org/wiki/File:Arctic_Cat_Wildcat_1000_HO_4x4_2013_(11809108924).jpg | order_242 from Chile | CC BY-SA 2.0 |
+| wildcat-xx | https://commons.wikimedia.org/wiki/File:Wildcat_XX.jpg | Arctic Cat | CC BY-SA 4.0, cropped |
+| zforce-1000 | https://commons.wikimedia.org/wiki/File:Festival_VBF_2022_-_SxS_-_CFMoto_ZForce_1000_-_01.jpg | NaBUru38 | CC BY-SA 4.0, cropped |
+| uforce-u10-pro | https://commons.wikimedia.org/wiki/File:CFMoto_UForce_vehicle.jpg | Kotivalo | CC BY-SA 4.0, cropped |
+| villain | https://commons.wikimedia.org/wiki/File:2023_Segway_Villain_SX10_X.jpg | Calreyn88 | CC BY-SA 4.0, cropped |
+| yfz-450r | https://commons.wikimedia.org/wiki/File:Paris_-_Salon_de_la_moto_2011_-_Yamaha_-_YFZ_450_-_001.jpg | Thesupermat | CC BY-SA 3.0, cropped |
+| raptor-350 | https://commons.wikimedia.org/wiki/File:Yamaha_350_Raptor_nach_Rennen.JPG | Rene Schwarzer | Public domain, cropped |
+| renegade-1000 | https://commons.wikimedia.org/wiki/File:Can-Am_Renegade_650,_penche.jpg | Cjp24 | CC BY-SA 4.0, cropped |
+| outlander-1000 | https://commons.wikimedia.org/wiki/File:Can-Am_Outlander_Max_XT-P_1000R_(1).jpg | Reise Reise | CC BY-SA 4.0, cropped |
+| tgb-500-600 | https://commons.wikimedia.org/wiki/File:TGB_Blade_550.jpg | Reise Reise | CC BY-SA 4.0 |
+| maxxer-250-300 | https://commons.wikimedia.org/wiki/File:Maxxer_250_(1).jpg | Chmee2 | CC BY-SA 3.0, cropped |
+| atv-cfmoto | https://commons.wikimedia.org/wiki/File:CForce_850_XC.jpg | Reise Reise | CC BY-SA 4.0, cropped |
+| atv-arctic-cat | https://commons.wikimedia.org/wiki/File:Arctic_Cat_ATV_Finnish_Border_Guard_20100918.jpg | Sir James | CC BY-SA 3.0, cropped |
+| r3 | https://commons.wikimedia.org/wiki/File:Yamaha_YZF-R3_2022_v1.jpg | Kuro202 | CC BY-SA 4.0, cropped |
+| r6 | https://commons.wikimedia.org/wiki/File:2018_YZF-R6_white.jpg | Kuro202 | CC BY-SA 4.0, cropped |
+| r1 | https://commons.wikimedia.org/wiki/File:YAMAHA_YZF-R1_2010_right-front_Yamaha_Communication_Plaza.jpg | PekePON | CC BY-SA 3.0, cropped |
+| mt-09 | https://commons.wikimedia.org/wiki/File:Yamaha_MT-09_2014.jpg | TheMalsa | CC BY-SA 3.0, cropped |
+| mt-10 | https://commons.wikimedia.org/wiki/File:Yamaha_MT-10_(1).jpg | Cjp24 | CC BY-SA 4.0, cropped |
+| tracer | https://commons.wikimedia.org/wiki/File:Moscow,_Yamaha_MT-09_Tracer,_May_2026_02.jpg | Retired electrician | CC0, cropped |
+| tenere-700 | https://commons.wikimedia.org/wiki/File:2024-05-Greece_tenere-700_rear.jpg | Wikisympathisant | CC BY-SA 4.0, cropped |
+| wr | https://commons.wikimedia.org/wiki/File:Sixth_Generation_WR450F.jpg | Marcu Bogdan Gabriel | CC BY-SA 4.0 |
+| z900 | https://commons.wikimedia.org/wiki/File:KawasakiZ900.jpg | T.doi.z900 | CC BY-SA 4.0, cropped |
+| z800 | https://commons.wikimedia.org/wiki/File:Kawasaki_Z800_M%C3%A9rignac.jpg | A1AA1A | CC BY-SA 4.0, cropped |
+| z650 | https://commons.wikimedia.org/wiki/File:Kawasaki_Z_650_MY_2017.jpg | Sebastian6186 | CC BY-SA 3.0, cropped |
+| z500 | https://commons.wikimedia.org/wiki/File:Kawasaki_Z500_(ER500)_2024.jpg | Revvnramen | CC0, cropped |
+| z125 | https://commons.wikimedia.org/wiki/File:Kawasaki_Z_125.png | Southeast Sales Powersports | CC BY 3.0, cropped |
+| kx | https://commons.wikimedia.org/wiki/File:Kawasaki_KX450_2027.jpg | 802xr | CC BY 4.0, cropped |
+| gsx-r-1000 | https://commons.wikimedia.org/wiki/File:Suzuki_GSX-R1000_in_Gro%C3%9Fbeeren.jpg | UzeyirMikayil | CC BY-SA 4.0, cropped |
+| rmz | https://commons.wikimedia.org/wiki/File:Suzuki_RM-Z450_-_EICMA_2024.jpg | Saggittarius A | CC BY 4.0, cropped |
+| rc-200-390 | https://commons.wikimedia.org/wiki/File:2015_KTM_RC390_right.JPG | Dennis Bratland | CC BY-SA 4.0, cropped |
+| sting-r | https://commons.wikimedia.org/wiki/File:Talaria_Sting_Pro_01.jpg | Bene Riobó | CC BY-SA 4.0, cropped |
+| komodo | https://commons.wikimedia.org/wiki/File:Talaria_Komodo_TL6000_L3E.jpg | 802xr | CC BY 4.0, cropped |
+| ryker | https://commons.wikimedia.org/wiki/File:2024_Can-Am_Ryker.jpg | Calreyn88 | CC BY-SA 4.0, cropped |
+| cb650r | https://commons.wikimedia.org/wiki/File:2021_Honda_CB650R.png | Chanokchon | CC BY-SA 4.0, cropped |
+| crf | https://commons.wikimedia.org/wiki/File:Honda_CRF450R.jpg | TTTNIS | Public domain, cropped |
+| cbr-125 | https://commons.wikimedia.org/wiki/File:Honda_CBR125R_FV17_HUU,_Oban,_July_2020.jpg | Blood Red Sandman | CC BY 4.0, cropped |
+| cbr-250 | https://commons.wikimedia.org/wiki/File:Honda_CBR250R_2011_right.jpg | Douglas Paul Perkins | CC BY 3.0, cropped |
+| cbr-1000 | https://commons.wikimedia.org/wiki/File:Honda_CBR1000RR_Fireblade.jpg | Rama . | CC BY-SA 2.0 fr, cropped |
+| s1000rr | https://commons.wikimedia.org/wiki/File:BMW_S1000RR.jpg | Massimo | CC BY 2.0, cropped |
+| husaberg | https://commons.wikimedia.org/wiki/File:Husaberg_FE_450_blue.jpg | Sonia Fantoli | CC BY 2.0, cropped |
+| sherco | https://commons.wikimedia.org/wiki/File:Sherco_SHX_85.jpg | 802xr | CC BY-SA 4.0, cropped |
+| beta | https://commons.wikimedia.org/wiki/File:Beta_RR_Enduro_Race_430F.jpg | 802xr | CC BY 4.0, cropped |
+| xmax | https://commons.wikimedia.org/wiki/File:Yamaha_XMAX,_2020.jpg | Cjp24 | CC BY-SA 4.0, cropped |
+| tmax | https://commons.wikimedia.org/wiki/File:Yamaha_TMAX_2025.jpg | AVMOTO | CC BY-SA 4.0, cropped |
+| x-adv | https://commons.wikimedia.org/wiki/File:Honda_X-ADV_-_Barcelona.jpg | Herodotptlomeu | CC BY-SA 4.0, cropped |
+| vx | https://commons.wikimedia.org/wiki/File:Yamaha_Waverunner_VX_-_Perissa_-_Santorini_-_Greece_-_01.jpg | Norbert Nagel | CC BY-SA 3.0, cropped |
+| superjet | https://commons.wikimedia.org/wiki/File:2016_Yamaha_SuperJets_on_trailer.jpg | Hyperduc | CC BY-SA 4.0, cropped |
+| fzr | https://commons.wikimedia.org/wiki/File:Amy_Green_Racing_Her_Yamaha_FZR_(5078596656).jpg | Yamaha Watercraft Group | CC BY 2.0, cropped |
+| fzs | https://commons.wikimedia.org/wiki/File:Yamaha_Personal_water_craft_wave_runner_fzs.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |
+| maverick-x3-4-seat | https://www.flickr.com/photos/juanelo242a/49645221518/ | RL GNZLZ | CC BY-SA 2.0, cropped |
+| maverick-r | https://www.flickr.com/photos/juanelo242a/54719524316/ | RL GNZLZ | CC BY-SA 4.0, cropped |
+| fx | https://commons.wikimedia.org/wiki/File:2020_Yamaha_FX_SVHO_WaveRunner.jpg | Yamaha Watercraft | CC BY 2.0, cropped |
+| vxr-vxs | https://www.flickr.com/photos/yamahawatercraft/4926294957/ | Yamaha Watercraft Group | CC BY 2.0, cropped |
+| ex-deluxe | https://commons.wikimedia.org/wiki/File:Yamaha_EX_beside_Sea-Doo_RXTX_300.jpg | Ehzeta | CC BY-SA 4.0, cropped |
+| ultra | https://commons.wikimedia.org/wiki/File:Japan-Mobility-Show-2025-RuinDig_0599.jpg | RuinDig/Yuki Uchida | CC BY 4.0, cropped |
+| segway | https://commons.wikimedia.org/wiki/File:Segway_Powersports_AT10_1000.jpg | AVMOTO | CC BY-SA 4.0, cropped |
+| outlander-600 | https://www.flickr.com/photos/diamondbackcovers/16369087633/ | DiamondBack Covers | CC BY-SA 2.0, cropped |
+| sportsman-850 | https://commons.wikimedia.org/wiki/File:2021_Polaris_Sportsman_570.jpg | DestinationFearFan | CC BY-SA 4.0, cropped |
+| ttr110 | https://www.flickr.com/photos/fernando680411/25388462204/ | Nelson Fernando  Sotelo Castro | CC BY 2.0, cropped |
+| gp | https://commons.wikimedia.org/wiki/File:Yamaha_Wave_Runner_(MSP16).jpg | Jakub "Flyz1" Maciejewski | CC BY-SA 4.0, cropped |
+| gti-gtr | https://www.flickr.com/photos/pattayapatrol/55200423241/ | Pattaya Patrol | CC BY-SA 4.0, cropped |
+| gtx-rxt | https://commons.wikimedia.org/wiki/File:Interboot_2023,_Friedrichshafen_(P1120810).jpg | MB-one | CC BY-SA 4.0, cropped |
+| rzr-900-xp-4-seat | https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg | Tsward318 | CC BY-SA 4.0, cropped |
+| rzr-turbo-s | https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg | Judgefloro | CC0, cropped |
+| maverick-1000-sport-4-seat | https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_sport_DPS_1000R_T_-_Mondial_de_l%27Automobile_de_Paris_2018_-_001.jpg | Thesupermat | CC BY-SA 4.0, cropped |
+| rzr-1000-s | https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |
+| rzr-900-s | https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |
+| rzr-900-s-4-seat | https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_1000_EPS_-_Calico_Ghost_Town_(22699671725).jpg | Tomás Del Coro from Las Vegas, Nevada, USA | CC BY-SA 2.0, cropped |
+| rzr-turbo-s-4-seat | https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg | Judgefloro | CC0, cropped |
+| rzr-570 | https://commons.wikimedia.org/wiki/File:Polaris_RZR_800_near_Las_Vegas.jpg | DatraxMada | CC BY-SA 4.0, cropped |
+| renegade-500 | https://commons.wikimedia.org/wiki/File:Can-Am_Renegade_650,_penche.jpg | Cjp24 | CC BY-SA 4.0, cropped |
+| renegade-800 | https://commons.wikimedia.org/wiki/File:Can-Am_Renegade_650,_penche.jpg | Cjp24 | CC BY-SA 4.0, cropped |
+| outlander-800 | https://www.flickr.com/photos/diamondbackcovers/16369087633/ | DiamondBack Covers | CC BY-SA 2.0, cropped |
+| yfz-450b | https://commons.wikimedia.org/wiki/File:Paris_-_Salon_de_la_moto_2011_-_Yamaha_-_YFZ_450_-_001.jpg | Thesupermat | CC BY-SA 3.0, cropped |
+| alterra-700 | https://commons.wikimedia.org/wiki/File:Arctic_Cat_ATV_Finnish_Border_Guard_20100918.jpg | Sir James | CC BY-SA 3.0, cropped |
+| cfmoto-520 | https://commons.wikimedia.org/wiki/File:CForce_850_XC.jpg | Reise Reise | CC BY-SA 4.0, cropped |
+| gtr-230 | https://www.flickr.com/photos/pattayapatrol/55200423241/ | Pattaya Patrol | CC BY-SA 4.0, cropped |
+| wake-170 | https://www.flickr.com/photos/pattayapatrol/55200423241/ | Pattaya Patrol | CC BY-SA 4.0, cropped |

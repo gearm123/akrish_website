@@ -5,7 +5,7 @@ import { formatYears, getBrands, getCategories, getCategory, getKits, getModels 
 import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
-import { modelPicture } from "@/lib/stock";
+import { modelPicture, photoNote, vehiclePhoto } from "@/lib/stock";
 import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
@@ -56,6 +56,9 @@ export default async function BrandPage({ params }: PageProps<"/[lang]/[category
   const others = (await getBrands(category.id)).filter((b) => b.id !== brand.id);
   const models = await getModels({ categoryId: category.id, brandId: brand.id });
 
+  // A brand without listed models is its own model.
+  const own = vehiclePhoto(`${category.slug}-${brand.slug}`) ?? (models.length === 0 ? vehiclePhoto(brand.id) : undefined);
+
   return (
     <Listing
       lang={lang}
@@ -66,7 +69,8 @@ export default async function BrandPage({ params }: PageProps<"/[lang]/[category
         { name: tr(category.name, lang), path: `/${category.slug}` },
         { name: tr(brand.name, lang), path },
       ]}
-      banner={tempImage(`brand-${category.slug}-${brand.slug}`)}
+      banner={own?.src ?? tempImage(`brand-${category.slug}-${brand.slug}`)}
+      bannerNote={own && photoNote(own, t.kit)}
       tiles={{
         title: t.listing.models,
         compact: true,
