@@ -112,10 +112,14 @@ To be replaced by the business's own photos. The live build fails while any is i
 
 ### Other vehicles
 
-SAMPLE-040, 041 and 042, made by `python scripts/demo-kits/vehicles.py`, one design each in four two-colour versions. Each vehicle was cut out, put on white, its lettering and stickers removed, and artwork drawn on its panels. The Raptor's warm indoor cast was taken off, its tyres made dark grey with most of the mud pressed down, and its seat black. The RZR's doors are plain black, and a second set of pictures (`_doors_full`) has them drawn, shown when the doors add-on is chosen. The Sea-Doo's trailer, the tube behind it and its rope were removed (the hull ends where the trailer's rail covered it), and its seat was made black. The CC BY-SA renders are shared under the same licence, and the product page carries the credit.
+SAMPLE-040 to 044, made by `python scripts/demo-kits/vehicles.py`, one design each in four two-colour versions. Each vehicle was cut out, put on white, its lettering and stickers removed, and artwork drawn on its panels. The Raptor's warm indoor cast was taken off, its tyres made dark grey with most of the mud pressed down, and its seat black. The RZR's doors are plain black, and a second set of pictures (`_doors_full`) has them drawn, shown when the doors add-on is chosen. The Sea-Doo's trailer, the tube behind it and its rope were removed (the hull ends where the trailer's rail covered it), and its seat was made black. The RZR XP Turbo's (043) factory graphics, maker names, owner lettering and the bystander behind it were removed, its hood, side panels, doors and rear quarter repainted, its mud guards, steps and front left plain black (they are the extension, product 14), and the corner of one tyre that the kerb hid was filled in. The Yamaha R7's (044) green plastics were repainted, its number plate, maker names and the account name on its screen removed. The CC BY-SA renders are shared under the same licence, and the product page carries the credit.
+
+The Yamaha YZ450F (product 24, https://commons.wikimedia.org/wiki/File:Yamaha_YZ450F.jpg) is not made yet: the download was refused.
 
 | Design | Source | Author | Licence |
 | --- | --- | --- | --- |
 | SAMPLE-040 | https://commons.wikimedia.org/wiki/File:2007_Yamaha_Raptor.JPG | 08gullij at English Wikipedia | Public domain |
 | SAMPLE-041 | https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg | Tsward318 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
 | SAMPLE-042 | https://commons.wikimedia.org/wiki/File:Sea-Doo_Spark.jpg | Cjp24 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
+| SAMPLE-043 | https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg | Judgefloro | CC0 (https://creativecommons.org/publicdomain/zero/1.0/) |
+| SAMPLE-044 | https://commons.wikimedia.org/wiki/File:Yamaha_YZF-R7_(55048319395).jpg | Alexandre Prevot | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |

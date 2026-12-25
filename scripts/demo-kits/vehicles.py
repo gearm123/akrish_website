@@ -71,6 +71,10 @@ def zoomed(x, y, z):
 
 
 g1, g2, g3 = zoomed(120, 380, 2), zoomed(860, 340, 2), zoomed(1340, 320, 3)
+# The same for the RZR XP Turbo: hood, front side panel, door and rear quarter.
+t1, t2, t3 = zoomed(260, 500, 2.5), zoomed(780, 560, 3), zoomed(1220, 380, 2.2)
+# And for the R7: exhaust and rear tyre, number plate, front wheel.
+r1, r2, r3 = zoomed(0, 600, 1.5), zoomed(140, 370, 3.5), zoomed(1250, 800, 1.8)
 
 
 # ---- Vehicles. ----
@@ -196,6 +200,197 @@ VEHICLES = {
         "versions": ["black-orange", "white-red", "blue-white", "green-black"],
         "shade": [(60, 990), (300, 1050), (700, 1300), (960, 1140), (1500, 990), (1760, 930), (1450, 870), (500, 880)],
         "tyres": [(180, 1036, 130, 18), (712, 1312, 170, 24), (1630, 996, 120, 18)],
+    },
+    # Polaris RZR XP Turbo, 2 seats. The factory graphics are too large to fill in, so the panels are
+    # repainted and lit by hand ("facets", "creases"). Mud guards, steps and front are the paid
+    # extension (product 14), so they stay plain black ("black").
+    "turbo": {
+        "code": "SAMPLE-043",
+        "file": "7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg",
+        "crop": (860, 0, 4100, 3456),
+        "width": 1800,
+        "repaint": True,
+        # A bystander's vest behind the cage.
+        "cut": [[(1553, 240), (1600, 240), (1600, 397), (1548, 397), (1558, 330)]],
+        # The corner of the front tyre that the kerb hides: its rubber from just inside, and how far in.
+        "restore": ([(1367, 1540), (1364, 1598), (1350, 1645), (1325, 1690), (1290, 1728), (1246, 1756), (1202, 1769), (1160, 1771),
+                     (1180, 1742), (1230, 1700), (1290, 1632), (1326, 1590), (1350, 1540)], (-46, -40)),
+        # Lettering, by outline: the whole of it ("erase"), or only its red letters ("red").
+        "erase": [
+            [(390, 786), (566, 806), (556, 836), (378, 812)],
+            t3([(335, 1330), (520, 1135), (556, 1160), (548, 1215), (362, 1382)]),
+            [(1264, 1214), (1288, 1193), (1326, 1188), (1354, 1212), (1376, 1262), (1368, 1290), (1342, 1272), (1328, 1236), (1302, 1226), (1270, 1242)],
+        ],
+        "red": [
+            [(960, 322), (1040, 322), (1040, 360), (960, 360)],
+            [(1248, 318), (1346, 318), (1346, 356), (1248, 356)],
+            [(1184, 212), (1220, 226), (1184, 372), (1136, 366)],
+            [(312, 1160), (440, 1175), (436, 1225), (322, 1220)],
+            [(736, 1245), (955, 1340), (948, 1410), (728, 1300)],
+        ],
+        # Clips, the hood's grille and the cage's foot, which stay as they are.
+        "holes": [
+            t1([(384, 544), (560, 572), (700, 586), (902, 601), (893, 661), (700, 657), (522, 636), (402, 598)]),
+            t1([(716, 212), (786, 204), (790, 258), (724, 262)]),
+            t1([(1042, 292), (1088, 272), (1136, 280), (1100, 330), (1048, 334)]),
+            t1([(1438, 270), (1494, 246), (1512, 300), (1446, 316)]),
+            t2([(935, 0), (1050, 0), (1040, 150), (985, 215), (890, 222), (915, 120)]),
+        ],
+        # The hood's grille, washed out in the photo.
+        "darken": ([t1([(384, 544), (560, 572), (700, 586), (902, 601), (893, 661), (700, 657), (522, 636), (402, 598)])], 0.55),
+        "panels": {
+            "hood": ([t1([(690, 256), (870, 260), (878, 268), (1400, 300), (1424, 288), (1596, 266), (1582, 340), (1420, 432), (1340, 496), (1190, 590),
+                          (1612, 570), (1575, 656), (1300, 716), (1000, 772), (912, 778), (600, 748), (274, 694), (302, 636), (378, 522), (452, 408), (560, 318)]),
+                      t1([(72, 478), (128, 404), (300, 280), (486, 228), (524, 262), (694, 258), (564, 322), (452, 412), (380, 524), (298, 646), (248, 722), (228, 736), (78, 556)])],
+                     [(470, 585), (905, 600), (725, 815), (300, 775)],
+                     [("a", [(1, .02), (1, .34), (.74, .62), (.60, 1), (.44, 1), (.66, .52)]),
+                      ("a", [(0, .02), (0, .34), (.20, .62), (.28, 1), (.40, 1), (.26, .50)]),
+                      ("t", [(1, .42), (1, .48), (.78, .72), (.67, 1), (.63, 1), (.74, .68)])]),
+            "side": ([t2([(0, 432), (140, 330), (340, 224), (700, 104), (905, 124), (890, 222), (985, 215), (1040, 100), (1100, 92), (1332, 98), (1402, 138),
+                          (1446, 298), (1320, 372), (1150, 448), (960, 590), (790, 686), (640, 782), (480, 848), (420, 664), (0, 718)])],
+                     [(790, 700), (1250, 575), (1265, 700), (805, 850)],
+                     [("a", [(0, 1), (.16, .66), (1, 0), (1, .46), (.52, .72), (.34, 1)]),
+                      ("t", [(.02, .80), (.16, .52), (.92, -.02), (.98, -.02), (.18, .58), (.06, .80)]),
+                      ("a", [(.56, 1), (.70, .76), (1, .58), (1, .74), (.76, .88), (.68, 1)])]),
+            "door": ([t3([(150, 570), (262, 545), (498, 416), (600, 310), (604, 470), (582, 700), (560, 772), (538, 855), (470, 995), (340, 1185),
+                          (232, 1310), (196, 1190), (150, 900), (176, 835), (196, 775)])],
+                     [(1270, 650), (1500, 505), (1470, 800), (1300, 930)],
+                     [("a", [(0, 1), (0, .80), (1, .12), (1, .50), (.34, 1)]),
+                      ("t", [(0, .72), (1, .03), (1, .08), (0, .77)]),
+                      ("a", [(.52, 1), (1, .66), (1, .82), (.74, 1)])]),
+            "rear": ([t3([(592, 300), (604, 196), (700, 82), (716, 58), (862, 48), (926, 102), (916, 392), (862, 436), (780, 420), (742, 482),
+                          (690, 722), (642, 852), (562, 902), (474, 995), (542, 852), (584, 700), (604, 470)])],
+                     [(1485, 470), (1645, 395), (1640, 545), (1490, 690)],
+                     [("a", [(0, 1), (0, .66), (1, .04), (1, .36), (.36, .82)]),
+                      ("t", [(0, .56), (1, -.04), (1, .00), (0, .61)])]),
+        },
+        "black": [
+            # Front mud guard flare and its tab.
+            t2([(636, 784), (790, 686), (960, 590), (1150, 448), (1320, 372), (1446, 298), (1500, 390), (1512, 470), (1532, 485), (1522, 500), (1498, 520), (1440, 548),
+                (1280, 650), (1100, 762), (950, 772)]),
+            t2([(1462, 352), (1520, 362), (1530, 484), (1488, 494)]),
+            t2([(575, 852), (665, 790), (682, 796), (600, 862)]),
+            # Door strip under the rear quarter, and the rear mud guard's tabs.
+            t3([(770, 430), (862, 436), (916, 392), (924, 330), (924, 420), (870, 442), (786, 442)]),
+        ],
+        # Faces turned from the sky, and the moulded edges.
+        "facets": [
+            (t1([(274, 694), (302, 636), (380, 524), (700, 580), (918, 596), (912, 778), (600, 748)]), 0.86),
+            (t1([(912, 778), (984, 562), (1240, 470), (1340, 496), (1190, 590), (1060, 692)]), 0.80),
+            (t1([(912, 778), (1060, 692), (1190, 590), (1612, 570), (1575, 656), (1300, 716), (1000, 772)]), 0.74),
+            (t1([(72, 478), (128, 404), (248, 560), (298, 646), (248, 722), (228, 736), (78, 556)]), 0.78),
+            (t2([(420, 664), (960, 400), (1400, 138), (1446, 298), (1150, 448), (640, 782), (480, 848)]), 0.82),
+            (t3([(176, 835), (530, 790), (538, 855), (470, 995), (340, 1185), (232, 1310), (196, 1190), (150, 900)]), 0.74),
+            (t3([(584, 700), (604, 470), (700, 300), (740, 480), (690, 722), (642, 852), (542, 852)]), 0.80),
+        ],
+        "creases": [
+            (t1([(302, 640), (380, 524), (452, 410), (562, 320), (690, 258)]), 0.20),
+            (t1([(918, 772), (986, 562), (1240, 470), (1420, 410)]), 0.22),
+            (t1([(274, 692), (600, 744), (912, 772)]), -0.20),
+            (t2([(0, 640), (420, 640), (960, 396), (1400, 140)]), 0.18),
+            (t2([(590, 470), (700, 540), (790, 686)]), -0.18),
+            (t3([(196, 778), (380, 748), (560, 730)]), -0.35),
+            (t3([(176, 832), (530, 788)]), 0.22),
+            (t3([(196, 590), (500, 440), (592, 335)]), 0.25),
+            (t3([(232, 1300), (470, 990), (560, 890), (642, 850)]), 0.16),
+            (t3([(640, 470), (700, 300), (862, 60)]), -0.20),
+        ],
+        "word": ("door", .35, .21, .13, .50),
+        "versions": ["black-yellow", "white-orange", "blue-white", "red-black"],
+        "shade": [(80, 1290), (260, 1385), (900, 1650), (1200, 1735), (1720, 1085), (1600, 960), (600, 1180)],
+        "tyres": [(215, 1362, 150, 24), (1165, 1766, 190, 30), (1665, 1074, 90, 14)],
+    },
+    # Yamaha YZF-R7: green carbon-look plastics, found by colour like the Raptor's blue.
+    "r7": {
+        "code": "SAMPLE-044",
+        "file": "Yamaha_YZF-R7_(55048319395).jpg",
+        "crop": (400, 450, 2500, 2150),
+        "hue": (36, 48, 92, 102), "sat": (18, 40), "val": (16, 32),
+        # The weave of the carbon look is wider than grain, and would show through the new colour.
+        "smooth": 15,
+        # The glossy weave's deep reflections would blotch a pale colour, so the shade is eased.
+        "ease": 0.65,
+        # Black parts in front of the plastics, and the openings in them.
+        "holes": [
+            [(912, 775), (1000, 718), (1048, 722), (1118, 668), (1142, 650), (1062, 760), (1008, 816), (912, 802)],
+            [(1172, 724), (1192, 718), (1264, 736), (1296, 748), (1294, 778), (1268, 780), (1240, 764), (1174, 746)],
+            [(848, 1135), (880, 1104), (940, 1070), (1030, 1048), (1092, 1040), (1128, 1072), (1110, 1140), (1112, 1168), (1090, 1250), (1068, 1246), (1040, 1192),
+             (960, 1160), (900, 1150), (854, 1146)],
+            [(890, 1230), (922, 1228), (1002, 1264), (996, 1282), (894, 1250)],
+            [(1014, 1278), (1064, 1290), (1056, 1306), (1014, 1296)],
+            [(1322, 632), (1420, 590), (1500, 574), (1542, 578), (1642, 640), (1732, 660), (1738, 682), (1640, 694), (1560, 682), (1498, 702), (1388, 686)],
+            [(1502, 540), (1530, 520), (1614, 546), (1682, 600), (1652, 612), (1560, 566), (1508, 558)],
+            [(1352, 456), (1362, 438), (1440, 404), (1446, 342), (1490, 306), (1542, 322), (1546, 448), (1582, 470), (1724, 590), (1738, 614), (1698, 608),
+             (1540, 500), (1468, 470), (1378, 460)],
+            [(1200, 268), (1240, 260), (1352, 248), (1402, 232), (1474, 228), (1474, 302), (1442, 334), (1338, 348), (1334, 322), (1392, 302), (1240, 302), (1202, 296)],
+            [(1446, 148), (1472, 148), (1584, 214), (1580, 270), (1448, 202)],
+            [(1596, 266), (1614, 262), (1668, 298), (1670, 328), (1640, 328), (1598, 296)],
+            [(1774, 522), (1806, 516), (1868, 548), (1902, 542), (1924, 560), (1908, 662), (1880, 674), (1812, 658), (1798, 600)],
+            [(1260, 905), (1300, 868), (1342, 858), (1420, 818), (1502, 798), (1500, 900), (1260, 1005)],
+            [(778, 515), (860, 538), (996, 515), (956, 580), (880, 644), (846, 700), (802, 756), (778, 742)],
+            [(1340, 346), (1442, 334), (1450, 398), (1398, 422), (1340, 432)],
+        ],
+        "zone": [
+            [(780, 480), (832, 460), (915, 280), (1000, 228), (1080, 212), (1240, 258), (1330, 318), (1385, 250), (1332, 70), (1420, 55), (1600, 200), (1865, 390),
+             (1975, 600), (1955, 725), (1870, 785), (1750, 805), (1500, 825), (1265, 900), (1238, 1000), (1232, 1180), (1262, 1442), (1100, 1432), (700, 1255),
+             (660, 1178), (690, 1138), (762, 1040), (838, 912), (782, 760)],
+            [(248, 188), (470, 198), (702, 308), (686, 398), (520, 472), (430, 455), (330, 320)],
+        ],
+        # Maker names on the tank, engine, exhaust, tyres, winglets and mudguard, and the owner's
+        # account name on the screen.
+        "erase": [
+            [(1020, 300), (1028, 276), (1050, 264), (1078, 268), (1094, 292), (1090, 314), (1064, 334), (1034, 328)],
+            [(734, 898), (796, 900), (794, 934), (734, 932)],
+            [(110, 750), (152, 746), (162, 800), (140, 864), (94, 860), (102, 828), (112, 800)],
+            [(1522, 524), (1606, 544), (1602, 566), (1518, 546)],
+            [(1396, 632), (1434, 640), (1430, 668), (1394, 660)],
+            [(1604, 842), (1698, 844), (1696, 870), (1604, 868)],
+        ],
+        "pale": [
+            [(1508, 142), (1546, 122), (1648, 222), (1634, 250), (1608, 246)],
+            r1([(60, 1040), (108, 1035), (150, 1130), (240, 1200), (222, 1238), (140, 1185), (84, 1110)]),
+            [(354, 780), (376, 770), (446, 842), (430, 862), (396, 828), (358, 802)],
+            r3([(188, 488), (232, 418), (300, 356), (378, 316), (394, 362), (322, 404), (264, 468), (216, 510)]),
+            r3([(968, 1272), (1038, 1208), (1122, 1096), (1172, 1118), (1096, 1224), (996, 1296)]),
+            r3([(806, 1340), (968, 1268), (984, 1310), (822, 1380)]),
+            r3([(186, 690), (214, 602), (252, 610), (216, 698)]),
+        ],
+        # Parts of the plastics that are all paint, where glare hides the green.
+        "solid": [
+            [(852, 462), (922, 292), (1002, 234), (1228, 252), (1196, 300), (1338, 342), (1368, 420), (1100, 492)],
+            [(1548, 262), (1642, 312), (1856, 400), (1912, 512), (1782, 500), (1602, 420), (1546, 378)],
+            [(705, 1192), (848, 1182), (1236, 1250), (1250, 1425), (1100, 1415)],
+        ],
+        # Green left at a panel's edge is darkened to grey.
+        "leftover": True,
+        # The number plate, without the bracket that carried it.
+        "cut": [r2([(20, 528), (386, 46), (668, 124), (640, 232), (760, 240), (890, 186), (1022, 364), (740, 738), (440, 658), (352, 628)])],
+        "except": [r2([(372, 128), (590, 168), (600, 30), (740, 60), (880, 130), (900, 240), (1000, 320), (945, 396), (792, 356), (600, 448), (440, 668), (344, 640),
+                       (346, 588), (464, 428), (496, 290), (376, 246)])],
+        "panels": {
+            "side": ([(780, 760), (900, 610), (1080, 495), (1330, 450), (1540, 520), (1520, 600), (1360, 650), (1320, 760), (1262, 820), (1245, 960), (840, 905)],
+                     [(830, 610), (1530, 470), (1430, 830), (840, 900)],
+                     [("a", [(0, 1), (0, .76), (.42, .56), (1, .02), (1, .30), (.56, .72), (.26, 1)]),
+                      ("t", [(0, .66), (.40, .47), (.90, .02), (.95, .02), (.43, .52), (0, .72)])]),
+            "belly": ([(650, 1170), (842, 905), (1245, 960), (1265, 1445), (1100, 1435), (700, 1255)],
+                      [(700, 960), (1240, 940), (1250, 1390), (690, 1240)],
+                      [("a", [(0, 1), (.34, .62), (1, .34), (1, .60), (.52, .76), (.26, 1)]),
+                       ("t", [(0, .88), (.30, .54), (1, .24), (1, .28), (.33, .59), (.02, .93)])]),
+            "tank": ([(828, 470), (915, 280), (1000, 228), (1240, 255), (1385, 330), (1375, 425), (1100, 495)],
+                     [(890, 290), (1350, 300), (1340, 490), (850, 470)],
+                     [("a", [(0, 1), (.26, .72), (1, .58), (1, .76), (.34, .86), (.18, 1)])]),
+            "nose": ([(1500, 250), (1640, 280), (1870, 390), (1980, 600), (1900, 700), (1740, 610), (1500, 450)],
+                     [(1540, 300), (1900, 390), (1920, 680), (1520, 470)],
+                     [("a", [(0, .40), (.55, .46), (1, .86), (1, 1), (.46, .66), (0, .60)]),
+                      ("t", [(0, .28), (.60, .35), (1, .68), (1, .72), (.58, .40), (0, .33)])]),
+            "tail": ([(248, 188), (470, 198), (702, 308), (686, 398), (520, 472), (430, 455), (330, 320)],
+                     [(260, 190), (700, 290), (660, 450), (300, 290)],
+                     [("a", [(0, .10), (.40, .30), (1, .50), (1, .72), (.34, .50), (0, .30)])]),
+        },
+        "word": ("side", .32, .31, .13, .38),
+        "versions": ["black-red", "white-blue", "red-white", "blue-yellow"],
+        "shade": [(90, 1440), (340, 1535), (1200, 1585), (1650, 1690), (2020, 1480), (1400, 1390), (500, 1330)],
+        "tyres": [(365, 1520, 170, 14), (1650, 1668, 210, 18), (1215, 1566, 45, 8)],
     },
     # Sea-Doo Spark: plain panels in three colours, on a trailer that is cut away.
     "spark": {
@@ -327,6 +522,38 @@ def prepare_plain(photo, alpha, v):
     return photo, alpha, cv2.GaussianBlur(paint * alpha, (3, 3), 0), shade, np.zeros(shape, np.float32)
 
 
+def prepare_repaint(photo, alpha, v):
+    """
+    Panels painted over whole, stickers and all. None of the photo's light is kept under them:
+    it is drawn, from a slope down each panel, its turned faces and its moulded edges.
+    The plain parts are painted here, in the plastic's own grey.
+    """
+    shape = photo.shape[:2]
+    holes = area(shape, *v["holes"])
+    zones = [area(shape, *outlines) * (1 - holes) for outlines, _, _ in v["panels"].values()]
+    plain = area(shape, *v["black"]) * (1 - holes)
+    shade = np.ones(shape, np.float32)
+    yy = np.arange(shape[0], dtype=np.float32)[:, None] * np.ones((1, shape[1]), np.float32)
+    for zone in [*zones, plain]:
+        ys = np.where(zone > 0.5)[0]
+        if len(ys):
+            shade = np.where(zone > 0, 1.1 - 0.26 * ramp(yy, ys.min(), ys.max()), shade)
+    for polygon, factor in v["facets"]:
+        shade *= 1 + (factor - 1) * cv2.GaussianBlur(area(shape, polygon), (0, 0), 1.2)
+    for line, strength in v["creases"]:
+        stroke = np.zeros(shape, np.uint8)
+        cv2.polylines(stroke, [np.array(line, np.int32)], False, 255, 3, cv2.LINE_AA)
+        shade += strength * cv2.GaussianBlur(stroke.astype(np.float32) / 255, (0, 0), 1.3)
+    # The grain of the photo, so the paint is not smoother than the rest.
+    grain = np.random.default_rng(1).normal(0, 0.012, shape).astype(np.float32)
+    shade = (shade + cv2.GaussianBlur(grain, (0, 0), 0.7)).astype(np.float32)
+    black = painted(np.broadcast_to(np.array((56, 52, 50), np.float32) / 255, (*shape, 3)), shade, np.zeros(shape, np.float32))
+    mask = cv2.GaussianBlur(plain.astype(np.float32), (3, 3), 0)[:, :, None]
+    photo = (photo * (1 - mask) + np.clip(black, 0, 1) * 255 * mask + 0.5).astype(np.uint8)
+    paint = np.clip(np.sum(zones, axis=0), 0, 1) * alpha
+    return photo, alpha, cv2.GaussianBlur(paint.astype(np.float32), (3, 3), 0), shade, np.zeros(shape, np.float32)
+
+
 def greenness(photo):
     """How much each pixel is of the Spark's green, pale highlights included."""
     hsv = cv2.cvtColor(photo, cv2.COLOR_BGR2HSV).astype(np.float32)
@@ -380,12 +607,37 @@ def prepare(name, v):
     shape = photo.shape[:2]
     if "keep" in v:
         alpha = alpha * area(shape, *v["keep"])
+    if "restore" in v:
+        polygon, (dx, dy) = v["restore"]
+        hidden = area(shape, polygon)[:, :, None]
+        inside = cv2.warpAffine(photo, np.float32([[1, 0, -dx], [0, 1, -dy]]), shape[::-1], borderMode=cv2.BORDER_REPLICATE)
+        photo = (photo * (1 - hidden) + inside * hidden).astype(np.uint8)
+        alpha = np.maximum(alpha, hidden[:, :, 0])
+    if "darken" in v:
+        polygons, factor = v["darken"]
+        grille = cv2.GaussianBlur(area(shape, *polygons), (3, 3), 0)[:, :, None]
+        photo = (photo * (1 - grille * (1 - factor))).astype(np.uint8)
+    if "cut" in v:
+        kept = area(shape, *v["except"]) if "except" in v else 0
+        alpha = alpha * (1 - area(shape, *v["cut"]) * (1 - kept))
     lettering = area(shape, *v["erase"])
+    if "pale" in v:
+        low = cv2.cvtColor(photo, cv2.COLOR_BGR2HSV)
+        white = ((low[:, :, 1] < 60) & (low[:, :, 2] > 110)).astype(np.uint8)
+        white = cv2.dilate(white * (area(shape, *v["pale"]) > 0).astype(np.uint8), np.ones((5, 5), np.uint8))
+        lettering = np.maximum(lettering, white.astype(np.float32))
+    if "red" in v:
+        hsv = cv2.cvtColor(photo, cv2.COLOR_BGR2HSV)
+        red = (((hsv[:, :, 0] < 14) | (hsv[:, :, 0] > 160)) & (hsv[:, :, 1] > 70)).astype(np.uint8)
+        red = cv2.dilate(red * (area(shape, *v["red"]) > 0).astype(np.uint8), np.ones((7, 7), np.uint8))
+        lettering = np.maximum(lettering, red.astype(np.float32))
     if v.get("plain"):
         pale = (photo.min(axis=2) > 95).astype(np.uint8)
         letters = cv2.dilate(pale * (lettering > 0).astype(np.uint8), np.ones((7, 7), np.uint8))
         lettering = np.maximum(letters, (area(shape, *v["patch"]) > 0).astype(np.uint8)).astype(np.float32)
     photo = cv2.inpaint(photo, (lettering > 0).astype(np.uint8) * 255, 9, cv2.INPAINT_TELEA)
+    if v.get("repaint"):
+        return prepare_repaint(photo, alpha, v)
     if v.get("flat"):
         return prepare_flat(photo, alpha, v)
     if v.get("plain"):
@@ -404,6 +656,10 @@ def prepare(name, v):
     paint = np.maximum(paint, np.minimum(near, trace) * zone)
     # Glints and grain are part of the paint.
     paint = np.maximum(paint, cv2.morphologyEx(paint, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))))
+    if "solid" in v:
+        paint = np.maximum(paint, area(shape, *v["solid"]))
+    if "holes" in v:
+        paint = paint * (1 - area(shape, *v["holes"]))
     paint = cv2.GaussianBlur(paint * alpha, (3, 3), 0)
 
     # The paint's own colour channel carries the light; the other end of the spectrum only glints.
@@ -411,10 +667,19 @@ def prepare(name, v):
     channels = photo.astype(np.float32) / 255
     means = [float(np.median(channels[:, :, i][solid])) for i in range(3)]
     strong, weak = int(np.argmax(means)), int(np.argmin(means))
-    shade = cv2.bilateralFilter(cv2.medianBlur(channels[:, :, strong], 5), 11, 0.16, 7) / means[strong]
+    shade = cv2.bilateralFilter(cv2.medianBlur(photo[:, :, strong], v.get("smooth", 5)).astype(np.float32) / 255, 11, 0.16, 7) / means[strong]
+    if "smooth" in v:
+        channels[:, :, weak] = cv2.medianBlur(photo[:, :, weak], v["smooth"]).astype(np.float32) / 255
+    if "ease" in v:
+        shade = cv2.GaussianBlur(np.maximum(shade, 0) ** v["ease"], (0, 0), 2)
     glint = np.clip((channels[:, :, weak] - means[weak] - 0.12) / (0.95 - means[weak] - 0.12), 0, 1)
     if "neutral" in v:
         photo = neutralise(photo, paint, v)
+    if "leftover" in v:
+        now = cv2.cvtColor(photo, cv2.COLOR_BGR2HSV).astype(np.float32)
+        green = (ramp(now[:, :, 0], 34, 44) * (1 - ramp(now[:, :, 0], 95, 105)) * ramp(now[:, :, 1], 14, 30) * (1 - paint))[:, :, None]
+        grey = cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY).astype(np.float32)[:, :, None] * 0.6
+        photo = (photo * (1 - green) + grey * green).astype(np.uint8)
     return photo, alpha, paint, shade, glint
 
 

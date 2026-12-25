@@ -217,6 +217,8 @@ const demoDesigns: DemoDesign[] = [
   { product: 22, model: "raptor-700", designCode: "SAMPLE-040", he: "טופר", en: "Talon", style: "regular", colors: ["black-red", "white-blue", "orange-black", "green-white"] },
   { product: 6, model: "rzr-900-xp", designCode: "SAMPLE-041", he: "דיונה", en: "Dune", style: "regular", colors: ["black-orange", "white-red", "blue-white", "green-black"] },
   { product: 46, model: "spark", designCode: "SAMPLE-042", he: "גל", en: "Wake", style: "regular", colors: ["white-blue", "black-orange", "red-white", "blue-yellow"] },
+  { product: 2, model: "rzr-1000-xp-turbo", designCode: "SAMPLE-043", he: "ברק", en: "Bolt", style: "regular", colors: ["black-yellow", "white-orange", "blue-white", "red-black"] },
+  { product: 32, model: "r7", designCode: "SAMPLE-044", he: "חץ", en: "Arrow", style: "regular", colors: ["black-red", "white-blue", "red-white", "blue-yellow"] },
 ];
 
 function fromDesign({ product: id, model, designCode, he, en, style, colors: versions }: DemoDesign): Draft {

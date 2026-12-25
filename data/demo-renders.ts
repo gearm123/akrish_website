@@ -12,6 +12,9 @@ export const demoRenders: Record<string, { credit?: string; tinted?: boolean; do
   "SAMPLE-040": {},
   "SAMPLE-041": { credit: "Photo: Tsward318, CC BY-SA 4.0, edited", doorsAddOn: 16 },
   "SAMPLE-042": { credit: "Photo: Cjp24, CC BY-SA 4.0, edited" },
+  // RZR XP Turbo: the photo is CC0.
+  "SAMPLE-043": {},
+  "SAMPLE-044": { credit: "Photo: Alexandre Prevot, CC BY-SA 4.0, edited" },
 };
 
 /** The picture of a design with these products added to it. */
