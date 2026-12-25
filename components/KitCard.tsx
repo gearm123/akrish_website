@@ -6,6 +6,7 @@ import type { KitCardData } from "@/lib/view";
 import { LogoMark } from "./PhotoSoon";
 import { StackedImage } from "./StackedImage";
 import { Swatches } from "./Swatches";
+import { keep } from "@/lib/keep";
 
 export type KitCardLabels = { colors: string; vat: string; quote: string; versions: string; photoSoon: string };
 
@@ -62,9 +63,9 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
               {badges}
             </p>
             <h3 className="text-lg leading-tight">
-              <Link href={href} className="tap-text hover:underline">{kit.name}</Link>
+              <Link href={href} className="tap-text hover:underline">{keep(kit.name)}</Link>
             </h3>
-            {model && <p className="text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
+            {model && <p className="text-[0.8125rem] text-muted"><bdi>{keep(model)}</bdi></p>}
             {versions}
             <div className="mt-auto">{cost}</div>
             {ask}
@@ -106,9 +107,9 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
         <Swatches colors={kit.colors} selected={chosen} onSelect={setChosen} label={labels.colors} max={6} moreHref={kit.href} />
         {/* The small card keeps two lines for the name (three below desktop width) and one for the vehicle, so prices line up across cards. */}
         <h3 className={`min-w-0 leading-tight ${framed ? "line-clamp-3 min-h-[3lh] text-lg xl:line-clamp-2 xl:min-h-[2lh]" : "text-xl"}`}>
-          <Link href={href} className="tap-text hover:underline">{kit.name}</Link>
+          <Link href={href} className="tap-text hover:underline">{keep(kit.name)}</Link>
         </h3>
-        {(model || framed) && <p className="min-h-[1lh] text-[0.8125rem] text-muted"><bdi>{model}</bdi></p>}
+        {(model || framed) && <p className="min-h-[1lh] text-[0.8125rem] text-muted"><bdi>{model && keep(model)}</bdi></p>}
         {!src && <p className="sr-only">{labels.photoSoon}</p>}
         {versions}
         {cost && <div className={framed ? "" : "mt-auto"}>{cost}</div>}

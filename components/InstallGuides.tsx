@@ -3,6 +3,7 @@
 import Image from "@/components/VersionedImage";
 import { useRef } from "react";
 import { VideoPopup, type PopupVideo } from "./VideoPopup";
+import { keep } from "@/lib/keep";
 
 export type Guide = { title: string; image: string; steps: string[]; note?: string };
 
@@ -55,7 +56,7 @@ export function InstallGuides({ guides, close, video }: Props) {
           >
             <div className="p-6">
               <div className="flex items-start justify-between gap-4">
-                <h3 className="text-2xl">{guide.title}</h3>
+                <h3 className="text-2xl">{keep(guide.title)}</h3>
                 <button type="button" autoFocus aria-label={close} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-[3px] bg-paper text-xl text-ink" onClick={() => dialogs.current[i]?.close()}>
                   <span aria-hidden="true">✕</span>
                 </button>

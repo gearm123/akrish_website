@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { keep } from "@/lib/keep";
 
 /** A YouTube (or other) player, from toEmbed. */
 export type PopupVideo = { src: string; tall: boolean; title: string; note: string };
@@ -43,7 +44,7 @@ export function VideoPopup({ video, close, className, children }: { video: Popup
       >
         <div>
           <div className="flex items-center justify-between gap-4 p-4">
-            <h3 className="text-xl md:text-2xl">{video.title}</h3>
+            <h3 className="text-xl md:text-2xl">{keep(video.title)}</h3>
             <button type="button" autoFocus aria-label={close} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-[3px] bg-paper text-xl text-ink" onClick={() => dialog.current?.close()}>
               <span aria-hidden="true">✕</span>
             </button>

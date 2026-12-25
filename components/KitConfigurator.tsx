@@ -2,8 +2,8 @@
 
 import Image from "@/components/VersionedImage";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { pictureWith } from "@/data/demo-renders";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { framed, pictureWith, type Frame } from "@/data/demo-renders";
 import { versioned } from "@/lib/asset";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
@@ -64,6 +64,8 @@ type Props = {
   credit?: string;
   /** The pictures also colour parts that are not in the set. */
   tinted?: boolean;
+  /** Where the vehicle is in a drawn picture. */
+  frame?: Frame;
   /** Previous and next design, at the top of the options. */
   pager?: ReactNode;
   /** The page's full address, without the chosen colour. */
@@ -73,7 +75,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, tinted, pager, share }: Props) {
+export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, tinted, frame, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -160,10 +162,9 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
     openCart();
   }
   const fit = (index: number) => (images[index].cover ? "object-cover" : "object-contain");
-  // The drawn versions have white at both sides of the vehicle. On desktop one 6:5 crop takes it off
-  // all of them alike. The width follows the height limit, so the box keeps that shape.
-  const cropped = cover.src.startsWith("/images/demo/");
-  const crop = cropped ? "lg:mx-auto lg:aspect-[6/5] lg:w-full lg:max-w-[calc((100dvh-var(--header-h)-8rem)*6/5)]" : "";
+  // A drawn vehicle's box takes its shape, so it fills 90% of the width with an even margin.
+  // The width follows the height limit, so the shape holds there too.
+  const box = frame && cover.src.startsWith("/images/demo/") ? framed(frame) : undefined;
   const textField = "mt-2 block h-12 w-full rounded-[3px] border border-field bg-ink px-3 text-base";
 
   function group(legend: string, field: string, choices: Choice[], selected: string | undefined, onSelect: (id: string) => void) {
@@ -194,17 +195,19 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
         ) : (
         <>
         {/* The box keeps its shape, so switching pictures moves nothing. */}
-        <div className={`relative -mx-4 aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] overflow-hidden bg-white md:mx-0 ${crop}`}>
+        <div
+          className={`relative overflow-hidden bg-white ${box ? "-mx-4 md:mx-auto md:w-full md:max-w-[calc((100dvh-var(--header-h)-6rem)*var(--aspect))]" : "-mx-4 aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] md:mx-0"}`}
+          style={box && ({ aspectRatio: box.aspect, "--aspect": box.aspect } as CSSProperties)}
+        >
           {images[view].src ? (
             <>
-              <StackedImage
-                src={images[view].src}
-                alt={images[view].alt}
-                others={picture ? [] : others}
-                sizes="(min-width: 768px) 66vw, 100vw"
-                className={cropped && view === 0 ? `${fit(view)} lg:object-cover` : fit(view)}
-                priority
-              />
+              {box && view === 0 ? (
+                <div className="absolute" style={box.picture}>
+                  <StackedImage src={images[view].src} alt={images[view].alt} others={others} sizes="(min-width: 768px) 80vw, 130vw" className="object-contain" priority />
+                </div>
+              ) : (
+                <StackedImage src={images[view].src} alt={images[view].alt} others={picture ? [] : others} sizes="(min-width: 768px) 66vw, 100vw" className={fit(view)} priority />
+              )}
               {view === 0 && picture?.note && <p className="label-caps absolute start-3 top-3 bg-paper px-2.5 py-1 text-xs lg:text-[0.625rem] text-ink">{picture.note}</p>}
               <ZoomButton src={images[view].src} alt={images[view].alt} label={labels.zoom} close={labels.close} />
             </>

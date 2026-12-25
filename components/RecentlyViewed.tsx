@@ -7,6 +7,7 @@ import { localePath, tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 import { LogoMark } from "./PhotoSoon";
 import { addViewed, pruneViewed, toViewed, type Viewed } from "@/lib/viewed";
+import { keep } from "@/lib/keep";
 
 const storageKey = "akrish-viewed";
 const changed = "akrish:viewed";
@@ -72,7 +73,7 @@ export function RecentlyViewed({ current, slugs, lang, title, photoSoon }: { cur
                   <span className="text-xs text-muted">{photoSoon}</span>
                 </span>
               )}
-              <span className="mt-2 block font-bold group-hover:underline">{tr(kit.name, lang)}</span>
+              <span className="mt-2 block font-bold group-hover:underline">{keep(tr(kit.name, lang))}</span>
             </Link>
           </li>
         ))}

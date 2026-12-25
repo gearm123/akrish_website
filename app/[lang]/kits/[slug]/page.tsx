@@ -21,6 +21,7 @@ import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
 import { kitPhoto, realPicture } from "@/lib/stock";
 import { getColorOptions, getRelatedCards, quoteHref } from "@/lib/view";
+import { keep } from "@/lib/keep";
 
 const textures = ["white", "chrome", "holographic"];
 
@@ -195,13 +196,14 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           photos={kit.isSample ? [] : installed}
           credit={demo?.credit}
           tinted={demo?.tinted}
+          frame={demo?.frame}
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
           years={pickable}
           labels={{ ...t.product, photoSoon: t.kit.photoSoon, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease, close: t.nav.close }}
           heading={
             <>
-              <h1 className="text-3xl md:text-5xl">{name}</h1>
+              <h1 className="text-3xl md:text-5xl">{keep(name)}</h1>
               {kit.isSample && <p className="label-caps me-2 mt-4 inline-block border-2 border-current px-3 py-1">{t.kit.sample}</p>}
               {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
             </>
@@ -273,7 +275,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
         </KitConfigurator>
 
         <div className="mx-auto mt-16 max-w-3xl border-t border-line pt-10">
-          <h2 className="mb-3 text-2xl md:text-3xl">{about}</h2>
+          <h2 className="mb-3 text-2xl md:text-3xl">{keep(about)}</h2>
           <p data-shared>{tr(kit.description, lang)}</p>
           <h2 className={subheading}>{t.why.title}</h2>
           <div data-shared>

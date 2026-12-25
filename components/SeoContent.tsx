@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Faq } from "@/data/seo-content";
+import { keep } from "@/lib/keep";
 
 export type LinkGroup = { title: string; links: { name: string; href: string }[] };
 
@@ -35,7 +36,7 @@ export function SeoContent({ text, faq, links = [] }: Props) {
         <div className="mt-14 grid items-start gap-12 lg:grid-cols-2">
           {text && (
             <section data-page-text className="max-w-3xl lg:max-w-none">
-              {text.heading && <h2 className="mb-4 text-2xl">{text.heading}</h2>}
+              {text.heading && <h2 className="mb-4 text-2xl">{keep(text.heading)}</h2>}
               {text.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="mt-3 first:mt-0">{paragraph}</p>
               ))}
@@ -46,7 +47,7 @@ export function SeoContent({ text, faq, links = [] }: Props) {
               <h2 className="mb-4 border-b border-paper pb-3 text-2xl">{faq.heading}</h2>
               {faq.items.map(([question, answer]) => (
                 <div key={question} className="border-b border-line py-4">
-                  <h3 className="text-lg normal-case!">{question}</h3>
+                  <h3 className="text-lg normal-case!">{keep(question)}</h3>
                   <p className="mt-2 text-muted">{answer}</p>
                 </div>
               ))}

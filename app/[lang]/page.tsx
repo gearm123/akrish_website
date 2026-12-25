@@ -21,6 +21,7 @@ import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
 import { getGuideVideo, getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, placeholderFor, siteLive, siteUrl } from "@/lib/seo";
 import { getNavTree, toKitCards } from "@/lib/view";
+import { keep } from "@/lib/keep";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -127,7 +128,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-4 pb-6 lg:p-5 lg:pb-7">
                       <span className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 font-heading text-2xl leading-tight font-black uppercase md:text-xl lg:text-2xl rtl:xl:text-[2rem]">{tr(item.name, lang)}</span>
+                        <span className="min-w-0 font-heading text-2xl leading-tight font-black uppercase md:text-xl lg:text-2xl rtl:xl:text-[2rem]">{keep(tr(item.name, lang))}</span>
                         <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-black">
                           <span className="size-2 -translate-x-0.5 -rotate-45 border-r-2 border-b-2 border-current rtl:translate-x-0.5 rtl:rotate-[135deg]" />
                         </span>

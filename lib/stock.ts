@@ -27,6 +27,15 @@ export async function photosFirst(kits: Kit[]): Promise<Kit[]> {
   return ranked.sort((a, b) => a.rank - b.rank).map(({ kit }) => kit);
 }
 
+/** A model's picture for its tile: its photo, else the first colour of a design drawn on it. */
+export async function modelPicture(modelId: string): Promise<{ image: string; drawn?: boolean } | undefined> {
+  const photo = modelPhoto(modelId);
+  if (photo) return { image: photo };
+  const kit = (await getKits({ modelId })).find((k) => k.variants.length > 1 && k.modelIds.length === 1 && k.modelIds[0] === modelId);
+  const image = kit && realPicture(kit.variants[0].image);
+  return image ? { image, drawn: true } : undefined;
+}
+
 /** Whether the photo is of the vehicle the kit is made for, so the model may be named beside it. */
 export const showsModel = (kit: Kit, photo: StockPhoto) => kit.modelIds.length === 0 || kit.modelIds.includes(photo.shows ?? "");
 

@@ -4,6 +4,7 @@ import { terms } from "@/data/terms";
 import { fill, getDictionary, isLang } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { termsVersion } from "@/lib/terms";
+import { keep } from "@/lib/keep";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/terms">): Promise<Metadata> {
   const { lang } = await params;
@@ -27,7 +28,7 @@ export default async function TermsPage({ params }: PageProps<"/[lang]/terms">) 
           {lang === "en" && <p className="mt-4 font-bold">{t.terms.translation}</p>}
           {terms[lang].map((section) => (
             <section key={section.title} className="mt-8">
-              <h2 className="text-xl">{section.title}</h2>
+              <h2 className="text-xl">{keep(section.title)}</h2>
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="mt-3">{paragraph}</p>
               ))}

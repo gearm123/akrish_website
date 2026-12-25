@@ -2,6 +2,7 @@ import Image from "@/components/VersionedImage";
 import type { Crumb } from "@/lib/jsonld";
 import type { Lang } from "@/lib/types";
 import { Breadcrumbs } from "./Breadcrumbs";
+import { keep } from "@/lib/keep";
 
 type Props = {
   lang: Lang;
@@ -29,7 +30,7 @@ export function PageBanner({ lang, crumbs, breadcrumbsLabel, title, badge, text,
       )}
       <div className={`wrap py-7 md:py-8 ${image ? "max-lg:pt-3" : ""}`}>
         <Breadcrumbs lang={lang} crumbs={crumbs} label={breadcrumbsLabel} />
-        <h1 className={`mt-4 text-3xl md:text-5xl ${image ? "lg:max-w-[48%]" : ""}`}>{title}</h1>
+        <h1 className={`mt-4 text-3xl md:text-5xl ${image ? "lg:max-w-[48%]" : ""}`}>{keep(title)}</h1>
         {badge && <p className="label-caps mt-3 inline-block bg-accent px-3 py-1 text-ink">{badge}</p>}
         <p data-shared={template || undefined} className={`mt-3 md:text-lg ${image ? "max-w-2xl lg:max-w-[45%]" : "max-w-2xl"}`}>{text}</p>
       </div>
