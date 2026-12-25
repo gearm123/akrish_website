@@ -15,6 +15,11 @@ export const demoRenders: Record<string, { credit?: string; tinted?: boolean; do
   // RZR XP Turbo: the photo is CC0.
   "SAMPLE-043": {},
   "SAMPLE-044": { credit: "Photo: Alexandre Prevot, CC BY-SA 4.0, edited" },
+  // YZ450F: the photo is in the public domain.
+  "SAMPLE-045": {},
+  "SAMPLE-046": { credit: "Photo: Rich Niewiroski Jr., CC BY 2.5, edited" },
+  "SAMPLE-047": { credit: "Photo: DestinationFearFan, CC BY-SA 4.0, edited" },
+  "SAMPLE-048": { credit: "Photo: Ehzeta, CC BY-SA 4.0, edited" },
 };
 
 /** The picture of a design with these products added to it. */

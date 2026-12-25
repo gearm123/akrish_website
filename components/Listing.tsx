@@ -99,7 +99,7 @@ export async function Listing({ lang, title, description, crumbs, banner, tiles,
     ? (["designs", "set", "oem", "item"] as const).map((id) => ({ id, kits: kits.filter((kit) => group(kit) === id) })).filter((g) => g.kits.length > 0)
     : [];
   // Nothing made for this model itself, only what fits any vehicle of its type.
-  const noProduct = Boolean(scope.modelId) && !stock.some((kit) => !kit.general);
+  const noProduct = Boolean(scope.modelId) && !stock.some((kit) => !kit.general && !kit.isSample);
   const cards = (list: Kit[]) => toKitCards(list, lang, { exact: subject.isModel, color: applied.color });
   // The second part of a brand page's path is its category.
   const categoryPath = path.split("/").slice(0, 2).join("/");
