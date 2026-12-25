@@ -20,7 +20,7 @@ export function InfoStrip({ lang, quoted = false }: { lang: Lang; quoted?: boole
       ))}
       <li>
         <p className="label-caps">{t.guides.title}</p>
-        <Link href={`${localePath(lang, "/")}#guides`} className="btn mt-3">{t.product.guidesLink}</Link>
+        <Link href={localePath(lang, "/installation")} className="btn mt-3">{t.product.guidesLink}</Link>
       </li>
     </ul>
   );

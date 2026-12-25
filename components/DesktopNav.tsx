@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavCategory, NavGroup } from "@/lib/view";
 
 type Labels = { main: string };
 type Promo = { title: string; text: string; cta: string; href: string };
+type Support = { name: string; links: { name: string; href: string }[] };
 
 const top = "label-caps flex items-center gap-2 py-2 text-[0.875rem] whitespace-nowrap";
 
 /** A group of one category without models is a plain link; the others open a panel. */
 const hasPanel = (group: NavGroup) => group.categories.length > 1 || group.categories[0].brands.length > 0;
 
-export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labels: Labels; promo: Promo }) {
+export function DesktopNav({ groups, labels, promo, support }: { groups: NavGroup[]; labels: Labels; promo: Promo; support: Support }) {
   const [open, setOpen] = useState<string | null>(null);
   // Set while the panel was opened by hovering, so the click that follows keeps it open.
   const hovered = useRef<string | null>(null);
@@ -91,6 +92,56 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
     );
   }
 
+  /** An item of the bar: a link when it has an address, else a button with its panel. */
+  function item(id: string, name: string, href: string | undefined, panel: ReactNode) {
+    return (
+      <li
+        key={id}
+        className={`flex items-center border-b-2 ${open === id ? "border-paper" : "border-transparent"}`}
+        // The panel is inside the item, so moving from the button into it is not leaving.
+        onPointerLeave={(e) => {
+          if (e.pointerType !== "mouse") return;
+          reached.current = null;
+          close();
+        }}
+      >
+        {!href ? (
+          <button
+            type="button"
+            aria-expanded={open === id}
+            aria-controls={`menu-${id}`}
+            className={top}
+            // Movement, not enter: a button scrolled under a resting mouse must not open.
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse" || reached.current === id) return;
+              reached.current = id;
+              if (open === id) return;
+              hovered.current = id;
+              setOpen(id);
+            }}
+            onClick={() => {
+              if (hovered.current === id && open === id) hovered.current = null;
+              else setOpen(open === id ? null : id);
+            }}
+          >
+            {name}
+            <span aria-hidden="true" className="size-1.5 -translate-y-0.5 rotate-45 border-b border-r border-current" />
+          </button>
+        ) : (
+          <Link href={href} onClick={close} className={`${top} hover:underline`}>
+            {name}
+          </Link>
+        )}
+        {/* Inside the item, so Tab moves from the trigger straight into its panel. */}
+        {!href && (
+          <div id={`menu-${id}`} hidden={open !== id} className="light absolute inset-x-0 top-full max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain border-b border-line shadow-xl">
+            {open === id && panel}
+          </div>
+        )}
+      </li>
+    );
+  }
+
   return (
     <nav
       ref={nav}
@@ -100,64 +151,38 @@ export function DesktopNav({ groups, labels, promo }: { groups: NavGroup[]; labe
         if (!e.currentTarget.contains(e.relatedTarget)) close();
       }}
     >
-      <ul className="flex h-full gap-8">
-        {groups.map((group) => (
-          <li
-            key={group.id}
-            className={`flex items-center border-b-2 ${open === group.id ? "border-paper" : "border-transparent"}`}
-            // The panel is inside the item, so moving from the button into it is not leaving.
-            onPointerLeave={(e) => {
-              if (e.pointerType !== "mouse") return;
-              reached.current = null;
-              close();
-            }}
-          >
-            {hasPanel(group) ? (
-              <button
-                type="button"
-                aria-expanded={open === group.id}
-                aria-controls={`menu-${group.id}`}
-                className={top}
-                // Movement, not enter: a button scrolled under a resting mouse must not open.
-                onPointerMove={(e) => {
-                  if (e.pointerType !== "mouse" || reached.current === group.id) return;
-                  reached.current = group.id;
-                  if (open === group.id) return;
-                  hovered.current = group.id;
-                  setOpen(group.id);
-                }}
-                onClick={() => {
-                  if (hovered.current === group.id && open === group.id) hovered.current = null;
-                  else setOpen(open === group.id ? null : group.id);
-                }}
-              >
-                {group.name}
-                <span aria-hidden="true" className="size-1.5 -translate-y-0.5 rotate-45 border-b border-r border-current" />
-              </button>
-            ) : (
-              <Link href={group.categories[0].href} onClick={close} className={`${top} hover:underline`}>
-                {group.name}
-              </Link>
-            )}
-            {/* Inside the item, so Tab moves from the trigger straight into its panel. */}
-            {hasPanel(group) && (
-              <div id={`menu-${group.id}`} hidden={open !== group.id} className="light absolute inset-x-0 top-full max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain border-b border-line shadow-xl">
-                {open === group.id && (
-                  <div className="wrap flex gap-8 py-7">
-                    <ul className="flex min-w-0 flex-1 items-start gap-6">{group.categories.map(column)}</ul>
-                    <div className="hidden w-72 shrink-0 self-start bg-[#111] p-6 text-white 2xl:block">
-                      <p className="label-caps text-sm">{promo.title}</p>
-                      <p className="mt-2 text-white/75">{promo.text}</p>
-                      <a href={promo.href} onClick={close} className="label-caps mt-4 inline-block border-b-2 border-white pb-1">
-                        {promo.cta}
-                      </a>
-                    </div>
-                  </div>
-                )}
+      <ul className="flex h-full gap-5 2xl:gap-8">
+        {groups.map((group) =>
+          item(
+            group.id,
+            group.name,
+            hasPanel(group) ? undefined : group.categories[0].href,
+            <div className="wrap flex gap-8 py-7">
+              <ul className="flex min-w-0 flex-1 items-start gap-6">{group.categories.map(column)}</ul>
+              <div className="hidden w-72 shrink-0 self-start bg-[#111] p-6 text-white 2xl:block">
+                <p className="label-caps text-sm">{promo.title}</p>
+                <p className="mt-2 text-white/75">{promo.text}</p>
+                <a href={promo.href} onClick={close} className="label-caps mt-4 inline-block border-b-2 border-white pb-1">
+                  {promo.cta}
+                </a>
               </div>
-            )}
-          </li>
-        ))}
+            </div>,
+          ),
+        )}
+        {item(
+          "support",
+          support.name,
+          undefined,
+          <ul className="wrap flex flex-wrap gap-x-10 gap-y-2 py-7">
+            {support.links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} onClick={close} className="block py-1 font-bold hover:underline">
+                  {link.name}
+                </Link>
+              </li>
+            ))}
+          </ul>,
+        )}
       </ul>
     </nav>
   );

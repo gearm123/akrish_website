@@ -11,6 +11,7 @@ type Props = {
   social: SocialItem[];
   socialLabels: { social: string; newTab: string; placeholder: string };
   groups: NavGroup[];
+  support: { name: string; links: { name: string; href: string }[] };
   labels: { main: string; menu: string; close: string; allIn: string };
 };
 
@@ -24,7 +25,7 @@ function Chevron() {
   );
 }
 
-export function MobileMenu({ social, socialLabels, groups, labels }: Props) {
+export function MobileMenu({ social, socialLabels, groups, support, labels }: Props) {
   // A modal <dialog> gives focus trapping and Escape handling for free.
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
@@ -121,6 +122,23 @@ export function MobileMenu({ social, socialLabels, groups, labels }: Props) {
                 )}
               </li>
             ))}
+            <li>
+              <details className="group">
+                <summary className={`${row} label-caps cursor-pointer text-base font-medium`}>
+                  {support.name}
+                  <Chevron />
+                </summary>
+                <ul className="pb-3 ps-4">
+                  {support.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} onClick={close} className="block py-2.5 font-bold">
+                        {link.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
           </ul>
         </nav>
         <div className="py-4">

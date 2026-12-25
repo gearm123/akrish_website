@@ -15,10 +15,11 @@ import { versioned } from "@/lib/asset";
 import { installVideo, social } from "@/data/site-media";
 import { toEmbed } from "@/lib/embed";
 import { homeTiles } from "@/data/home-tiles";
+import { getGuides } from "@/lib/guides";
 import { getFeaturedKits, homeMedia } from "@/lib/home";
 import { tempImage } from "@/lib/temp";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
-import { getGuideVideo, getRealInstallCards, sameAs } from "@/lib/media";
+import { getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, placeholderFor, siteLive, siteUrl } from "@/lib/seo";
 import { getNavTree, toKitCards } from "@/lib/view";
 import { keep } from "@/lib/keep";
@@ -51,16 +52,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   // The kit the "on the vehicle" tile shows; a sample goes away once the site is live.
   const canyon = (await getKits()).find((kit) => kit.designCode === "SAMPLE-002" && !(siteLive && kit.isSample));
   const preview = canyon && (await toKitCards([canyon], lang, { exact: true }))[0];
-  const guides = t.guides.items.map((title, i) => ({
-    title,
-    steps: t.guides.steps[i],
-    image: tempImage(`guide-${i + 1}`) ?? placeholderFor("/images/guide.jpg"),
-    // The kit's own instructions cover fitting only, the first three.
-    note: i < 3 ? t.guides.note : undefined,
-  }));
-  const guideVideo = getGuideVideo(lang);
-  // A guide photo as the cover: nothing is fetched from YouTube before a click.
-  const video = guideVideo ? { ...guideVideo, image: tempImage("guide-3") ?? placeholderFor("/images/guide.jpg") } : undefined;
+  const { guides, video } = getGuides(lang);
   const realInstalls = getRealInstallCards(lang);
   const stockInstalls = realInstalls.some((card) => card.isStock);
   const profiles = sameAs();
@@ -180,10 +172,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="p-4 py-10 md:p-10">
             <h2 id="custom" className="text-3xl md:text-4xl">{t.custom.title}</h2>
             <p className="mt-3 max-w-xl text-white/80">{t.custom.text}</p>
-            <a href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="btn mt-5">
-              {t.custom.cta}
-              <span className="sr-only"> ({t.media.newTab})</span>
-            </a>
+            <Link href={localePath(lang, "/custom-design")} className="btn mt-5">{t.custom.cta}</Link>
           </div>
         </section>
       </div>
@@ -203,7 +192,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <div className="light">
         <section id="guides" className="pt-12 pb-10 md:pt-16" aria-labelledby="guides-title">
           <div className="wrap">
-            <SectionHeading id="guides-title" eyebrow={t.eyebrows.guides} title={t.guides.title} />
+            <SectionHeading id="guides-title" eyebrow={t.eyebrows.guides} title={t.guides.title}>
+              <Link href={localePath(lang, "/installation")} className="btn">{t.product.guidesLink}</Link>
+            </SectionHeading>
             <InstallGuides guides={guides} close={t.guides.close} video={video} />
           </div>
         </section>
@@ -245,10 +236,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <div className="py-8 md:max-w-md md:bg-ink/90 md:p-8">
               <h2 id="apply" className="text-3xl md:text-4xl">{t.installBanner.title}</h2>
               <p className="mt-3 text-white/80">{t.installBanner.text}</p>
-              <a href={installVideo} target="_blank" rel="noopener noreferrer" className="btn mt-5">
-                {t.installBanner.cta}
-                <span className="sr-only"> ({t.media.newTab})</span>
-              </a>
+              <Link href={localePath(lang, "/installation")} className="btn mt-5">{t.installBanner.cta}</Link>
             </div>
           </div>
         </section>

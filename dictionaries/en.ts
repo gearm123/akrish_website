@@ -379,6 +379,39 @@ export const en: Dictionary = {
     description: "Search AKRISH decals and sets by name, design code, brand or model: off-road vehicles, ATVs, motorcycles, jet skis, scooters and more.",
   },
   notFound: { title: "Page not found", text: "The address you asked for does not exist.", back: "Back to home", search: "Search" },
+  support: {
+    menu: "Support",
+    contact: {
+      title: "Contact us",
+      description: "Contact AKRISH by phone or WhatsApp, or visit the shop at 46 Lahav St, Karmiel. Find the map link and our Facebook and TikTok pages here.",
+      whatsapp: "WhatsApp",
+      map: "Open in maps",
+    },
+    installation: {
+      title: "Installation",
+      description: "AKRISH decal installation guides: preparing the surface, wet application, heating corners, removing old decals and care after fitting, with a video.",
+    },
+    faq: {
+      title: "Questions and answers",
+      description: "Answers about ordering, fitment, installation and warranty, supply and shipping, and cancelling an AKRISH decal set, with the full order terms.",
+      groups: { ordering: "Ordering", fitting: "Fitting your vehicle", installation: "Installation and warranty", shipping: "Supply, shipping and pickup", cancellation: "Cancellation" },
+      terms: "Read the order terms",
+    },
+    custom: {
+      title: "Custom design",
+      description: "How a custom AKRISH design works: send photos of your vehicle and an idea, get a sketch, approve it, and the set is printed in Israel. See samples.",
+      stepsTitle: "How it works",
+      steps: [
+        { title: "Send photos and an idea", text: "At least 2 photos of the vehicle from different angles, with your idea, colours and logo." },
+        { title: "Get a sketch", text: "We draw a sketch of a decal set for your vehicle. The sketch is for illustration only." },
+        { title: "Approve it", text: "Look over the sketch and approve it." },
+        { title: "We print", text: "Your set is printed in Israel." },
+      ],
+      examples: "Samples",
+      cta: "Send it on WhatsApp",
+      message: "Hi, I would like a custom design for my vehicle",
+    },
+  },
   meta: {
     homeTitle: "Decals, installation in Karmiel and shipping | AKRISH",
     homeDescription: "Custom decal sets for off-road vehicles, ATVs, motorcycles and jet skis, printed in Israel. Installation at our shop in Karmiel, at your home, or shipping.",

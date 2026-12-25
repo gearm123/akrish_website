@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDictionary, localePath } from "@/lib/i18n";
 import { socialItems } from "@/lib/media";
+import { supportMenu } from "@/lib/support";
 import type { Lang } from "@/lib/types";
 import { getNavGroups } from "@/lib/view";
 import { CartButton } from "./CartButton";
@@ -26,6 +27,7 @@ export async function Header({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const groups = await getNavGroups(lang);
   const social = socialItems();
+  const support = supportMenu(lang);
 
   return (
     <>
@@ -34,7 +36,7 @@ export async function Header({ lang }: { lang: Lang }) {
       <div dir="ltr" className="hidden bg-panel md:block">
         <div className="wrap">
           <div className="flex h-10 items-center justify-between border-b border-line text-muted [--track:0.2em]">
-            <a href="#contact" lang={lang} className="label-caps text-xs lg:text-[0.6875rem] hover:text-paper">{t.footer.contact}</a>
+            <Link href={localePath(lang, "/contact")} lang={lang} className="label-caps text-xs lg:text-[0.6875rem] hover:text-paper">{t.footer.contact}</Link>
             <div className="flex items-center gap-4">
               {/* Only real links up here, as in the footer; the menu also shows what is still missing. */}
               <SocialLinks items={social.filter((item) => item.href)} labels={t.media} className="flex-nowrap [&_li>*]:size-8" />
@@ -49,13 +51,14 @@ export async function Header({ lang }: { lang: Lang }) {
           <DesktopNav
             groups={groups}
             labels={t.nav}
-            promo={{ title: t.custom.title, text: t.custom.text, cta: t.custom.cta, href: `${localePath(lang, "/")}#contact` }}
+            promo={{ title: t.custom.title, text: t.custom.text, cta: t.custom.cta, href: localePath(lang, "/custom-design") }}
+            support={support}
           />
           <div className="ms-auto flex items-center">
             <Link href={localePath(lang, "/search")} aria-label={t.nav.search} className="p-2">
               <Icon path={icons.search} />
             </Link>
-            <MobileMenu social={social} socialLabels={t.media} groups={groups} labels={t.nav} />
+            <MobileMenu support={support} social={social} socialLabels={t.media} groups={groups} labels={t.nav} />
             <CartButton lang={lang} labels={{ ...t.cart, onRequest: t.kit.onRequest }} name={t.nav.cart} closeLabel={t.nav.close} />
           </div>
           {/* On phones it stays at the right edge in both directions. */}

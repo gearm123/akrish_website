@@ -5,6 +5,7 @@ import { getCategories } from "@/lib/catalog";
 import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
 import { writesClosed } from "@/lib/crm";
 import { socialItems } from "@/lib/media";
+import { supportMenu } from "@/lib/support";
 import type { Lang } from "@/lib/types";
 import { FooterCategories } from "./FooterCategories";
 import { Logo } from "./Logo";
@@ -16,6 +17,7 @@ const title = "label-caps font-sans text-[0.8125rem]";
 export async function Footer({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const f = t.footer;
+  const support = supportMenu(lang);
   const categories = await getCategories();
   const link = (id: string) => {
     const category = categories.find((c) => c.id === id)!;
@@ -57,6 +59,16 @@ export async function Footer({ lang }: { lang: Lang }) {
               </dd>
             </div>
           </dl>
+          <nav aria-labelledby="footer-support" className="mt-6">
+            <h2 id="footer-support" className={title}>{support.name}</h2>
+            <ul className="mt-3 text-sm text-muted">
+              {support.links.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="inline-block py-1 max-lg:py-2.5 hover:underline">{item.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
         <nav aria-labelledby="footer-links">
           <h2 id="footer-links" className={title}>{f.links}</h2>
