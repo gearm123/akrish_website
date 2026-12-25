@@ -532,6 +532,13 @@ VEHICLES = {
             h4([(510, 562), (604, 548), (660, 728), (556, 772)]),
             [(1562, 632), (1590, 612), (1628, 622), (1646, 660), (1638, 690), (1592, 694), (1560, 680)],
         ],
+        # The amber lamps: both front indicators, the reflector and the tail's.
+        "stray": [
+            h3([(918, 186), (998, 138), (1134, 138), (1194, 198), (1142, 244), (1102, 280), (998, 280), (924, 234)]),
+            h4([(510, 562), (604, 548), (660, 728), (556, 772)]),
+            [(1562, 632), (1590, 612), (1628, 622), (1646, 660), (1638, 690), (1592, 694), (1560, 680)],
+            [(74, 398), (112, 398), (112, 450), (74, 450)],
+        ],
         # Screws.
         "lines": [(c, c, 16) for c in [*h3([(765, 14), (854, 272), (990, 526), (200, 350), (380, 916)]), *h4([(546, 528), (714, 612), (762, 788), (200, 208)])]],
         "panels": {
@@ -645,6 +652,24 @@ VEHICLES = {
                   *curve((1130, 1000), (760, 996), (420, 870), (190, 752)), (60, 745), (0, 690)]],
         # Water and sand mirrored low on the hull.
         "darken": ([[(215, 752), (330, 778), (520, 838), (760, 868), (1020, 905), (1200, 1010), (880, 1000), (600, 920), (380, 842), (250, 785)]], 0.45, 7),
+        # The black plastics, each face evened to its own tone.
+        "blacken": [
+            # Bumper: its top face, side and lower lip.
+            (j2([(280, 372), (520, 274), (960, 275), (1170, 230), (1345, 224), (1462, 310), (1255, 316), (1100, 358), (720, 368), (620, 398), (190, 378)]), 50),
+            (j2([(190, 378), (620, 398), (720, 368), (1100, 358), (1255, 316), (1465, 312), (1490, 394), (1130, 440), (780, 430), (700, 500), (300, 510), (78, 524)]), 36),
+            (j2([(700, 500), (780, 430), (1130, 440), (1490, 394), (1492, 452), (1300, 466), (800, 490), (722, 520)]), 26),
+            # The rail's top, under the paint.
+            (j1([(60, 440), (900, 456), (900, 560), (60, 500)]), 30),
+            # The grey band under the cowl.
+            (j2([(40, 66), (100, 46), (450, 2), (975, 2), (1094, 60), (1040, 100), (640, 92), (250, 62)]), 46),
+            # Cowl: the face with the name, and the one with the round badge.
+            (j3([(362, 96), (660, 44), (958, 130), (1218, 272), (800, 268), (430, 184)]), 28),
+            (j3([(872, 62), (1150, 76), (1340, 190), (1358, 266), (1220, 274), (960, 130)]), 34),
+            # Seat.
+            ([(600, 195), (680, 62), (900, -10), (1088, 30), (1070, 62), (720, 250)], 26),
+            # Hull below the rail.
+            ([(180, 726), (840, 728), (1272, 732), (1668, 690), (1608, 778), (1488, 898), (1356, 1000), (960, 984), (600, 900), (300, 816)], 20),
+        ],
         # The maker's and model's names and the round badge.
         "erase": [
             j1([(338, 520), (622, 544), (618, 636), (342, 594)]),
@@ -895,6 +920,18 @@ def prepare_infill(photo, alpha, v):
         value = cv2.GaussianBlur((shade * weight).astype(np.float32), (0, 0), sigma) / np.maximum(near, 1e-6)
         # The finer average where there is plain plastic close by, the wider one in the middle of a graphic.
         carried = value if carried is None else carried + (value - carried) * ramp(near, 0.02, 0.2)
+    if "stray" in v:
+        # The old colour wherever it is still to be seen, darkest shades included, but for the lamps'
+        # own amber, inside the outlines given.
+        stray = ((hsv[:, :, 0] <= 14) | (hsv[:, :, 0] >= 165)) & (hsv[:, :, 1] >= 70) & (hsv[:, :, 2] >= 22)
+        amber = (hsv[:, :, 0] >= 6) & (hsv[:, :, 0] <= 40) & (hsv[:, :, 2] >= 90) & (area(shape, *v["stray"]) > 0.5)
+        lamps = cv2.morphologyEx(amber.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)).astype(np.float32)
+        stray = stray.astype(np.float32) * (1 - lamps)
+        paint = paint * (1 - lamps)
+        paint = np.maximum(paint, stray * cv2.dilate((paint > 0.5).astype(np.float32), np.ones((9, 9), np.uint8)))
+        grey = cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY).astype(np.float32)[:, :, None] * 0.8
+        mask = cv2.GaussianBlur(cv2.dilate(stray, np.ones((3, 3), np.uint8)) * (1 - lamps), (0, 0), 0.8)[:, :, None]
+        photo = (photo * (1 - mask) + grey * mask + 0.5).astype(np.uint8)
     soft = cv2.GaussianBlur(np.maximum(fill, (~known).astype(np.float32)).astype(np.float32), (0, 0), 1.5)
     shade = shade * (1 - soft) + carried * soft
     shade = 1 + (shade - 1) * v.get("contrast", 1.0)
@@ -904,7 +941,35 @@ def prepare_infill(photo, alpha, v):
         floor_ = float(np.median(weak[known]))
         glint = np.clip((weak - floor_ - 0.15) / (0.85 - floor_), 0, 1) * (1 - soft)
     paint = cv2.GaussianBlur((paint * alpha).astype(np.float32), (3, 3), 0)
+    if "blacken" in v:
+        photo = blacken(photo, paint.astype(np.float32), v["blacken"])
     return photo, alpha, paint, shade.astype(np.float32), glint.astype(np.float32)
+
+
+def blacken(photo, spare, facets):
+    """
+    Dark parts that mirror the sky and leaves: they lose their tint and turn a deeper grey. In each
+    facet (outline, tone) the broad patches are then evened out to that tone, and the fine detail,
+    which draws the edges, is kept. "spare" is what is painted, and left alone.
+    """
+    shape = photo.shape[:2]
+    hsv = cv2.cvtColor(photo, cv2.COLOR_BGR2HSV).astype(np.float32)
+    light = cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    # Blue at any strength is sky, and anything dark is black plastic. Red and orange parts stay.
+    dull = np.maximum(ramp(hsv[:, :, 0], 60, 80) * (1 - ramp(hsv[:, :, 0], 170, 176)), 1 - ramp(hsv[:, :, 1], 90, 140))
+    dull = np.maximum(dull, 1 - ramp(hsv[:, :, 2], 70, 110)) * (1 - spare)
+    # Highlights and bare metal keep their brightness.
+    grey = light * (0.68 + 0.32 * ramp(light, 110, 200))
+    mask = cv2.GaussianBlur(dull, (0, 0), 0.8)[:, :, None]
+    out = photo * (1 - mask) + grey[:, :, None] * mask
+    for polygon, tone in facets:
+        inside = area(shape, polygon) * (1 - cv2.dilate(spare, np.ones((3, 3), np.uint8)))
+        near = np.maximum(cv2.GaussianBlur(inside, (0, 0), 14), 1e-4)
+        broad = cv2.GaussianBlur(light * inside, (0, 0), 14) / near
+        flat = np.clip(tone + np.clip(light - broad, -30, 45) * 0.55, 0, 255)
+        soft = cv2.GaussianBlur(inside, (0, 0), 1.2)[:, :, None] * (1 - spare)[:, :, None]
+        out = out * (1 - soft) + flat[:, :, None] * soft
+    return (out + 0.5).astype(np.uint8)
 
 
 def greenness(photo):

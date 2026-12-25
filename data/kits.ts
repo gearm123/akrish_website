@@ -222,7 +222,7 @@ const demoDesigns: DemoDesign[] = [
   { product: 24, model: "yz", designCode: "SAMPLE-045", he: "צור", en: "Flint", style: "regular", colors: ["black-red", "white-blue", "blue-yellow", "red-white"] },
   { product: 32, model: "cbr-600", designCode: "SAMPLE-046", he: "גחלת", en: "Ember", style: "regular", colors: ["black-red", "white-red", "blue-white", "black-yellow"] },
   { product: 99, model: "rzr-pro", designCode: "SAMPLE-047", he: "רכס", en: "Ridge", style: "regular", colors: ["blue-white", "black-orange", "white-red", "black-green"] },
-  { product: 43, model: "gtx-rxt", designCode: "SAMPLE-048", he: "גאות", en: "Tide", style: "regular", colors: ["black-orange", "white-red", "blue-white", "black-yellow"] },
+  { product: 44, model: "rxp", designCode: "SAMPLE-048", he: "גאות", en: "Tide", style: "regular", colors: ["black-orange", "white-red", "blue-white", "black-yellow"] },
 ];
 
 function fromDesign({ product: id, model, designCode, he, en, style, colors: versions }: DemoDesign): Draft {

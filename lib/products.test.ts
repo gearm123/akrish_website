@@ -27,8 +27,8 @@ describe.skipIf(!existsSync(source))("the customer's export", () => {
         expect(sold, String(product.id)).toEqual([]);
         continue;
       }
-      // Product 1 is its two designs; 2, 6, 22, 24, 43, 46 and 99 are also shown with a demo design, 32 with two.
-      const designs = [1, 2, 6, 22, 24, 43, 46, 99].includes(product.id) ? 2 : product.id === 32 ? 3 : 1;
+      // Product 1 is its two designs; 2, 6, 22, 24, 44, 46 and 99 are also shown with a demo design, 32 with two.
+      const designs = [1, 2, 6, 22, 24, 44, 46, 99].includes(product.id) ? 2 : product.id === 32 ? 3 : 1;
       expect(sold.length, String(product.id)).toBe(designs);
       for (const kit of sold) {
         expect(kit.price, kit.designCode).toBe(product.priceIls ?? undefined);
