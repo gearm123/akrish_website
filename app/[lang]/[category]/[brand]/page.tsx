@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
-import { formatYears, getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
+import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
@@ -73,12 +73,12 @@ export default async function BrandPage({ params }: PageProps<"/[lang]/[category
       bannerNote={own && photoNote(own, t.kit)}
       tiles={{
         title: t.listing.models,
+        moreTitle: t.listing.moreModels,
         compact: true,
         items: await Promise.all(models.map(async (m) => ({
           name: tr(m.name, lang),
           href: localePath(lang, `${path}/${m.slug}`),
           ...(await modelPicture(m.id)),
-          years: formatYears(m, t.kit.present),
           count: realKitCount(kits.filter((kit) => kit.modelIds.includes(m.id)), lang),
         }))),
       }}

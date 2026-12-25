@@ -101,6 +101,7 @@ To be replaced by the business's own photos. The live build fails while any is i
 | brand-jet-skis-kawasaki | https://www.pexels.com/photo/12702747/ | Pexels License (https://www.pexels.com/license/) |
 | kit-electric-atvs-1 | https://www.pexels.com/photo/16959272/ | Pexels License (https://www.pexels.com/license/) |
 | brand-electric-atvs-tom-ride | https://www.pexels.com/photo/12915513/ | Pexels License (https://www.pexels.com/license/) |
+| model-maverick-r | https://www.pexels.com/photo/23325251/ | Pexels License (https://www.pexels.com/license/) |
 
 ## Demo kit renders
 
@@ -196,7 +197,6 @@ Unlike the temporary images above they may stay on the live site.
 | fzr | https://commons.wikimedia.org/wiki/File:Amy_Green_Racing_Her_Yamaha_FZR_(5078596656).jpg | Yamaha Watercraft Group | CC BY 2.0, cropped |
 | fzs | https://commons.wikimedia.org/wiki/File:Yamaha_Personal_water_craft_wave_runner_fzs.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |
 | maverick-x3-4-seat | https://www.flickr.com/photos/juanelo242a/49645221518/ | RL GNZLZ | CC BY-SA 2.0, cropped |
-| maverick-r | https://www.flickr.com/photos/juanelo242a/54719524316/ | RL GNZLZ | CC BY-SA 4.0, cropped |
 | fx | https://commons.wikimedia.org/wiki/File:2020_Yamaha_FX_SVHO_WaveRunner.jpg | Yamaha Watercraft | CC BY 2.0, cropped |
 | vxr-vxs | https://www.flickr.com/photos/yamahawatercraft/4926294957/ | Yamaha Watercraft Group | CC BY 2.0, cropped |
 | ex-deluxe | https://commons.wikimedia.org/wiki/File:Yamaha_EX_beside_Sea-Doo_RXTX_300.jpg | Ehzeta | CC BY-SA 4.0, cropped |

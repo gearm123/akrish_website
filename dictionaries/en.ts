@@ -148,6 +148,7 @@ export const en: Dictionary = {
     allDescription: "All sets and products in the {name} category in one place, with filters and sorting.",
     brands: "Brands",
     models: "Models",
+    moreModels: "More models",
     kits: "Sets and products",
     requestModel: "Request a design for this model",
     request: "Request a design",

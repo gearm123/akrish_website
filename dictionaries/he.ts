@@ -146,6 +146,7 @@ export const he = {
     allDescription: "כל הסטים והמוצרים בקטגוריית {name} במקום אחד, עם סינון ומיון.",
     brands: "יצרנים",
     models: "דגמים",
+    moreModels: "דגמים נוספים",
     kits: "סטים ומוצרים",
     requestModel: "בקשו עיצוב לדגם הזה",
     request: "בקשו עיצוב",

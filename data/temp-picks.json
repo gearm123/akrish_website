@@ -95,5 +95,6 @@
   "brand-jet-skis-yamaha": {"id": 39402608},
   "brand-jet-skis-kawasaki": {"id": 12702747, "zoom": 3, "focus": [0.6, 0.66]},
   "kit-electric-atvs-1": {"id": 16959272},
-  "brand-electric-atvs-tom-ride": {"id": 12915513}
+  "brand-electric-atvs-tom-ride": {"id": 12915513},
+  "model-maverick-r": {"id": 23325251, "zoom": 1.25, "focus": [0.443, 0.548], "shows": "maverick-r"}
 }

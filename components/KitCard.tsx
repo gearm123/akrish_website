@@ -19,7 +19,7 @@ export type KitCardLabels = { colors: string; vat: string; quote: string; versio
 export function KitCard({ kit, labels, framed = false, wide = false }: { kit: KitCardData; labels: KitCardLabels; framed?: boolean; wide?: boolean }) {
   const model = framed ? kit.vehicle : (kit.vehicle ?? kit.kind);
   const [chosen, setChosen] = useState(kit.color);
-  // The other colours' pictures load once the card is pointed at or used, not with the page.
+  // The other colours' pictures load once the card is hovered, touched or focused, not with the page.
   const [wanted, setWanted] = useState(false);
   const want = () => setWanted(true);
   const color = kit.colors.find((c) => c.id === chosen);
@@ -84,6 +84,7 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
     <article
       className="relative flex h-full min-w-0 flex-col"
       onPointerEnter={(e) => e.pointerType === "mouse" && want()}
+      onTouchStart={want}
       onFocusCapture={want}
       onClickCapture={want}
     >

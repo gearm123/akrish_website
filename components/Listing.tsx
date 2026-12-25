@@ -33,7 +33,7 @@ type Props = {
   /** The words on a banner that is a vehicle photo. */
   bannerNote?: string;
   /** Large links: brands on a category page, models on a brand page. */
-  tiles?: { title: string; items: Tile[]; compact?: boolean };
+  tiles?: { title: string; moreTitle: string; items: Tile[]; compact?: boolean };
   /** The vehicle this page is about, for a design request. Set `isModel` on a model page. */
   subject: { name: string; isModel?: boolean };
   /** Unlocalized path of this page. */

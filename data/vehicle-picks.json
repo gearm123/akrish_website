@@ -252,10 +252,6 @@
   "flickr": "49645221518",
   "vehicle": [0.024, 0.099, 0.984, 0.949]
  },
- "maverick-r": {
-  "flickr": "54719524316",
-  "vehicle": [0.067, 0, 0.98, 0.983]
- },
  "fx": {
   "file": "2020 Yamaha FX SVHO WaveRunner.jpg",
   "vehicle": [0, 0.246, 0.714, 0.92]

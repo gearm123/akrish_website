@@ -43,6 +43,8 @@ const kits = {
 const kitCount = { "off-road": 7, atv: 5, "vehicle-branding": 2, "boat-mats": 2, accessories: 2 };
 for (const [type, queries] of Object.entries(kits)) for (let n = 1; n <= (kitCount[type] ?? 4); n++) add(`kit-${type}-${n}`, 800, 600, ...queries);
 add("kit-electric-atvs-1", 800, 600, "atv quad");
+// A model's own picture, for its tile and page head.
+add("model-maverick-r", 1600, 1200, "can-am maverick");
 // Page banners of the category pages.
 for (const [type, queries] of Object.entries(kits)) add(`banner-${type}`, 1920, 640, ...queries);
 // Brand tiles of the category pages, also the banners of brand and model pages.
@@ -118,7 +120,8 @@ async function save() {
   for (const [slot, pick] of Object.entries(picks)) {
     if (!slots[slot]) throw new Error(`Unknown slot ${slot}`);
     if (skip.has(slot)) continue;
-    const from = pick.id ?? `${pick.screen} ${pick.box}`;
+    // A closer crop of a photo used elsewhere counts as another picture.
+    const from = pick.id ? `${pick.id} ${pick.zoom ?? 1}` : `${pick.screen} ${pick.box}`;
     if (used.has(from)) throw new Error(`${slot} repeats the photo of ${used.get(from)}`);
     used.set(from, slot);
     // A photo of a named model also heads that model's page, so it is kept larger.

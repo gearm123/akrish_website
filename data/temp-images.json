@@ -492,5 +492,11 @@
     "src": "/images/temp/guide-5.webp",
     "source": "https://www.pexels.com/photo/10126664/",
     "licence": "Pexels License (https://www.pexels.com/license/)"
+  },
+  "model-maverick-r": {
+    "src": "/images/temp/model-maverick-r.webp",
+    "source": "https://www.pexels.com/photo/23325251/",
+    "licence": "Pexels License (https://www.pexels.com/license/)",
+    "shows": "maverick-r"
   }
 }
