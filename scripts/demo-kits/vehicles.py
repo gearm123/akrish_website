@@ -212,9 +212,11 @@ VEHICLES = {
         "repaint": True,
         # A bystander's vest behind the cage.
         "cut": [[(1553, 240), (1600, 240), (1600, 397), (1548, 397), (1558, 330)]],
-        # The corner of the front tyre that the kerb hides: its rubber from just inside, and how far in.
-        "restore": ([(1367, 1540), (1364, 1598), (1350, 1645), (1325, 1690), (1290, 1728), (1246, 1756), (1202, 1769), (1160, 1771),
-                     (1180, 1742), (1230, 1700), (1290, 1632), (1326, 1590), (1350, 1540)], (-46, -40)),
+        # The corner of the front tyre that the kerb hides. "rim": the wheel's ellipse (centre, radii,
+        # tilt). The corner is filled with the tread a "turn" further round, inside one smooth "edge"
+        # (a cubic curve), wherever it is right of the "kerb" line.
+        "tyre": {"rim": ((1250, 1428), (91, 188), 12), "turn": 62, "edge": [(1369, 1500), (1341, 1645), (1260, 1773), (1135, 1766)],
+                 "kerb": ((1362, 1530), (1180, 1790))},
         # Lettering, by outline: the whole of it ("erase"), or only its red letters ("red").
         "erase": [
             [(390, 786), (566, 806), (556, 836), (378, 812)],
@@ -308,6 +310,8 @@ VEHICLES = {
         "hue": (36, 48, 92, 102), "sat": (18, 40), "val": (16, 32),
         # The weave of the carbon look is wider than grain, and would show through the new colour.
         "smooth": 15,
+        # The colour mask is ragged in glare and shadow: its edges are snapped to the photo's.
+        "snap": True,
         # The glossy weave's deep reflections would blotch a pale colour, so the shade is eased.
         "ease": 0.65,
         # Black parts in front of the plastics, and the openings in them.
@@ -601,18 +605,63 @@ def neutralise(photo, paint, v):
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
+def round_tyre(photo, alpha, tyre):
+    """Turning about the wheel keeps the rim's lines and the tread's rows where they belong."""
+    shape = photo.shape[:2]
+    t = np.linspace(0, 1, 80)[:, None]
+    p0, p1, p2, p3 = (np.array(p, np.float32) for p in tyre["edge"])
+    curve = (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3
+    hub = np.array(tyre["rim"][0], np.float32)
+    # The corner between the hub and the curve, and everything beyond the curve.
+    corner = area(shape, [hub, *curve]) > 0.5
+    beyond = area(shape, [*curve, (curve[-1][0], shape[0]), (shape[1], shape[0]), (shape[1], curve[0][1])]) > 0.5
+    yy, xx = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float32)
+    (cx, cy), (rx, ry), tilt = tyre["rim"]
+    c, s = np.cos(np.radians(tilt)), np.sin(np.radians(tilt))
+    u = ((xx - cx) * c + (yy - cy) * s) / rx
+    w = (-(xx - cx) * s + (yy - cy) * c) / ry
+    turn = np.radians(tyre["turn"])
+    u2, w2 = u * np.cos(turn) - w * np.sin(turn), u * np.sin(turn) + w * np.cos(turn)
+    map_x = (cx + u2 * rx * c - w2 * ry * s).astype(np.float32)
+    map_y = (cy + u2 * rx * s + w2 * ry * c).astype(np.float32)
+    turned = cv2.remap(photo, map_x, map_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    (ax, ay), (bx, by) = tyre["kerb"]
+    past = (xx - (ax + (yy - ay) * (bx - ax) / (by - ay))).astype(np.float32)
+    hidden = (corner & (past > -16)).astype(np.float32)
+    # Brought to the darkness of the rubber it joins.
+    seam = corner & (past > -50) & (past <= -16)
+    gain = np.median(photo[seam], axis=0) / np.maximum(np.median(turned[hidden > 0], axis=0), 1)
+    soft = cv2.GaussianBlur(hidden, (0, 0), 4)
+    soft = np.maximum(soft, (past > -8) * hidden)[:, :, None]
+    photo = (photo * (1 - soft) + np.clip(turned * gain, 0, 255) * soft).astype(np.uint8)
+    alpha = np.maximum(alpha, area(shape, [hub, *curve]))
+    alpha[beyond & ~corner] = 0
+    return photo, alpha.astype(np.float32)
+
+
+def snap(photo, paint, holes):
+    """GrabCut, unsure only in a band along the mask's edge, then the outline is smoothed."""
+    disc = lambda size: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
+    rough = cv2.morphologyEx((paint > 0.5).astype(np.uint8), cv2.MORPH_OPEN, disc(9))
+    labels = np.where(cv2.dilate(rough, disc(25)) > 0, cv2.GC_PR_BGD, cv2.GC_BGD).astype(np.uint8)
+    labels[rough > 0] = cv2.GC_PR_FGD
+    labels[cv2.erode(rough, disc(19)) > 0] = cv2.GC_FGD
+    labels[holes > 0.5] = cv2.GC_BGD
+    cv2.setRNGSeed(1)
+    cv2.grabCut(photo, labels, None, np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_MASK)
+    found = np.isin(labels, (cv2.GC_FGD, cv2.GC_PR_FGD)).astype(np.uint8)
+    found = cv2.morphologyEx(cv2.morphologyEx(found, cv2.MORPH_OPEN, disc(5)), cv2.MORPH_CLOSE, disc(7))
+    return ramp(cv2.GaussianBlur(found.astype(np.float32), (0, 0), 2.0), 0.3, 0.7).astype(np.float32)
+
+
 def prepare(name, v):
     """The cleaned photo, what on it is painted, and how the light falls on the paint."""
     photo, alpha = load(name, v)
     shape = photo.shape[:2]
     if "keep" in v:
         alpha = alpha * area(shape, *v["keep"])
-    if "restore" in v:
-        polygon, (dx, dy) = v["restore"]
-        hidden = area(shape, polygon)[:, :, None]
-        inside = cv2.warpAffine(photo, np.float32([[1, 0, -dx], [0, 1, -dy]]), shape[::-1], borderMode=cv2.BORDER_REPLICATE)
-        photo = (photo * (1 - hidden) + inside * hidden).astype(np.uint8)
-        alpha = np.maximum(alpha, hidden[:, :, 0])
+    if "tyre" in v:
+        photo, alpha = round_tyre(photo, alpha, v["tyre"])
     if "darken" in v:
         polygons, factor = v["darken"]
         grille = cv2.GaussianBlur(area(shape, *polygons), (3, 3), 0)[:, :, None]
@@ -660,6 +709,8 @@ def prepare(name, v):
         paint = np.maximum(paint, area(shape, *v["solid"]))
     if "holes" in v:
         paint = paint * (1 - area(shape, *v["holes"]))
+    if "snap" in v:
+        paint = snap(photo, paint, area(shape, *v["holes"]))
     paint = cv2.GaussianBlur(paint * alpha, (3, 3), 0)
 
     # The paint's own colour channel carries the light; the other end of the spectrum only glints.
@@ -671,7 +722,9 @@ def prepare(name, v):
     if "smooth" in v:
         channels[:, :, weak] = cv2.medianBlur(photo[:, :, weak], v["smooth"]).astype(np.float32) / 255
     if "ease" in v:
-        shade = cv2.GaussianBlur(np.maximum(shade, 0) ** v["ease"], (0, 0), 2)
+        # Smoothed within the paint only, keeping the moulded edges.
+        eased = cv2.bilateralFilter(np.maximum(shade, 0.12).astype(np.float32) ** v["ease"], 31, 0.12, 9)
+        shade = cv2.GaussianBlur(eased, (0, 0), 1.2)
     glint = np.clip((channels[:, :, weak] - means[weak] - 0.12) / (0.95 - means[weak] - 0.12), 0, 1)
     if "neutral" in v:
         photo = neutralise(photo, paint, v)
