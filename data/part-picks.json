@@ -147,6 +147,22 @@
     188
    ]
   },
+  "maverick-x3/doors": {
+   "from": "vehicles/maverick-x3-4-seat",
+   "at": [
+    470,
+    208,
+    265
+   ]
+  },
+  "maverick-x3-4-seat/doors": {
+   "from": "vehicles/maverick-x3-4-seat",
+   "at": [
+    486,
+    194,
+    340
+   ]
+  },
   "maverick-x3-4-seat/wheel": {
    "from": "vehicles/maverick-x3-4-seat",
    "at": [

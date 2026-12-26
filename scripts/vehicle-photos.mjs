@@ -2,6 +2,7 @@
  * The vehicle photos of data/vehicle-picks.json: downloads what media-source/vehicles lacks
  * (originals never go to public/ or git), crops, and writes public/images/vehicles, data/vehicle-photos.json and their table in
  * TEMP_IMAGES.md. A pick names a Wikimedia Commons `file` or a `flickr` photo id, or is
+ * `demo` photo of media-source/demo (the one a design is drawn on, shown here without it), or is
  * `like` another pick whose photo stands in for a similar model (`similar` marks a file of its own). `vehicle` is where the vehicle is, [left, top, right, bottom]
  * as fractions of the photo. `width` narrows a photo so detailed that it would be served too heavy.
  *
@@ -67,7 +68,10 @@ async function flickr(id) {
   return { url: `https://${picture}`, title, author: name, licence: rel[2], licenceUrl: rel[1], link: url.split("?")[0] };
 }
 
+const demoCredits = JSON.parse(readFileSync(new URL("data/demo-sources.json", root), "utf8"));
+
 async function download(key, pick) {
+  if (pick.demo) return demoCredits[pick.demo];
   const meta = new URL(`${key}.json`, originals);
   if (existsSync(meta)) {
     const saved = JSON.parse(readFileSync(meta, "utf8"));
@@ -117,7 +121,8 @@ for (const [key, pick] of Object.entries(picks)) {
     const { of, ...credit } = await download(key, pick);
     void of;
     // Turned upright first, so the crop is of the picture as seen.
-    const upright = await sharp(readFileSync(new URL(`${key}.img`, originals))).rotate().toBuffer({ resolveWithObject: true });
+    const original = pick.demo ? new URL(`media-source/demo/${pick.demo}`, root) : new URL(`${key}.img`, originals);
+    const upright = await sharp(readFileSync(original)).rotate().toBuffer({ resolveWithObject: true });
     const { width, height } = upright.info;
     const area = frame(pick.vehicle ?? [0, 0, 1, 1], width, height);
     // Under 150 KB: first at a lower quality, and a very detailed photo also narrower.

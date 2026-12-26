@@ -691,6 +691,70 @@
   "cropped": true,
   "similar": true
  },
+ "spark": {
+  "src": "/images/vehicles/spark.webp",
+  "title": "Sea-Doo Spark",
+  "author": "Cjp24",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Sea-Doo_Spark.jpg",
+  "cropped": true
+ },
+ "rxp": {
+  "src": "/images/vehicles/rxp.webp",
+  "title": "Lava Red Sea-Doo 300 RXT-X",
+  "author": "Ehzeta",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Lava_Red_Sea-Doo_300_RXT-X.jpg",
+  "cropped": true,
+  "similar": true
+ },
+ "rzr-900-xp": {
+  "src": "/images/vehicles/rzr-900-xp.webp",
+  "title": "Polaris RZR XP 900",
+  "author": "Tsward318",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg",
+  "cropped": true
+ },
+ "rzr-1000-xp-turbo": {
+  "src": "/images/vehicles/rzr-1000-xp-turbo.webp",
+  "title": "Polaris RZR XP Turbo",
+  "author": "Judgefloro",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg",
+  "cropped": true
+ },
+ "r7": {
+  "src": "/images/vehicles/r7.webp",
+  "title": "Yamaha YZF-R7",
+  "author": "Alexandre Prevot",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_YZF-R7_(55048319395).jpg",
+  "cropped": true
+ },
+ "cbr-600": {
+  "src": "/images/vehicles/cbr-600.webp",
+  "title": "2006 Honda CBR600RR",
+  "author": "Rich Niewiroski Jr.",
+  "licence": "CC BY 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
+  "link": "https://commons.wikimedia.org/wiki/File:2006HondaCBR600RR-001.jpg",
+  "cropped": false
+ },
+ "yz": {
+  "src": "/images/vehicles/yz.webp",
+  "title": "Yamaha YZ450F",
+  "author": "Unknown",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "link": "https://commons.wikimedia.org/wiki/File:Yamaha_YZ450F.jpg",
+  "cropped": true
+ },
  "maverick-1000-sport-4-seat": {
   "src": "/images/vehicles/maverick-1000-sport.webp",
   "title": "Can-Am Maverick sport DPS 1000R T - Mondial de l'Automobile de Paris 2018 - 001",

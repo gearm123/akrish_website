@@ -11,7 +11,7 @@ import { KitGrid } from "@/components/KitGrid";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { VideoPopup } from "@/components/VideoPopup";
 import { demoRenders } from "@/data/demo-renders";
-import { formatYears, getKitDetails, getKits, getModels, getNeighbourKits, kitYears } from "@/lib/catalog";
+import { formatYears, getKitDetails, getKits, getModels, getNeighbourKits, kitYears, getRelatedKits, isSet } from "@/lib/catalog";
 import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
 import { versioned } from "@/lib/asset";
 import { breadcrumbList } from "@/lib/jsonld";
@@ -124,6 +124,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
     { name, path },
   ];
   const related = await getRelatedCards(kit.slug, lang);
+  const relatedSets = (await getRelatedKits(kit.slug)).some(isSet);
   const neighbours = await getNeighbourKits(kit.slug);
   // With only two designs both ways lead to the same one, so there is just "next".
   const pager = neighbours && [
@@ -323,7 +324,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
 
         {related.length > 0 && (
           <section className={section}>
-            <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.product.related}</h2>
+            <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{relatedSets ? t.product.related : t.product.relatedProducts}</h2>
             <KitGrid kits={related} labels={cardLabels(lang)} row framed={false} />
           </section>
         )}

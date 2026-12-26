@@ -228,6 +228,13 @@ Unlike the temporary images above they may stay on the live site.
 | gtx-rxt | https://commons.wikimedia.org/wiki/File:Interboot_2023,_Friedrichshafen_(P1120810).jpg | MB-one | CC BY-SA 4.0, cropped |
 | rzr-900-xp-4-seat | https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg | Tsward318 | CC BY-SA 4.0, cropped |
 | rzr-turbo-s | https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg | Judgefloro | CC0, cropped |
+| spark | https://commons.wikimedia.org/wiki/File:Sea-Doo_Spark.jpg | Cjp24 | CC BY-SA 4.0, cropped |
+| rxp | https://commons.wikimedia.org/wiki/File:Lava_Red_Sea-Doo_300_RXT-X.jpg | Ehzeta | CC BY-SA 4.0, cropped |
+| rzr-900-xp | https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg | Tsward318 | CC BY-SA 4.0, cropped |
+| rzr-1000-xp-turbo | https://commons.wikimedia.org/wiki/File:7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg | Judgefloro | CC0, cropped |
+| r7 | https://commons.wikimedia.org/wiki/File:Yamaha_YZF-R7_(55048319395).jpg | Alexandre Prevot | CC BY-SA 4.0, cropped |
+| cbr-600 | https://commons.wikimedia.org/wiki/File:2006HondaCBR600RR-001.jpg | Rich Niewiroski Jr. | CC BY 2.5 |
+| yz | https://commons.wikimedia.org/wiki/File:Yamaha_YZ450F.jpg | Unknown | Public domain, cropped |
 | maverick-1000-sport-4-seat | https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_sport_DPS_1000R_T_-_Mondial_de_l%27Automobile_de_Paris_2018_-_001.jpg | Thesupermat | CC BY-SA 4.0, cropped |
 | rzr-1000-s | https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |
 | rzr-900-s | https://commons.wikimedia.org/wiki/File:Polaris_rzr-xp_1000.JPG | Rainmaker47 | CC BY-SA 4.0, cropped |

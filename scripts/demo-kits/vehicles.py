@@ -4,8 +4,7 @@ The demo kit images of the other vehicles, drawn offline like render.py's X3:
 Needs: pip install numpy opencv-python-headless pillow
 
 One photo per vehicle (see TEMP_IMAGES.md), put on white, with one original design in four
-two-colour versions, warped onto its painted panels. Nothing else on the vehicle changes, except
-that the Raptor's warm indoor cast is taken off, and what stood around or under a vehicle (a show
+two-colour versions, warped onto its painted panels. Everything else on the vehicle is greyscale, and what stood around or under a vehicle (a show
 stand, another vehicle, water) is cut away.
 Files are named <designCode>_<body>-<accent>_full.webp, sized and placed like the X3's. A vehicle
 with "doors" has them plain black there, and a second set, ..._doors_full.webp, with artwork.
@@ -1267,7 +1266,8 @@ def render(v, parts, colours, doors=True):
         black = area(photo.shape[:2], *[v["panels"][k][0][0] for k in v["doors"]])[:, :, None]
         base = base * (1 - black) + np.array(rgb(BODIES["black"])[::-1], np.float32) / 255 * black
     flat = painted(base * (1 - cover[:, :, None]) + art * cover[:, :, None], shade, glint)
-    original = photo.astype(np.float32) / 255
+    # Whatever gets no sticker (shocks, arms, wheels, cage, lamps) is neutral, the same in every version.
+    original = cv2.cvtColor(cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR).astype(np.float32) / 255
     vehicle = original * (1 - paint[:, :, None]) + np.clip(flat, 0, 1) * paint[:, :, None]
     # The outline is pulled in a touch, so no rim of the old background shows on white.
     edge = cv2.GaussianBlur(cv2.erode(alpha, np.ones((3, 3), np.uint8)), (3, 3), 0)

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
-import { getCategories, getCategory, getKits } from "@/lib/catalog";
+import { getCategories, getCategory, getKits, isSet } from "@/lib/catalog";
 import { homeMedia } from "@/lib/home";
 import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
@@ -17,15 +17,20 @@ async function load(params: PageProps<"/[lang]/[category]/sets">["params"]) {
 
   const t = getDictionary(lang);
   const names = { name: tr(category.name, lang) };
+  const kits = await getKits({ categoryId: category.id });
+  // A category with no set in it lists "products".
+  const sets = kits.some(isSet);
+  const intro = fill(sets ? t.listing.allDescription : t.listing.allProductsDescription, names);
   return {
     lang,
     category,
     t,
     path: `/${category.slug}/sets`,
-    title: fill(t.listing.allHeading, names),
-    description: fitDescription(fill(t.listing.allDescription, names), ...t.listing.descriptionExtras),
-    intro: fill(t.listing.allDescription, names),
-    kits: await getKits({ categoryId: category.id }),
+    title: fill(sets ? t.listing.allHeading : t.listing.allProductsHeading, names),
+    crumb: sets ? t.featured.all : t.listing.allProducts,
+    description: fitDescription(intro, ...t.listing.descriptionExtras),
+    intro,
+    kits,
   };
 }
 
@@ -49,7 +54,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 }
 
 export default async function CategorySetsPage({ params, searchParams }: PageProps<"/[lang]/[category]/sets">) {
-  const { lang, category, t, path, title, intro } = await load(params);
+  const { lang, category, t, path, title, crumb, intro } = await load(params);
 
   return (
     <Listing
@@ -59,7 +64,7 @@ export default async function CategorySetsPage({ params, searchParams }: PagePro
       crumbs={[
         { name: t.home, path: "/" },
         { name: tr(category.name, lang), path: `/${category.slug}` },
-        { name: t.featured.all, path },
+        { name: crumb, path },
       ]}
       banner={homeMedia.categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
       subject={{ name: tr(category.name, lang) }}

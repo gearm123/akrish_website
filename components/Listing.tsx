@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
-import { getBrands, getColors, getKits, getModels, getStyles, modelYears, type KitFilter } from "@/lib/catalog";
+import { getBrands, getColors, getKits, getModels, getStyles, isSet, modelYears, setRank, type KitFilter } from "@/lib/catalog";
 import { hasColor } from "@/lib/variants";
 import { fill, getDictionary, kitCount, localePath, realKitCount, tr } from "@/lib/i18n";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
@@ -95,17 +95,22 @@ export async function Listing({ lang, title, description, crumbs, banner, wholeV
   const rank = (kit: Kit) => (kit.variants.length > 1 ? 0 : kit.isFeatured ? 1 : kit.type === "set" ? 2 : kit.type === "oem" ? 3 : 4);
   const popular = full ? [] : (await photosFirst(stock.filter((kit) => !kit.brandId).sort((a, b) => rank(a) - rank(b)))).slice(0, POPULAR);
   const brandWide = full ? [] : await photosFirst(stock.filter((kit) => kit.brandId));
-  const group = (kit: Kit) => (kit.variants.length ? "designs" : (kit.type ?? "item"));
+  // A list with no set in it is not headed as one.
+  const sets = stock.some(isSet);
   // No ready set for this model itself (a demo design is none): the list opens with one designed for it.
-  const noSet = Boolean(scope.modelId) && !stock.some((kit) => !kit.general && !kit.isSample && group(kit) !== "item");
+  const noSet = Boolean(scope.modelId) && !stock.some((kit) => !kit.general && !kit.isSample && isSet(kit));
   // Nothing real made for it at all: scripts/seo-check.mjs keeps such a page out of search.
   const noProduct = Boolean(scope.modelId) && !stock.some((kit) => !kit.general && !kit.isSample);
-  const opening = kits.some((kit) => group(kit) === "designs") ? "designs" : "set";
   const custom = noSet ? customSetCard({ id: scope.modelId!, name: subject.name }, scope.categoryId!, tr(inScope[0]?.name ?? { he: "" }, lang), lang) : undefined;
+  // A model's page has one grid of sets (designs, full sets, factory-match sets) and one of everything else.
+  const setKits = kits.filter(isSet);
+  // A chosen price order runs through the whole grid.
+  if (applied.sort === "newest") setKits.sort((a, b) => setRank(a) - setRank(b));
   const groups = scope.modelId
-    ? (["designs", "set", "oem", "item"] as const)
-        .map((id) => ({ id, kits: kits.filter((kit) => group(kit) === id), first: id === opening ? custom : undefined }))
-        .filter((g) => g.kits.length > 0 || g.first)
+    ? [
+        { id: "sets" as const, kits: setKits, first: custom },
+        { id: "item" as const, kits: kits.filter((kit) => !isSet(kit)), first: undefined },
+      ].filter((g) => g.kits.length > 0 || g.first)
     : [];
   const cards = (list: Kit[]) => toKitCards(list, lang, { exact: subject.isModel, color: applied.color, modelId: scope.modelId });
   // The second part of a brand page's path is its category.
@@ -227,15 +232,15 @@ export async function Listing({ lang, title, description, crumbs, banner, wholeV
                     <Pagination page={applied.page} pages={pages} href={(page) => action + queryString(applied, page)} labels={t.listing} />
                   </>
                 ) : (
-                  <p className="notch bg-panel p-6">{t.listing.noMatch}</p>
+                  <p className="notch bg-panel p-6">{sets ? t.listing.noMatch : t.listing.noProductsMatch}</p>
                 )}
               </div>
           </section>
         ) : (
           <section aria-labelledby="popular" className="border-t border-paper pt-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="popular" className="text-2xl md:text-3xl">{t.listing.popular}</h2>
-              <Link href={localePath(lang, `${categoryPath}/sets`)} className="tap label-caps border-b-2 border-paper py-1">{t.featured.all}</Link>
+              <h2 id="popular" className="text-2xl md:text-3xl">{popular.some(isSet) ? t.listing.popular : t.listing.products}</h2>
+              <Link href={localePath(lang, `${categoryPath}/sets`)} className="tap label-caps border-b-2 border-paper py-1">{sets ? t.featured.all : t.listing.allProducts}</Link>
             </div>
             <KitGrid kits={await toKitCards(popular, lang)} labels={cardLabels(lang)} row framed={false} wide />
           </section>

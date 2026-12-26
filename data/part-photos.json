@@ -95,6 +95,22 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_sport_DPS_1000R_T_-_Mondial_de_l%27Automobile_de_Paris_2018_-_001.jpg"
  },
+ "maverick-x3/doors": {
+  "src": "/images/parts/maverick-x3-doors.webp",
+  "title": "BRP Can-am Maverick X3 Max",
+  "author": "RL GNZLZ",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/juanelo242a/49645221518/"
+ },
+ "maverick-x3-4-seat/doors": {
+  "src": "/images/parts/maverick-x3-4-seat-doors.webp",
+  "title": "BRP Can-am Maverick X3 Max",
+  "author": "RL GNZLZ",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/juanelo242a/49645221518/"
+ },
  "maverick-x3-4-seat/wheel": {
   "src": "/images/parts/maverick-x3-4-seat-wheel.webp",
   "title": "BRP Can-am Maverick X3 Max",

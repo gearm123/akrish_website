@@ -155,6 +155,10 @@ export async function getNeighbourKits(slug: string): Promise<{ previous: Kit; n
   const at = list.findIndex((k) => k.id === kit.id);
   return { previous: list[(at - 1 + list.length) % list.length], next: list[(at + 1) % list.length] };
 }
+/** 0 a design, 1 a full set, 2 a factory-match set, 3 anything else. */
+export const setRank = (kit: Kit) => (kit.variants.length ? 0 : kit.type === "set" ? 1 : kit.type === "oem" ? 2 : 3);
+export const isSet = (kit: Kit) => setRank(kit) < 3;
+
 /** Other kits for the same model first, then the same vehicle type, its menu neighbours and the rest. */
 export async function getRelatedKits(slug: string, limit = 4): Promise<Kit[]> {
   const kit = (await allKits()).find((k) => k.slug === slug);

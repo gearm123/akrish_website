@@ -353,5 +353,34 @@
  },
  "wake-170": {
   "like": "gti-gtr"
+ },
+ "spark": {
+  "demo": "Sea-Doo_Spark.jpg",
+  "vehicle": [0.21, 0.4, 0.93, 0.88]
+ },
+ "rxp": {
+  "demo": "Lava_Red_Sea-Doo_300_RXT-X.jpg",
+  "vehicle": [0.06, 0.22, 0.94, 0.98],
+  "similar": true
+ },
+ "rzr-900-xp": {
+  "demo": "Polaris_RZR_XP_900.jpg",
+  "vehicle": [0.21, 0.11, 0.81, 0.9]
+ },
+ "rzr-1000-xp-turbo": {
+  "demo": "7324Polaris_RZR_XP_Turbo_ProStar_Engines_DOHC_14.jpg",
+  "vehicle": [0.19, 0, 0.89, 0.91]
+ },
+ "r7": {
+  "demo": "Yamaha_YZF-R7_(55048319395).jpg",
+  "vehicle": [0.11, 0.19, 0.71, 0.92]
+ },
+ "cbr-600": {
+  "demo": "2006HondaCBR600RR-001.jpg",
+  "vehicle": [0.1, 0.02, 0.9, 0.98]
+ },
+ "yz": {
+  "demo": "Yamaha_YZ450F.jpg",
+  "vehicle": [0.07, 0.07, 0.93, 0.96]
  }
 }

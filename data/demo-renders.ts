@@ -2,14 +2,14 @@
 /** Left, top, right and bottom of the vehicle in its 1600x1200 picture. */
 export type Frame = [number, number, number, number];
 
-const x3 = { credit: "Photo: Calreyn88, CC BY-SA 4.0, edited", tinted: true, frame: [99, 24, 1502, 1195] as Frame };
+const x3 = { credit: "Photo: Calreyn88, CC BY-SA 4.0, edited", frame: [99, 24, 1502, 1195] as Frame };
 
 /**
- * `credit` where the photo's licence asks for one (given on /photo-credits); `tinted` where wheels or cage are coloured too.
+ * `credit` where the photo's licence asks for one (given on /photo-credits).
  * `doorsAddOn` where the doors are plain until that product is added: a second picture has them drawn.
  * `frame` is where the vehicle is, so the product page can size its picture box around it.
  */
-export const demoRenders: Record<string, { credit?: string; tinted?: boolean; doorsAddOn?: number; frame: Frame }> = {
+export const demoRenders: Record<string, { credit?: string; doorsAddOn?: number; frame: Frame }> = {
   "SAMPLE-001": x3,
   "SAMPLE-002": x3,
   // Raptor: the photo is in the public domain.

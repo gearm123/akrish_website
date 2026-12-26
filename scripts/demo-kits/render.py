@@ -4,8 +4,8 @@ Needs: pip install numpy opencv-python-headless pillow
 
 One photo of a tan Maverick X3 (see TEMP_IMAGES.md), put on white, with two original
 designs, eight versions each, warped onto its body panels. A version has its own body colour,
-accent and placement. The fabric is made black, and springs, arms, wheels and cage can be
-tinted. Files are named <designCode>_<body>-<accent>_full.webp, and all share one
+accent and placement. The fabric is made black, and whatever gets no
+sticker is greyscale. Files are named <designCode>_<body>-<accent>_full.webp, and all share one
 size, angle and position.
 
 cutout.png is the vehicle's outline, made once with rembg (model birefnet-general).
@@ -98,35 +98,6 @@ fabric = np.maximum.reduce([DOOR_BAG, FAR_BAG * ramp(sat, 16, 32), roof])
 wheels = np.maximum(oval((828, 833), (150, 230)), oval((1205, 512), (65, 113)))
 paint = tan * body * (1 - np.maximum(DOOR_BAG, FAR_BAG)) * (1 - roof) * (1 - wheels) * alpha
 paint = cv2.GaussianBlur(paint, (3, 3), 0)
-
-# ---- Parts that may be tinted for illustration: they are not part of a kit. ----
-def lines(strands, width):
-    mask = np.zeros((H, W), np.uint8)
-    for strand in strands:
-        cv2.polylines(mask, [pts(strand)], False, 255, int(width * S), cv2.LINE_AA)
-    return mask.astype(np.float32) / 255
-
-
-FRONT_TYRE = area([(757, 634), (728, 670), (712, 715), (696, 744), (682, 795), (720, 900), (900, 900), (900, 600)])
-SPRING = lines([[(679, 563), (696, 557)], [(668, 592), (685, 584), (705, 576)], [(662, 626), (668, 616), (690, 606), (711, 596)],
-                [(668, 647), (675, 637), (697, 626), (719, 615)], [(675, 668), (682, 657), (706, 645), (727, 635)],
-                [(683, 688), (690, 678), (712, 666), (734, 654)], [(694, 703), (710, 691), (727, 683)]], 6.5)
-ARMS = area([(586, 630), (617, 636), (662, 664), (703, 710), (698, 723), (674, 711), (634, 686), (598, 653)],
-            [(569, 669), (592, 673), (702, 726), (697, 743), (634, 718), (568, 688)],
-            [(604, 708), (618, 709), (694, 748), (690, 762), (604, 721)],
-            [(551, 747), (688, 778), (678, 813), (536, 782)])
-SUSPENSION = np.maximum(SPRING, ARMS) * (1 - FRONT_TYRE) * (1 - paint)
-RIMS = area([(839, 892), (846, 838), (862, 786), (877, 753), (895, 731), (917, 720), (934, 728), (945, 757), (948, 795),
-             (944, 838), (935, 874), (919, 913), (899, 942), (880, 960), (864, 960), (848, 935), (840, 915)],
-            [(1229, 532), (1230, 505), (1237, 471), (1246, 456), (1255, 461), (1259, 490), (1253, 535), (1240, 573), (1231, 577), (1228, 560)])
-CAGE = area(
-    [(1002, 177), (1031, 172), (1051, 180), (986, 315), (960, 308)],  # front pillar
-    [(1036, 176), (1078, 142), (1132, 133), (1146, 143), (1118, 157), (1070, 165), (1048, 188)],  # top rail
-    [(1134, 136), (1184, 137), (1184, 162), (1168, 193), (1150, 180), (1136, 150)],  # corner plate
-    [(1140, 170), (1160, 170), (1160, 232), (1141, 232)],  # rear pillar
-    [(578, 174), (604, 184), (531, 293), (506, 283)],  # far pillar
-) * (1 - roof) * alpha
-CAGE = np.maximum(CAGE, lines([[(1185, 146), (1212, 167), (1246, 204)]], 9) * (1 - roof))
 
 light = cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
 reference = float(np.median(light[paint > 0.9]))
@@ -369,37 +340,19 @@ def blacken(vehicle):
     return vehicle * (1 - fabric[:, :, None]) + black * fabric[:, :, None]
 
 
-def tint(vehicle, mask, colour, gain):
-    """Colours a dark part, keeping its own light, shine and depth; the mud speckle is smoothed out."""
-    smooth = cv2.medianBlur((light * 255).astype(np.uint8), 7).astype(np.float32) / 255
-    middle = float(np.median(smooth[mask > 0.5]))
-    shade = (smooth / middle)[:, :, None]
-    lit = bgr(colour) * np.clip(0.12 + 0.56 * shade, 0.08, 0.98) * gain
-    shine = np.clip((smooth[:, :, None] - 0.32) * 1.2, 0, 0.8)
-    lit = lit + (1 - lit) * shine
-    soft = cv2.GaussianBlur(mask, (3, 3), 0)[:, :, None]
-    return vehicle * (1 - soft) + np.clip(lit, 0, 1) * soft
-
-
 def render(design, version):
     ridge = design["ridge"]
-    colours, placement, parts = version
+    colours, placement = version
     body_id, accent_id = colours.split("-")
     main, accent = rgb(BODIES[body_id]), rgb(ACCENTS[accent_id])
+    trim = CHALK if lum(main) < 0.5 and lum(accent) < 0.75 else INK
     art, cover = artwork(placement, ridge, main, accent, trim, f"{design['code']} {colours}")
-    original = photo.astype(np.float32) / 255
+    # Whatever gets no sticker (shocks, arms, wheels, cage) is neutral, the same in every version.
+    original = cv2.cvtColor(cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR).astype(np.float32) / 255
     # A full set wraps every painted part.
     flat = painted(bgr(main) * (1 - cover[:, :, None]) + art * cover[:, :, None])
     vehicle = original * (1 - paint[:, :, None]) + np.clip(flat, 0, 1) * paint[:, :, None]
     vehicle = blacken(vehicle)
-    # Springs and arms take the accent, or the body colour under a black accent.
-    match = accent if accent_id != "black" else main
-    if "springs" in parts:
-        vehicle = tint(vehicle, SUSPENSION, match, 1.0)
-    if "wheels" in parts:
-        vehicle = tint(vehicle, RIMS, match, 0.85)
-    if "cage" in parts:
-        vehicle = tint(vehicle, CAGE, match, 0.9)
     canvas = vehicle * alpha[:, :, None] + ground[:, :, None] * (1 - alpha[:, :, None])
     x, y, w, h = frame
     pad = max(0, -x, -y, x + w - W, y + h - H)
@@ -413,17 +366,16 @@ BODIES = {"black": "#1a1b1e", "white": "#ecece9", "sand": "#b89a6a", "gray": "#7
           "green": "#2b6b35", "red": "#b3211c", "orange": "#e2621a"}
 ACCENTS = {"red": "#d7261e", "blue": "#1e6fd9", "green": "#58c42c", "orange": "#f5701b", "yellow": "#f4c300",
            "white": "#f2f2f0", "black": "#151517"}
-SPRINGS = {"springs"}
 # Listed in the order of their thumbnails (data/kits.ts has the same colours): neighbours differ in body colour.
 DESIGNS = [
     {"code": "SAMPLE-001", "ridge": False, "versions": [
-        ("black-red", "slash", SPRINGS), ("white-blue", "front", {"springs", "cage"}), ("black-green", "low", {"springs", "wheels"}),
-        ("sand-black", "block", set()), ("gray-orange", "twin", SPRINGS), ("blue-white", "rear", SPRINGS),
-        ("green-yellow", "arrow", SPRINGS), ("red-black", "high", set())]},
+        ("black-red", "slash"), ("white-blue", "front"), ("black-green", "low"),
+        ("sand-black", "block"), ("gray-orange", "twin"), ("blue-white", "rear"),
+        ("green-yellow", "arrow"), ("red-black", "high")]},
     {"code": "SAMPLE-002", "ridge": True, "versions": [
-        ("white-blue", "low", SPRINGS), ("black-yellow", "rear", {"springs", "wheels"}), ("sand-red", "front", {"springs", "cage"}),
-        ("blue-white", "arrow", set()), ("gray-orange", "high", SPRINGS), ("green-black", "slash", set()),
-        ("white-red", "block", SPRINGS), ("black-green", "twin", SPRINGS)]},
+        ("white-blue", "low"), ("black-yellow", "rear"), ("sand-red", "front"),
+        ("blue-white", "arrow"), ("gray-orange", "high"), ("green-black", "slash"),
+        ("white-red", "block"), ("black-green", "twin")]},
 ]
 
 OUT.mkdir(parents=True, exist_ok=True)
