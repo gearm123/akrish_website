@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Faq } from "@/lib/content/types";
 import { keep } from "@/lib/keep";
+import { RichText } from "./Rich";
 
 export type LinkGroup = { title: string; links: { name: string; href: string }[] };
 
@@ -37,9 +38,7 @@ export function SeoContent({ text, faq, links = [] }: Props) {
           {text && (
             <section data-page-text className="max-w-3xl lg:max-w-none">
               {text.heading && <h2 className="mb-4 text-2xl">{keep(text.heading)}</h2>}
-              {text.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="mt-3 first:mt-0">{paragraph}</p>
-              ))}
+              <RichText text={text.paragraphs} />
             </section>
           )}
           {faq && (
@@ -48,7 +47,9 @@ export function SeoContent({ text, faq, links = [] }: Props) {
               {faq.items.map(([question, answer]) => (
                 <div key={question} className="border-b border-line py-4">
                   <h3 className="text-lg normal-case!">{keep(question)}</h3>
-                  <p className="mt-2 text-muted">{answer}</p>
+                  <div className="mt-2 text-muted">
+                    <RichText text={answer} />
+                  </div>
                 </div>
               ))}
             </section>

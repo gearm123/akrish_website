@@ -3,6 +3,7 @@
  * migrations are generated from this file (scripts/content-migration.mjs), so a later change of
  * shape needs a new migration written by hand.
  */
+import { homeSectionIds } from "../home-sections";
 import { twoTone } from "../two-tone";
 import { fillValues } from "../text-values";
 import type { Kit, Lang, Localized } from "../types";
@@ -147,6 +148,7 @@ export function toRows(content: Content): Rows {
     menu_groups: content.navGroups.map((g) => ({ id: g.id, ...texts("name", g.name), category_ids: g.categoryIds, footer_order: g.footerOrder })),
     home_sections: [
       ...content.homeTiles.map((t) => ({ kind: "tile", key: t.link, ...texts("name", t.name), ...texts("models", t.models), categories: t.categories })),
+      ...(content.homeSections ?? []).map((key) => ({ kind: "section", key })),
       ...content.recentWork.map((w) => ({ kind: "work", key: String(w.n), vehicle: w.vehicle, category_id: w.category, model_id: w.model ?? null })),
     ],
     guides: content.guides.map((g, i) => ({ id: `guide-${i + 1}`, ...texts("title", g.title), steps_he: g.steps.he, steps_en: g.steps.en, video_url: g.video?.url ?? null, video_by: g.video?.by ?? null, fitting: g.fitting })),
@@ -289,7 +291,13 @@ export function fromRows(rows: Rows): Content {
     return built;
   };
 
+  // Every row, hidden ones too: a part switched off is not one that was never listed.
+  const sections = rows.home_sections.filter((r) => r.kind === "section");
+  const listed = new Set(sections.map((r) => r.key));
+  const homeSections = [...sections.filter((r) => r.visible !== false).map((r) => s(r, "key")), ...homeSectionIds.filter((id) => !listed.has(id))];
+
   return {
+    ...(sections.length ? { homeSections } : {}),
     categories,
     brands,
     models,

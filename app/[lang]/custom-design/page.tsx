@@ -8,6 +8,7 @@ import { getKits } from "@/lib/catalog";
 import { isLang, localePath, tr } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 import { keep } from "@/lib/keep";
+import { RichText } from "@/components/Rich";
 import { siteLive } from "@/lib/seo";
 
 export function generateMetadata({ params }: PageProps<"/[lang]/custom-design">) {
@@ -40,7 +41,9 @@ export default async function CustomDesignPage({ params }: PageProps<"/[lang]/cu
             <li key={step.title} className="notch bg-panel p-6">
               <p aria-hidden="true" className="text-sm font-black tracking-widest">{`0${i + 1}`}</p>
               <h3 className="mt-2 text-xl">{keep(step.title)}</h3>
-              <p className="mt-3">{step.text}</p>
+              <div className="mt-3">
+                <RichText text={step.text} />
+              </div>
             </li>
           ))}
         </ol>

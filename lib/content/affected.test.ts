@@ -26,7 +26,7 @@ describe("affectedPaths", () => {
   });
 
   it("refreshes only the pages that show a page's own text", () => {
-    expect(changed((c) => (c.terms.he[0].title = "x"))).toEqual(["/terms"]);
+    expect(changed((c) => (c.terms.he[0].title = "x"))).toEqual(["/checkout", "/terms"]);
     expect(changed((c) => (c.categoryContent.atv.he.faq[0] = ["x", "y"]))).toEqual(["/atv", "/faq"]);
     expect(changed((c) => (c.brandText["atv/can-am"] = { he: "x", en: "y" }))).toEqual(["/atv/can-am"]);
     expect(changed((c) => (c.dictionaries.he.guides.items[0] = "x"))).toEqual([]);

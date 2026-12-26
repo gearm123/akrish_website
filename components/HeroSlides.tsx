@@ -49,7 +49,7 @@ export function HeroSlides({ slides, alt, labels }: Props) {
       {slides.map((slide, i) =>
         i === 0 || moving ? (
           <Slide
-            key={slide.type === "video" ? slide.desktop.mp4 : slide.src}
+            key={slide.type === "video" ? slide.desktop.mp4 || slide.desktop.webm : slide.src}
             slide={slide}
             source={slide.type === "video" && motion ? (motion.wide ? slide.desktop : slide.mobile) : null}
             alt={i === shown ? alt : ""}
@@ -161,8 +161,8 @@ function Slide({ slide, source, alt, first, active, moving, paused, alone }: Sli
               onPlaying={() => setPlaying(true)}
               className={`absolute inset-0 size-full object-cover ${mirror} ${playing ? "" : "opacity-0"}`}
             >
-              <source src={source.webm} type="video/webm" />
-              <source src={source.mp4} type="video/mp4" />
+              {source.webm && <source src={source.webm} type="video/webm" />}
+              {source.mp4 && <source src={source.mp4} type="video/mp4" />}
             </video>
           )}
         </>

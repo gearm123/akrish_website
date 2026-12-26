@@ -10,7 +10,7 @@ import { UndoButton } from "./UndoButton";
 
 type Options = [string, string][];
 
-export function ItemEditor({ kind, initial, categories, brands, groups, version, undo, first }: { kind: ItemKind; initial: ItemDraft; categories: Options; brands: Options; groups: Options; version: string; undo?: string; first?: Result }) {
+export function ItemEditor({ current, kind, initial, categories, brands, groups, version, undo, first }: { current?: string; kind: ItemKind; initial: ItemDraft; categories: Options; brands: Options; groups: Options; version: string; undo?: string; first?: Result }) {
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [seen, setSeen] = useState(version);
@@ -55,9 +55,9 @@ export function ItemEditor({ kind, initial, categories, brands, groups, version,
           <Section title="שיוך ושנים">
             <div className="grid gap-3 sm:grid-cols-3">
               {isNew || !saved.brandId ? (
-                <Select label="מותג" value={draft.brandId} onChange={(v) => set("brandId", v)} options={[["", "בחרו מותג"], ...brands]} error={errors.brandId} />
+                <Select label="יצרן" value={draft.brandId} onChange={(v) => set("brandId", v)} options={[["", "בחרו יצרן"], ...brands]} error={errors.brandId} />
               ) : (
-                <p className="text-sm"><b className="block">מותג</b>{brands.find(([id]) => id === draft.brandId)?.[1]}</p>
+                <p className="text-sm"><b className="block">יצרן</b>{brands.find(([id]) => id === draft.brandId)?.[1]}</p>
               )}
               {isNew ? (
                 <Select label="קטגוריה" value={draft.categoryId} onChange={(v) => set("categoryId", v)} options={[["", "בחרו קטגוריה"], ...categories]} error={errors.categoryId} />
@@ -77,8 +77,8 @@ export function ItemEditor({ kind, initial, categories, brands, groups, version,
             </div>
           </Section>
         )}
-        <Section title="תמונה" about={kind === "categories" ? "מופיעה בדף הבית ובראש דף הקטגוריה." : kind === "brands" ? "מופיעה בריבוע של המותג בדפי הקטגוריה." : "מופיעה בריבוע של הדגם ובראש דף הדגם."}>
-          <Pictures single label="העלאת תמונה" value={draft.picture ? [draft.picture] : []} onChange={(list) => set("picture", list[0] ?? "")} />
+        <Section title="תמונה" about={kind === "categories" ? "מופיעה בדף הבית ובראש דף הקטגוריה." : kind === "brands" ? "מופיעה בריבוע של היצרן בדפי הקטגוריה." : "מופיעה בריבוע של הדגם ובראש דף הדגם."}>
+          <Pictures single label="העלאת תמונה" current={current} value={draft.picture ? [draft.picture] : []} onChange={(list) => set("picture", list[0] ?? "")} />
         </Section>
         {kind === "categories" && (
           <Section title="איך זה נראה בגוגל" about="אם משאירים ריק, נלקחים מהשם ומהתיאור.">

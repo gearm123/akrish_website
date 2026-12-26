@@ -12,14 +12,20 @@ const icons = {
   pages: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
   users: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 6.5M18 14.5c1.8.9 3 3 3 5.5",
   activity: "M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z",
+  front: "M4 5h16v14H4zM4 10h16M8 14h8",
+  texts: "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3",
+  settings: "M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4",
   menu: "M4 7h16M4 12h16M4 17h16",
 };
 
 /** Only screens that work. */
 const nav: { label: string; icon: keyof typeof icons; href: string }[] = [
-  { label: "בית", icon: "home", href: "/admin" },
+  { label: "ראשי", icon: "home", href: "/admin" },
   { label: "מוצרים", icon: "products", href: "/admin/products" },
   { label: "קטגוריות ודגמים", icon: "pages", href: "/admin/catalog" },
+  { label: "דף הבית", icon: "front", href: "/admin/home" },
+  { label: "עמודים וטקסטים", icon: "texts", href: "/admin/pages" },
+  { label: "הגדרות", icon: "settings", href: "/admin/settings" },
   { label: "משתמשים", icon: "users", href: "/admin/users" },
   { label: "מה קרה לאחרונה", icon: "activity", href: "/admin/activity" },
 ];

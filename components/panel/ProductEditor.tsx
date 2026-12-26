@@ -16,7 +16,7 @@ export type ProductChoices = {
   counts: Record<string, number>;
 };
 
-export function ProductEditor({ initial, choices, version, undo, first }: { initial: ProductDraft; choices: ProductChoices; version: string; undo?: string; first?: Result }) {
+export function ProductEditor({ initial, choices, version, undo, first, current }: { current?: string; initial: ProductDraft; choices: ProductChoices; version: string; undo?: string; first?: Result }) {
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [seen, setSeen] = useState(version);
@@ -73,7 +73,7 @@ export function ProductEditor({ initial, choices, version, undo, first }: { init
         </Section>
 
         <Section id="pictures" title="תמונות" about={draft.variants.length ? "תמונות נוספות בדף המוצר. התמונה של כל צבע נמצאת למטה, בצבעים." : "התמונה הראשית מופיעה ברשימות ובראש דף המוצר. אפשר לגרור כדי לשנות סדר."}>
-          <Pictures value={draft.pictures} onChange={(v) => set("pictures", v)} main={!draft.variants.length} />
+          <Pictures value={draft.pictures} onChange={(v) => set("pictures", v)} main={!draft.variants.length} current={draft.variants.length ? undefined : current} />
           {errors.pictures && <p className="text-sm font-bold text-red-800">{errors.pictures}</p>}
         </Section>
 
@@ -84,8 +84,18 @@ export function ProductEditor({ initial, choices, version, undo, first }: { init
                 <Input key={c.choice} label={c.name} value={c.price} inputMode="decimal" ltr error={errors[`choices.${i}.price`]} onChange={(price) => set("choices", draft.choices.map((x, at) => (at === i ? { ...x, price } : x)))} />
               ))}
             </div>
+          ) : draft.variants.length && draft.separatePrices ? (
+            <p className="text-sm">המחיר של כל צבע נכתב למטה, בצבעים.</p>
           ) : (
-            <div className="max-w-48">{text("price", "מחיר", { ltr: true, inputMode: "decimal" })}</div>
+            <div className="max-w-48">{text("price", "מחיר", { ltr: true, inputMode: "decimal", hint: draft.variants.length ? "לכל הצבעים" : undefined })}</div>
+          )}
+          {draft.variants.length > 0 && !draft.choices.length && (
+            <Check
+              label="מחיר שונה לכל צבע"
+              checked={draft.separatePrices}
+              // Each colour starts from the price they shared.
+              onChange={(on) => setDraft((d) => ({ ...d, separatePrices: on, price: on ? d.price : (d.variants[0]?.price ?? d.price), variants: on ? d.variants.map((v) => ({ ...v, price: v.price || d.price })) : d.variants }))}
+            />
           )}
         </Section>
 
@@ -95,9 +105,9 @@ export function ProductEditor({ initial, choices, version, undo, first }: { init
             <div key={i} className="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-3">
               <Select label="צבע" value={v.color} onChange={(color) => variant(i, { color })} options={[["", "בחרו צבע"], ...choices.colours]} error={errors[`variants.${i}.color`]} />
               <Select label="כיסוי" value={v.coverage} onChange={(coverage) => variant(i, { coverage })} options={[["", "—"], ["full", "מלא"], ["partial", "חלקי"]]} />
-              <Input label="מחיר לצבע זה" value={v.price} ltr inputMode="decimal" error={errors[`variants.${i}.price`]} onChange={(price) => variant(i, { price })} />
+              {draft.separatePrices && <Input label="מחיר לצבע זה" value={v.price} ltr inputMode="decimal" error={errors[`variants.${i}.price`]} onChange={(price) => variant(i, { price })} />}
               <div className="sm:col-span-3">
-                <Pictures single label="תמונה לצבע" value={v.image ? [v.image] : []} onChange={(list) => variant(i, { image: list[0] ?? "" })} />
+                <Pictures single label="תמונה לצבע" current={current} value={v.image ? [v.image] : []} onChange={(list) => variant(i, { image: list[0] ?? "" })} />
               </div>
               <div>
                 <button type="button" className="btn text-red-800" onClick={() => set("variants", draft.variants.filter((_, at) => at !== i))}>הסרת הצבע</button>
@@ -109,11 +119,11 @@ export function ProductEditor({ initial, choices, version, undo, first }: { init
           </div>
         </Section>
 
-        <Section title="לאילו כלים" about="קובע באילו דפי קטגוריה, מותג ודגם המוצר מופיע.">
+        <Section title="לאילו כלים" about="קובע באילו דפי קטגוריה, יצרן ודגם המוצר מופיע.">
           <div className="grid gap-3 sm:grid-cols-2">
             <Select label="קטגוריה" value={draft.categoryId} onChange={(v) => setDraft((d) => ({ ...d, categoryId: v, position: (choices.counts[v] ?? 0) + 1 }))} options={[["", "בחרו קטגוריה"], ...choices.categories]} error={errors.categoryId} />
             <Select label="סוג" value={draft.type} onChange={(v) => set("type", v)} options={choices.types} />
-            <Select label="מוצר לכל הדגמים של מותג" value={draft.brandId} onChange={(v) => set("brandId", v)} options={[["", "לא"], ...choices.brands]} error={errors.brandId} />
+            <Select label="מוצר לכל הדגמים של יצרן" value={draft.brandId} onChange={(v) => set("brandId", v)} options={[["", "לא"], ...choices.brands]} error={errors.brandId} />
             <Check label="מתאים לכל הכלים בקטגוריה" checked={draft.general} onChange={(v) => set("general", v)} />
           </div>
           <fieldset className="grid gap-2">

@@ -2,13 +2,18 @@
 import "server-only";
 import type { PoolClient } from "pg";
 import * as z from "zod";
+import { loadContent } from "../content/store";
 import type { Row } from "../content/tables";
+import { vehicleDrawing } from "../picture-kind";
+import { placeholderFor } from "../seo";
+import { brandPicture, modelPicture } from "../stock";
+import { tempImage } from "../temp";
 import { change, insert, Invalid, remove, reorder, select, update, type Part } from "./changes";
 import { adminPool } from "./db";
 import { needed, parse, picture, slugify, text, years, yearsText } from "./fields";
 import type { Actor } from "./users";
 
-export const kinds = { categories: "קטגוריה", brands: "מותג", models: "דגם" } as const;
+export const kinds = { categories: "קטגוריה", brands: "יצרן", models: "דגם" } as const;
 export type ItemKind = keyof typeof kinds;
 export const isKind = (value: string): value is ItemKind => value in kinds;
 
@@ -36,9 +41,24 @@ async function pictureKeys(client: PoolClient, kind: ItemKind, item: { id: strin
 }
 const srcOf = (data: unknown) => (typeof data === "string" ? data : ((data as { src?: string } | null)?.src ?? ""));
 
+/** What the site shows for an item without a picture of its own. */
+async function shownNow(client: PoolClient, kind: ItemKind, item: { id: string; slug: string; categoryId: string }): Promise<string> {
+  if (kind === "categories") {
+    const tile = (await select(client, "home_sections", { kind: "tile", key: item.slug })).length > 0;
+    return (tile ? (tempImage(`category-${item.slug}`) ?? placeholderFor("/images/vehicle.jpg")) : tempImage(`banner-${item.slug}`)) ?? "";
+  }
+  if (kind === "models") return (await modelPicture(item.id))?.image ?? vehicleDrawing(item.categoryId);
+  // A brand has a tile in each vehicle type it has models in: the first of them.
+  const [model] = await select(client, "models", { brand_id: item.id });
+  if (!model) return "";
+  const [category] = await select(client, "categories", { id: model.category_id as string });
+  return (await brandPicture(category.id as string, item.id, tempImage(`brand-${category.slug}-${item.slug}`))).image;
+}
+
 export type ItemRow = { id: string; name: string; note: string; categoryId: string; picture: string; visible: boolean };
 
 export async function listItems(kind: ItemKind): Promise<ItemRow[]> {
+  await loadContent();
   const client = await adminPool().connect();
   try {
     const rows = await select(client, kind);
@@ -53,7 +73,7 @@ export async function listItems(kind: ItemKind): Promise<ItemRow[]> {
         name: r.name_he as string,
         note: kind === "models" ? `${brands.get(r.brand_id) ?? ""} · ${categories.get(r.category_id) ?? ""}` : "",
         categoryId: (r.category_id as string) ?? "",
-        picture: srcOf(pictures.find((p) => p.kind === where.kind && where.keys.includes(p.key as string))?.data),
+        picture: srcOf(pictures.find((p) => p.kind === where.kind && where.keys.includes(p.key as string))?.data) || (await shownNow(client, kind, { id: r.id as string, slug: r.slug as string, categoryId: (r.category_id as string) ?? "" })),
         visible: Boolean(r.visible),
       });
     }
@@ -63,7 +83,8 @@ export async function listItems(kind: ItemKind): Promise<ItemRow[]> {
   }
 }
 
-export async function getItem(kind: ItemKind, id: string): Promise<(ItemDraft & { slug: string }) | undefined> {
+export async function getItem(kind: ItemKind, id: string): Promise<(ItemDraft & { slug: string; current?: string }) | undefined> {
+  await loadContent();
   const client = await adminPool().connect();
   try {
     const [r] = await select(client, kind, { id });
@@ -80,6 +101,7 @@ export async function getItem(kind: ItemKind, id: string): Promise<(ItemDraft & 
       alias: s("alias"), categoryId: s("category_id"), brandId: s("brand_id"), years: yearsText(r.years),
       menuGroup: (groups.find((g) => (g.category_ids as string[]).includes(id))?.id as string) ?? "",
       picture: srcOf(found[0]?.data),
+      current: srcOf(found[0]?.data) ? undefined : await shownNow(client, kind, { id, slug: s("slug"), categoryId: s("category_id") }),
       visible: Boolean(r.visible),
     };
   } finally {
@@ -129,7 +151,7 @@ export async function saveItem(actor: Actor, kind: ItemKind, input: unknown) {
       });
     } else if (kind === "brands") row.alias = d.alias || null;
     else {
-      if (!(await select(client, "brands", { id: d.brandId })).length) throw new Invalid({ brandId: "בחרו מותג" });
+      if (!(await select(client, "brands", { id: d.brandId })).length) throw new Invalid({ brandId: "בחרו יצרן" });
       if (!(await select(client, "categories", { id: d.categoryId })).length) throw new Invalid({ categoryId: "בחרו קטגוריה" });
       Object.assign(row, { brand_id: d.brandId, category_id: d.categoryId, years: years(d.years) });
     }
@@ -159,7 +181,7 @@ export async function saveList(actor: Actor, kind: ItemKind, input: unknown) {
   const lines = parse(z.array(z.object({ id: z.string().max(100), visible: z.boolean() })).min(1).max(1000), input);
   const all = lines.map((l) => l.id);
   return change(actor, async (client, log) => {
-    await log({ action: "order_changed", type: "list", id: kind, name: `רשימת ${kind === "categories" ? "הקטגוריות" : kind === "brands" ? "המותגים" : "הדגמים"}` }, [
+    await log({ action: "order_changed", type: "list", id: kind, name: `רשימת ${kind === "categories" ? "הקטגוריות" : kind === "brands" ? "היצרנים" : "הדגמים"}` }, [
       { table: kind, where: { id: all }, columns: ["sort_order", "visible"] },
     ]);
     await reorder(client, kind, all);

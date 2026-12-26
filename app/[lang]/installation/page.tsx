@@ -8,6 +8,7 @@ import { getGuides } from "@/lib/guides";
 import { isLang } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 import { keep } from "@/lib/keep";
+import { RichLine } from "@/components/Rich";
 
 export function generateMetadata({ params }: PageProps<"/[lang]/installation">) {
   return supportMetadata(params, "/installation", "installation");
@@ -63,7 +64,7 @@ export default async function InstallationPage({ params }: PageProps<"/[lang]/in
                   below={
                     <div data-shared className="p-4">
                       <ol className="list-decimal space-y-2 ps-5">
-                        {guide.steps.map((step) => <li key={step}>{step}</li>)}
+                        {guide.steps.map((step) => <li key={step}><RichLine text={step} /></li>)}
                       </ol>
                     </div>
                   }
@@ -81,7 +82,7 @@ export default async function InstallationPage({ params }: PageProps<"/[lang]/in
               {/* The home page shows the same steps. */}
               <div data-shared>
                 <ol className="mt-3 list-decimal space-y-2 ps-5">
-                  {guide.steps.map((step) => <li key={step}>{step}</li>)}
+                  {guide.steps.map((step) => <li key={step}><RichLine text={step} /></li>)}
                 </ol>
               </div>
               {guide.note && <p data-shared className="mt-3 text-sm text-muted">{guide.note}</p>}

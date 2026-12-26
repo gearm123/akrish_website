@@ -26,6 +26,8 @@ export type Content = {
   featuredProducts: number[];
   navGroups: { id: string; name: Localized; categoryIds: string[]; footerOrder: number }[];
   homeTiles: { link: string; name: Localized; models: Localized; categories: string[] }[];
+  /** The home page's parts that show, in order. Absent: all of them, in the first order. */
+  homeSections?: string[];
   recentWork: { n: number; vehicle: string; category: string; model?: string }[];
   homeMedia: { categories: Record<string, string>; work: Record<string, string>; custom: string | null; hero: HeroSlide[] };
   /** `fitting`: the kit's own instructions cover this guide. */

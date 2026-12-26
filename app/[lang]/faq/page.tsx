@@ -6,6 +6,7 @@ import { faqFor } from "@/lib/faq";
 import { isLang, localePath } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 import { keep } from "@/lib/keep";
+import { RichText } from "@/components/Rich";
 
 export function generateMetadata({ params }: PageProps<"/[lang]/faq">) {
   return supportMetadata(params, "/faq", "faq");
@@ -27,7 +28,9 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
               <div key={question} className="border-b border-line py-4">
                 <h3 className="text-lg normal-case!">{keep(question)}</h3>
                 {/* The same answers as on the category pages. */}
-                <p data-shared className="mt-2 text-muted">{answer}</p>
+                <div data-shared className="mt-2 text-muted">
+                  <RichText text={answer} />
+                </div>
               </div>
             ))}
           </section>

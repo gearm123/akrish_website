@@ -16,7 +16,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   await requireRole("admin");
   const { id } = await params;
   const isNew = id === "new";
-  const { categories, brands, models, colours, styles, materials, finishes, counts } = await options();
+  const { categories, brands, models, colours, styles, materials, finishes, counts, shownPicture } = await options();
   const choices = { categories, brands, models, colours, styles, materials, finishes, counts };
   const all = (list: [string, string][]) => list.map(([value]) => value);
   const found = isNew
@@ -28,7 +28,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const draft: ProductDraft = found ?? {
     nameHe: "", nameEn: "", descriptionHe: "", descriptionEn: "", seoTitleHe: "", seoTitleEn: "", seoDescriptionHe: "", seoDescriptionEn: "",
     categoryId: "", type: "set", style: "", brandId: "", general: false, modelIds: [], versions: "", confirmVersion: false, years: "",
-    materialIds: all(choices.materials), finishIds: all(choices.finishes), price: "", variants: [], choices: [], pictures: [], visible: true, position: 1,
+    materialIds: all(choices.materials), finishIds: all(choices.finishes), price: "", separatePrices: false, variants: [], choices: [], pictures: [], visible: true, position: 1,
   };
   const { version, undo } = isNew ? { version: "new", undo: undefined } : await lastChange("product", id);
   const saved = (await searchParams).saved !== undefined;
@@ -40,6 +40,8 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
       </PageTitle>
       <ProductEditor
         key={id}
+        // Only for a product that has no picture of its own.
+        current={found && !found.pictures.length && !found.variants.some((v) => v.image && !v.image.startsWith("/images/kit-")) ? shownPicture(id) : undefined}
         initial={draft}
         choices={{ ...choices, types: Object.entries(productTypes) }}
         version={version}

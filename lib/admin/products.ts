@@ -17,6 +17,8 @@ export type ProductDraft = {
   categoryId: string; type: string; style: string; brandId: string; general: boolean; modelIds: string[];
   versions: string; confirmVersion: boolean; years: string; materialIds: string[]; finishIds: string[];
   price: string;
+  /** A price of its own for each colour; else `price` is every colour's. */
+  separatePrices: boolean;
   variants: { color: string; coverage: string; image: string; price: string }[];
   choices: { choice: string; name: string; price: string }[];
   pictures: string[];
@@ -29,7 +31,9 @@ const real = (src: unknown) => typeof src === "string" && src !== "" && !src.sta
 
 export type ProductRow = {
   id: string; slug: string; name: string; code: string; picture: string; visible: boolean;
-  categoryId: string; brandIds: string[]; type: string; models: string; price: number | null; manyPrices: boolean; noPicture: boolean;
+  categoryId: string; brandIds: string[]; type: string; models: string; price: number | null; noPicture: boolean;
+  /** When the colours or options cost differently: from and to, without the ones priced on request. */
+  range?: number[];
 };
 
 /** `shown` gives the picture the site uses for a product that has none of its own. */
@@ -46,6 +50,9 @@ export async function listProducts(shown: (id: string) => string | undefined): P
     const own = prices.filter((r) => r.product_id === id);
     const fits = (p.model_ids as string[]).map((m) => modelById.get(m)).filter((m): m is Row => m !== undefined);
     const first = [p.flat_image, ...designs.filter((d) => d.product_id === id).map((d) => d.image), ...(p.installed_photos as string[])].find(real) as string | undefined;
+    const amounts = amountsOf(own, designs.filter((d) => d.product_id === id));
+    const priced = amounts.filter((a) => a !== undefined);
+    const same = new Set(amounts).size <= 1;
     return {
       id,
       slug: p.slug as string,
@@ -57,11 +64,19 @@ export async function listProducts(shown: (id: string) => string | undefined): P
       brandIds: [...new Set([p.brand_id as string, ...fits.map((m) => m.brand_id as string)].filter(Boolean))],
       type: (p.type as string) ?? "",
       models: p.general ? "לכל הכלים" : fits.map((m) => m.name_he as string).join(", "),
-      price: (own.find((r) => r.kind === "base")?.amount as number) ?? null,
-      manyPrices: own.some((r) => r.kind !== "base"),
+      price: same ? (priced[0] ?? null) : null,
+      range: same ? undefined : [Math.min(...priced), Math.max(...priced)],
       noPicture: !first,
     };
   });
+}
+
+/** What is paid for each way the product is sold: by colour, else by door option, else the one price. */
+function amountsOf(prices: Row[], designs: Row[]): (number | undefined)[] {
+  const amount = (kind: string, ref: string) => prices.find((p) => p.kind === kind && p.ref === ref)?.amount as number | undefined;
+  if (designs.length) return designs.map((d) => amount("variant", `${d.color_id}|${d.coverage}`));
+  const choices = prices.filter((p) => p.kind === "choice");
+  return choices.length ? choices.map((p) => p.amount as number) : [amount("base", "")];
 }
 
 /** A description keeps "450 ₪" as {price:5}, so a new price reaches it; the admin sees the number. */
@@ -107,7 +122,11 @@ export async function getDraft(id: string): Promise<ProductDraft & { slug: strin
       categoryId: s("category_id"), type: s("type"), style: s("style"), brandId: s("brand_id"), general: Boolean(p.general), modelIds: p.model_ids as string[],
       versions: ((p.versions as string[] | null) ?? []).join(", "), confirmVersion: Boolean(p.confirm_version), years: yearsText(p.years),
       materialIds: p.material_ids as string[], finishIds: p.finish_ids as string[],
-      price: amount("base", ""),
+      ...(() => {
+        const each = variants.map((v) => v.price);
+        const separate = new Set(each).size > 1;
+        return { price: variants.length && !separate ? each[0] : amount("base", ""), separatePrices: separate };
+      })(),
       variants,
       choices: choices.map((c) => ({ choice: c.choice as string, name: c.name_he as string, price: amount("choice", c.choice as string) })),
       // With colours, the main picture is the first colour's.
@@ -132,6 +151,7 @@ const schema = z.object({
   versions: text("גרסאות", 500), confirmVersion: z.boolean(), years: text("שנים", 200),
   materialIds: z.array(z.string().max(60)).max(30), finishIds: z.array(z.string().max(60)).max(30),
   price: text("מחיר", 20),
+  separatePrices: z.boolean(),
   variants: z.array(z.object({ color: z.string().min(1, "בחרו צבע").max(80), coverage: z.enum(["", "full", "partial"]), image: z.union([z.literal(""), picture]), price: text("מחיר", 20) })).max(100),
   choices: z.array(z.object({ choice: z.enum(["without", "with"]), name: z.string().max(200), price: text("מחיר", 20) })).max(2),
   pictures: z.array(picture).max(40, "עד 40 תמונות"),
@@ -166,7 +186,7 @@ export async function saveProduct(actor: Actor, input: unknown) {
     const brands = await ids(client, "SELECT id FROM brands");
     const colours = await ids(client, "SELECT id FROM colours");
     if (d.modelIds.some((m) => !models.has(m))) throw new Invalid({ modelIds: "אחד הדגמים כבר לא קיים. רעננו את הדף." });
-    if (d.brandId && !brands.has(d.brandId)) throw new Invalid({ brandId: "בחרו מותג מהרשימה" });
+    if (d.brandId && !brands.has(d.brandId)) throw new Invalid({ brandId: "בחרו יצרן מהרשימה" });
     // A two-colour version is named "<body>-<accent>".
     const known = (color: string) => colours.has(color) || [...colours].some((body) => color.startsWith(`${body}-`) && colours.has(color.slice(body.length + 1)));
     const keys = d.variants.map((v) => `${v.color}|${v.coverage}`);
@@ -182,7 +202,10 @@ export async function saveProduct(actor: Actor, input: unknown) {
 
     const choiceAmounts = d.choices.map((c, i) => ({ ...c, amount: price(c.price, `choices.${i}.price`) }));
     if (choiceAmounts.some((c) => c.amount === undefined)) throw new Invalid({ "choices.0.price": "צריך מחיר לשתי האפשרויות" });
-    const base = d.choices.length ? choiceAmounts.find((c) => c.choice === "without")?.amount : price(d.price, "price");
+    const variantAmounts = d.variants.map((v, i) => (d.separatePrices ? price(v.price, `variants.${i}.price`) : price(d.price, "price")));
+    const priced = variantAmounts.filter((a) => a !== undefined);
+    // With colours, the product's own price is the lowest of theirs.
+    const base = d.choices.length ? choiceAmounts.find((c) => c.choice === "without")?.amount : d.variants.length ? (priced.length ? Math.min(...priced) : undefined) : price(d.price, "price");
     const sold = new Map<number, number>();
     if (number && base !== undefined) sold.set(number, base);
     for (const c of old?.choices ?? []) {
@@ -217,7 +240,7 @@ export async function saveProduct(actor: Actor, input: unknown) {
     await put("base", "", base);
     for (const [i, v] of d.variants.entries()) {
       await insert(client, "designs", { product_id: id, color_id: v.color, coverage: v.coverage, image: v.image, sort_order: (i + 1) * 10 });
-      await put("variant", `${v.color}|${v.coverage}`, price(v.price, `variants.${i}.price`));
+      await put("variant", `${v.color}|${v.coverage}`, variantAmounts[i]);
     }
     for (const c of choiceAmounts) await put("choice", c.choice, c.amount);
 
@@ -239,14 +262,17 @@ export async function quickSave(actor: Actor, input: unknown) {
   let shown = true;
   for (const line of lines) {
     const done = await change(actor, async (client, log) => {
-      const { product, prices, choices } = await rowsOf(client, line.id);
+      const { product, prices, designs, choices } = await rowsOf(client, line.id);
       await log({ action: "item_saved", type: "product", id: line.id, name: product.name_he as string }, productParts(line.id));
       if (line.visible !== undefined) await update(client, "products", { id: line.id }, { visible: line.visible });
       if (line.price !== undefined) {
-        if (choices.length || prices.some((p) => p.kind !== "base")) throw new Invalid({ [line.id]: `${product.name_he}: יש כמה מחירים. שנו אותם בדף המוצר.` });
+        if (new Set(amountsOf(prices, designs)).size > 1) throw new Invalid({ [line.id]: `${product.name_he}: יש כמה מחירים. שנו אותם בדף המוצר.` });
         const amount = price(line.price, line.id);
-        await remove(client, "prices", { product_id: line.id, kind: "base" });
-        if (amount !== undefined) await insert(client, "prices", { product_id: line.id, kind: "base", ref: "", amount });
+        if (amount === undefined && choices.length) throw new Invalid({ [line.id]: `${product.name_he}: צריך מחיר לשתי האפשרויות` });
+        await remove(client, "prices", { product_id: line.id });
+        // One price everywhere it is sold by.
+        const refs = [["base", ""], ...designs.map((d) => ["variant", `${d.color_id}|${d.coverage}`]), ...choices.map((c) => ["choice", c.choice as string])];
+        if (amount !== undefined) for (const [kind, ref] of refs) await insert(client, "prices", { product_id: line.id, kind, ref, amount });
       }
     });
     shown &&= done.shown;

@@ -17,26 +17,28 @@ async function fit(file: File): Promise<Blob> {
   return new Promise((done, failed) => canvas.toBlob((blob) => (blob ? done(blob) : failed(new Error("canvas"))), "image/jpeg", 0.9));
 }
 
-async function send(file: File): Promise<string> {
+export async function send(file: File): Promise<string> {
   const body = new FormData();
-  body.set("file", new File([await fit(file)], "picture", { type: file.type }));
+  const video = file.type.startsWith("video/");
+  if (video && file.size > 5_000_000) throw new Error("הסרטון גדול מ-5MB. קצרו אותו או הקטינו את האיכות.");
+  body.set("file", new File([video ? file : await fit(file)], video ? "video" : "picture", { type: file.type }));
   const response = await fetch("/api/admin/pictures", { method: "POST", body });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.error ?? "ההעלאה לא הצליחה. נסו שוב.");
   return data.src;
 }
 
-function Thumb({ src }: { src: string }) {
+export function Thumb({ src }: { src: string }) {
   return <Image src={src} alt="" width={240} height={180} unoptimized className="aspect-[4/3] w-full rounded-lg border border-line bg-white object-contain" />;
 }
 
-function FileButton({ label, multiple, disabled, onFiles, primary }: { label: string; multiple?: boolean; disabled: boolean; onFiles: (files: File[]) => void; primary?: boolean }) {
+export function FileButton({ label, multiple, disabled, onFiles, primary, accept = "image/*" }: { accept?: string; label: string; multiple?: boolean; disabled: boolean; onFiles: (files: File[]) => void; primary?: boolean }) {
   return (
     <label className={`btn relative ${primary ? "btn-primary" : ""}`}>
       {label}
       <input
         type="file"
-        accept="image/*"
+        accept={accept}
         multiple={multiple}
         disabled={disabled}
         className="absolute inset-0 cursor-pointer opacity-0"
@@ -50,8 +52,10 @@ function FileButton({ label, multiple, disabled, onFiles, primary }: { label: st
   );
 }
 
-/** `main`: the first is the main picture. `single`: one picture only. */
-export function Pictures({ value, onChange, single, main, label = "העלאת תמונות" }: { value: string[]; onChange: (next: string[]) => void; single?: boolean; main?: boolean; label?: string }) {
+export const NOW = "זו התמונה שמופיעה עכשיו";
+
+/** `main`: the first is the main picture. `single`: one picture only. `current`: what the site shows while there is none. */
+export function Pictures({ value, onChange, single, main, current, label = "העלאת תמונות" }: { current?: string; value: string[]; onChange: (next: string[]) => void; single?: boolean; main?: boolean; label?: string }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const drag = useDrag((from, to) => onChange(moved(value, from, to)));
@@ -98,7 +102,14 @@ export function Pictures({ value, onChange, single, main, label = "העלאת ת
           ))}
         </ul>
       )}
-      {!(single && value.length) && (
+      {!value.length && current && (
+        <div className="grid w-44 gap-1">
+          <Thumb src={current} />
+          <p className="text-sm text-muted">{NOW}</p>
+          <FileButton primary label="החלפה" disabled={Boolean(busy)} onFiles={(files) => upload(files.slice(0, 1))} />
+        </div>
+      )}
+      {!(single && value.length) && !(!value.length && current) && (
         <div>
           <FileButton primary label={label} multiple={!single} disabled={Boolean(busy)} onFiles={(files) => upload(single ? files.slice(0, 1) : files)} />
         </div>

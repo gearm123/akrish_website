@@ -122,7 +122,8 @@ export async function setRole(actor: Actor, userId: string, role: unknown) {
   if (!isRole(role)) throw new AdminError("invalid");
   const user = await userById(userId);
   await keepingAnAdmin((client) => client.query("UPDATE users SET role = $2, updated_at = now() WHERE id = $1", [userId, role]));
-  await record("role_changed", { actor, target: user });
+  const names = { admin: "מנהל", supplier: "ספק" };
+  await record("role_changed", { actor, target: user, changes: [`תפקיד: ${names[user.role]} ← ${names[role]}`] });
 }
 
 export async function removeUser(actor: Actor, userId: string) {

@@ -4,11 +4,13 @@
  * our own code, never from a request.
  */
 import "server-only";
+import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import { publish } from "../content/publish";
 import { fromRows, required, tableNames, tables, type Row, type Rows, type TableName } from "../content/tables";
 import type { Action } from "./activity";
 import { adminPool } from "./db";
+import { describe, type Names } from "./diff";
 import type { Actor } from "./users";
 
 /** Rows of one table. With `columns`, only those are put back; without, the rows are replaced whole. */
@@ -80,6 +82,21 @@ async function putBack(client: PoolClient, snapshots: Snapshot[]) {
   }
 }
 
+/** Names of what a row points at, for the log. */
+async function namesOf(client: PoolClient): Promise<Names> {
+  const { rows } = await client.query(
+    `SELECT id, name_he FROM categories UNION ALL SELECT id, name_he FROM brands UNION ALL SELECT id, name_he FROM models UNION ALL SELECT id, name_he FROM colours
+     UNION ALL SELECT 'catalog:' || catalog_id, name_he FROM products WHERE catalog_id IS NOT NULL`,
+  );
+  return new Map(rows.map((r) => [r.id as string, r.name_he as string]));
+}
+
+/** What the rows of a change hold, apart from their places, which other changes move about. */
+function fingerprint(snapshots: Snapshot[]) {
+  const held = snapshots.filter((s) => !s.columns).map(({ table, rows }) => [table, rows.map((row) => ({ ...row, updated_at: undefined, sort_order: undefined }))]);
+  return createHash("sha256").update(JSON.stringify(held)).digest("hex").slice(0, 16);
+}
+
 /** Refuses what would leave nothing to show. */
 async function stillBuilds(client: PoolClient) {
   const rows = {} as Rows;
@@ -126,8 +143,10 @@ export async function change<T>(actor: Actor, run: (client: PoolClient, log: (wh
     const done = await run(client, async (what, parts) => void (entry = { what, before: await take(client, parts) }));
     await stillBuilds(client);
     const { what, before } = entry!;
-    await client.query("INSERT INTO activity_log (action, actor_id, actor_name, target_id, target_name, item_type, item_id, before) VALUES ($1, $2, $3, $4, $5, $6, $4, $7)", [
-      what.action, actor.id, actor.name, what.id, what.name.slice(0, 200), what.type, JSON.stringify(before),
+    const after = await take(client, before.map(({ table, where, columns }) => ({ table, where, columns })));
+    const lines = what.action === "item_saved" || what.action === "order_changed" ? describe(before, after, await namesOf(client)) : [];
+    await client.query("INSERT INTO activity_log (action, actor_id, actor_name, target_id, target_name, item_type, item_id, before, changes, after_hash) VALUES ($1, $2, $3, $4, $5, $6, $4, $7, $8, $9)", [
+      what.action, actor.id, actor.name, what.id, what.name.slice(0, 200), what.type, JSON.stringify(before), JSON.stringify(lines), fingerprint(after),
     ]);
     return done;
   });
@@ -138,12 +157,15 @@ export async function change<T>(actor: Actor, run: (client: PoolClient, log: (wh
 export async function undo(actor: Actor, logId: string) {
   const entry = await inTransaction(async (client) => {
     const { rows } = await client.query(
-      `SELECT a.item_type, a.item_id, a.target_name, a.before FROM activity_log a
+      `SELECT a.item_type, a.item_id, a.target_name, a.before, a.after_hash FROM activity_log a
        WHERE a.id = $1 AND a.before IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM activity_log b WHERE b.item_type = a.item_type AND b.item_id = a.item_id AND b.id > a.id)`,
       [/^\d{1,18}$/.test(logId) ? logId : 0],
     );
     if (!rows[0]) throw new Invalid({ undo: "אי אפשר לבטל: היה שינוי חדש יותר." });
+    if (rows[0].after_hash && fingerprint(await take(client, rows[0].before)) !== rows[0].after_hash) {
+      throw new Invalid({ undo: "אי אפשר לבטל: חלק מהדברים שונו אחר כך במסך אחר." });
+    }
     await putBack(client, rows[0].before);
     await stillBuilds(client);
     await client.query("INSERT INTO activity_log (action, actor_id, actor_name, target_id, target_name, item_type, item_id) VALUES ('change_undone', $1, $2, $3, $4, $5, $3)", [

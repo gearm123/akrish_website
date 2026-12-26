@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "קטגוריות ודגמים" };
 
 const tabs = [
   { kind: "categories", label: "קטגוריות", add: "הוספת קטגוריה", about: "סוגי הכלים. מופיעים בתפריט, בדף הבית ובדף לכל קטגוריה." },
-  { kind: "brands", label: "מותגים", add: "הוספת מותג", about: "יצרני הכלים. מותג מופיע בדף הקטגוריה אחרי שיש לו דגם בה." },
-  { kind: "models", label: "דגמים", add: "הוספת דגם", about: "הדגמים של כל מותג. לכל דגם דף באתר עם המוצרים שלו." },
+  { kind: "brands", label: "יצרנים", add: "הוספת יצרן", about: "יצרני הכלים. יצרן מופיע בדף הקטגוריה אחרי שיש לו דגם בה." },
+  { kind: "models", label: "דגמים", add: "הוספת דגם", about: "הדגמים של כל יצרן. לכל דגם דף באתר עם המוצרים שלו." },
 ] as const;
 
 export default async function CatalogPage({ searchParams }: PageProps<"/admin/catalog">) {

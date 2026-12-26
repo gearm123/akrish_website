@@ -1,6 +1,8 @@
 import { EditLink } from "@/components/EditLink";
 import { content, loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
+import { Fragment, type ReactNode } from "react";
+import { homeSectionIds, type HomeSection } from "@/lib/home-sections";
 import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -76,21 +78,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     }
   }
 
-  return (
-    <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@graph": [
-            { "@type": "Store", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription, telephone: phoneHref.replace("tel:", ""), logo, image: logo, areaServed: { "@type": "Country", name: lang === "he" ? "ישראל" : "Israel" }, address: { "@type": "PostalAddress", streetAddress: tr(address.street, lang), addressLocality: tr(address.city, lang), postalCode: address.postalCode, addressCountry: address.country }, ...(profiles.length ? { sameAs: profiles } : {}) },
-            { "@type": "WebSite", name: t.brand, url: absoluteUrl(lang, "/"), inLanguage: lang, publisher: { "@id": `${siteUrl}/#organization` } },
-          ],
-        }}
-      />
-
-      <Hero t={t} />
-
-      <section className={`cut-corner ${dark} pt-8 md:pt-8`} aria-labelledby="why">
+  const sections: Record<HomeSection, ReactNode> = {
+    why: (
+<section className={`cut-corner ${dark} pt-8 md:pt-8`} aria-labelledby="why">
         <div className="wrap">
           <div className="mb-8 flex items-center gap-5">
             <h2 id="why" className="label-caps font-sans">{t.why.title}</h2>
@@ -112,8 +102,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </ol>
         </div>
       </section>
-
-      <section className={`light ${section}`} aria-labelledby="types">
+    ),
+    types: (
+<section className={`light ${section}`} aria-labelledby="types">
         <div className="wrap">
           <SectionHeading id="types" eyebrow={t.eyebrows.types} title={t.shopByType} />
           <ul className="no-scrollbar flex snap-x gap-4 overflow-x-auto md:grid md:grid-cols-4 md:overflow-visible">
@@ -143,8 +134,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </ul>
         </div>
       </section>
-
-      <section id="finder" className="dark-texture bg-ink py-12 md:py-[5.75rem]" aria-labelledby="finder-title">
+    ),
+    finder: (
+<section id="finder" className="dark-texture bg-ink py-12 md:py-[5.75rem]" aria-labelledby="finder-title">
         <div className="wrap">
           <SectionHeading id="finder-title" eyebrow={t.eyebrows.finder} title={t.finder.title} />
           <div className="-mt-4 mb-6 flex flex-wrap items-baseline justify-between gap-3">
@@ -157,8 +149,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <KitFinder brands={[...finder.values()]} labels={t.finder} />
         </div>
       </section>
-
-      <div className={`grid ${preview ? "md:grid-cols-2" : ""}`}>
+    ),
+    tiles: (
+<div className={`grid ${preview ? "md:grid-cols-2" : ""}`}>
         {preview && (
           <section className={`${tile} flex-col bg-ink`} aria-labelledby="preview">
             <div className="relative min-h-60 flex-1 bg-white">
@@ -181,8 +174,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
       </div>
-
-      {tabs.length > 0 && (
+    ),
+    featured: tabs.length > 0 && (
         <section className="light py-12 md:py-10" aria-labelledby="featured">
           <div className="wrap">
             <SectionHeading id="featured" eyebrow={t.eyebrows.featured} title={t.featured.title}>
@@ -192,9 +185,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <FeaturedTabs tabs={tabs} label={t.featured.tabs} labels={cardLabels(lang)} />
           </div>
         </section>
-      )}
-
-      <div className="light">
+      ),
+    guides: (
+<div className="light">
         <section id="guides" className="pt-12 pb-10 md:pt-16" aria-labelledby="guides-title">
           <div className="wrap">
             <SectionHeading id="guides-title" eyebrow={t.eyebrows.guides} title={t.guides.title}>
@@ -203,9 +196,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <InstallGuides guides={guides} close={t.guides.close} video={video} />
           </div>
         </section>
-
-        {realInstalls.length > 0 && (
-          <section className="pb-12 md:pb-16" aria-labelledby="real">
+      </div>
+    ),
+    videos: realInstalls.length > 0 && (
+        <div className="light">
+          <section className="py-10 md:pb-16" aria-labelledby="real">
             <div className="wrap">
               <div className="border-t-2 border-paper pt-5">
                 <VideoCards
@@ -229,10 +224,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </div>
             </div>
           </section>
-        )}
-      </div>
-
-      {toEmbed(installVideo) && (
+        </div>
+      ),
+    installBanner: toEmbed(installVideo) && (
         <section className="dark-texture relative flex flex-col bg-ink md:h-[550px] md:justify-center" aria-labelledby="apply">
           <div className="relative h-64 md:absolute md:inset-0 md:h-auto">
             {bannerPhoto && <Image src={bannerPhoto} alt="" fill sizes="100vw" className="object-cover" />}
@@ -245,9 +239,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
         </section>
-      )}
-
-      <section className="dark-texture flex bg-ink py-6 md:h-[125px] md:py-0" aria-labelledby="no-model">
+      ),
+    noModel: (
+<section className="dark-texture flex bg-ink py-6 md:h-[125px] md:py-0" aria-labelledby="no-model">
         <div className="wrap flex flex-wrap items-center justify-between gap-4">
           <h2 id="no-model" className="text-2xl md:text-3xl">{t.noModel}</h2>
           <a data-wa-avoid href={social.whatsapp} target="_blank" rel="noopener noreferrer" className="btn">
@@ -256,6 +250,25 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </a>
         </div>
       </section>
+    ),
+  };
+
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Store", "@id": `${siteUrl}/#organization`, name: t.brand, url: siteUrl, description: t.meta.homeDescription, telephone: phoneHref.replace("tel:", ""), logo, image: logo, areaServed: { "@type": "Country", name: lang === "he" ? "ישראל" : "Israel" }, address: { "@type": "PostalAddress", streetAddress: tr(address.street, lang), addressLocality: tr(address.city, lang), postalCode: address.postalCode, addressCountry: address.country }, ...(profiles.length ? { sameAs: profiles } : {}) },
+            { "@type": "WebSite", name: t.brand, url: absoluteUrl(lang, "/"), inLanguage: lang, publisher: { "@id": `${siteUrl}/#organization` } },
+          ],
+        }}
+      />
+
+      <Hero t={t} />
+      {(content().homeSections ?? homeSectionIds).map((id) => (
+        <Fragment key={id}>{sections[id as HomeSection]}</Fragment>
+      ))}
     </>
   );
 }

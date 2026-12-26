@@ -4,6 +4,7 @@ import { getKits } from "../catalog";
 import { twoToneColors } from "../content/tables";
 import { loadContent } from "../content/store";
 import { kitPicture } from "../pictures";
+import { kitPhoto } from "../stock";
 import { adminPool } from "./db";
 
 type Options = [string, string][];
@@ -15,7 +16,8 @@ export async function options() {
     adminPool().query("SELECT category_id, count(*)::int AS n FROM products GROUP BY category_id"),
   ]);
   await loadContent();
-  const kits = new Map((await getKits()).map((kit) => [kit.id, kit]));
+  // What the product cards show now: a temporary photo, the product's own, or the stand-in.
+  const shown = new Map(await Promise.all((await getKits()).map(async (kit) => [kit.id, (await kitPhoto(kit))?.src ?? kitPicture(kit)] as const)));
   const named = (list: { id: string; name_he: string }[]): Options => list.map((r) => [r.id, r.name_he]);
   const brandName = new Map(brands.map((b) => [b.id, b.name_he]));
   const all = colours.map((c) => ({ id: c.id, name: { he: c.name_he, en: c.name_en ?? c.name_he }, hex: c.hex, bodyOnly: c.body_only }));
@@ -31,6 +33,6 @@ export async function options() {
     groups: named(groups),
     counts: Object.fromEntries(counts.rows.map((r) => [r.category_id, r.n])) as Record<string, number>,
     /** The picture the site shows for a product without one of its own. */
-    shownPicture: (id: string) => (kits.has(id) ? kitPicture(kits.get(id)!) : undefined),
+    shownPicture: (id: string) => shown.get(id),
   };
 }

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { Invalid, undo } from "@/lib/admin/changes";
 import { saveItem, saveList, type ItemKind } from "@/lib/admin/items";
 import { deleteProduct, duplicateProduct, quickSave, saveProduct } from "@/lib/admin/products";
+import { isScreen } from "@/lib/admin/screen-types";
+import { saveScreen } from "@/lib/admin/screens";
 import { requireRole } from "@/lib/admin/session";
 import type { Actor } from "@/lib/admin/users";
 
@@ -60,6 +62,13 @@ export async function saveItemAction(kind: ItemKind, draft: unknown) {
 
 export async function saveListAction(kind: ItemKind, lines: unknown) {
   return asAdmin(async (admin) => saved((await saveList(admin, kind, lines)).shown, "/"));
+}
+
+export async function saveScreenAction(id: string, input: unknown) {
+  return asAdmin(async (admin) => {
+    if (!isScreen(id)) throw new Invalid({ form: "מסך לא מוכר" });
+    return saved((await saveScreen(admin, id, input)).shown, "/");
+  });
 }
 
 export async function undoAction(logId: string) {

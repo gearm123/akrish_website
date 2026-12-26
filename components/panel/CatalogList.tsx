@@ -12,6 +12,7 @@ export function CatalogList({ kind, items, categories }: { kind: ItemKind; items
   const [list, setList] = useState(items);
   const [saved, setSaved] = useState(items);
   const [category, setCategory] = useState("");
+  const [filters, setFilters] = useState(false);
   const [result, setResult] = useState<Result>();
   const [busy, start] = useTransition();
   if (items !== saved) {
@@ -35,7 +36,10 @@ export function CatalogList({ kind, items, categories }: { kind: ItemKind; items
     <>
       {kind === "models" && (
         <div className="mb-3 max-w-64">
+          <button type="button" className="btn mb-2 sm:hidden" aria-expanded={filters} onClick={() => setFilters(!filters)}>סינון{category ? " (1)" : ""}</button>
+          <div className={filters ? "" : "hidden sm:block"}>
           <Select label="קטגוריה" value={category} onChange={setCategory} options={[["", "הכול"], ...categories]} />
+          </div>
         </div>
       )}
       <ul className="card divide-y divide-line">

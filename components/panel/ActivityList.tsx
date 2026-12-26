@@ -13,6 +13,7 @@ export function ActivityList({ entries, addresses }: { entries: Entry[]; address
             <b>{actions[e.action] ?? e.action}</b>
             {e.actorName && <> · {e.actorName}</>}
             {e.targetName && e.targetName !== e.actorName && <> ← <bdi>{e.targetName}</bdi></>}
+            {e.changes?.map((line) => <span key={line} className="block text-muted">{line}</span>)}
           </span>
           <span className="shrink-0 text-muted">
             {when(e.at)}

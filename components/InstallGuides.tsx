@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "@/components/VersionedImage";
+import { RichLine } from "./Rich";
 import { VideoPopup, type PopupVideo } from "./VideoPopup";
 
 export type Guide = { title: string; image: string; steps: string[]; note?: string; video?: PopupVideo };
@@ -49,7 +50,7 @@ export function InstallGuides({ guides, close, video }: Props) {
             below={
               <div className="p-4">
                 <ol className="list-decimal space-y-2 ps-5">
-                  {guide.steps.map((step) => <li key={step}>{step}</li>)}
+                  {guide.steps.map((step) => <li key={step}><RichLine text={step} /></li>)}
                 </ol>
                 {guide.note && <p className="mt-4 text-sm text-muted">{guide.note}</p>}
               </div>

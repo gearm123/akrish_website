@@ -15,7 +15,7 @@ const byId = (kits: Kit[]) => Object.fromEntries(kits.map((kit) => [kit.id, kit]
 const wording = (content: Content) => Object.values(content.dictionaries).map((d) => ({ ...d, guides: { ...d.guides, items: [], steps: [] } }));
 
 /** Fields that only some pages read. A change anywhere else refreshes everything. */
-const local = new Set<string>(["kits", "terms", "categoryContent", "faqPage", "categoryText", "brandText", "modelContent", "guides", "videos", "homeTiles", "recentWork", "homeMedia", "featuredProducts", "demoSources", "dictionaries"]);
+const local = new Set<string>(["kits", "terms", "categoryContent", "faqPage", "categoryText", "brandText", "modelContent", "guides", "videos", "homeTiles", "homeSections", "recentWork", "homeMedia", "featuredProducts", "demoSources", "dictionaries"]);
 
 /** Paths without the language, or "all". */
 export function affectedPaths(before: Content, after: Content): string[] | "all" {
@@ -58,12 +58,12 @@ export function affectedPaths(before: Content, after: Content): string[] | "all"
     }
   }
   if (changed.has("faqPage")) add("/faq");
-  if (changed.has("terms")) add("/terms");
+  if (changed.has("terms")) add("/terms", "/checkout");
   if (changed.has("categoryText")) differing(before.categoryText, after.categoryText).forEach(category);
   if (changed.has("brandText")) differing(before.brandText, after.brandText).forEach((key) => add(`/${key}`));
   if (changed.has("modelContent")) add("/sitemap.xml");
   if (changed.has("guides") || changed.has("videos")) add("/", "/installation");
-  if (changed.has("homeTiles") || changed.has("recentWork") || changed.has("featuredProducts")) add("/");
+  if (changed.has("homeTiles") || changed.has("homeSections") || changed.has("recentWork") || changed.has("featuredProducts")) add("/");
   if (changed.has("homeMedia")) {
     add("/");
     after.categories.forEach((c) => category(c.id));

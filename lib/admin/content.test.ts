@@ -56,7 +56,7 @@ const whole = async (id: string) =>
 const draft = (over: Partial<ProductDraft> = {}): ProductDraft => ({
   nameHe: "סט בדיקה", nameEn: "Test set", descriptionHe: "", descriptionEn: "", seoTitleHe: "", seoTitleEn: "", seoDescriptionHe: "", seoDescriptionEn: "",
   categoryId: "off-road", type: "set", style: "", brandId: "", general: true, modelIds: [], versions: "", confirmVersion: false, years: "",
-  materialIds: [], finishIds: [], price: "700", variants: [], choices: [], pictures: [], visible: true, position: 1, ...over,
+  materialIds: [], finishIds: [], price: "700", separatePrices: false, variants: [], choices: [], pictures: [], visible: true, position: 1, ...over,
 });
 
 describe("a product", () => {
@@ -106,7 +106,7 @@ describe("a product", () => {
 
   it("takes colours, each with its price and picture", async () => {
     const variants = [{ color: "black-red", coverage: "full", image: "/media/0123456789abcdef0123.webp", price: "900" }];
-    const done = await saveProductAction(draft({ id, variants, pictures: ["/images/demo/x.webp"] }));
+    const done = await saveProductAction(draft({ id, variants, separatePrices: true, pictures: ["/images/demo/x.webp"] }));
     expect(done.ok, done.message).toBe(true);
     const kit = (await site()).kits.find((k) => k.id === id)!;
     expect(kit.variants).toEqual([{ color: "black-red", coverage: "full", image: variants[0].image, price: 900 }]);

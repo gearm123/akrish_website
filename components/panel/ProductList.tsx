@@ -20,6 +20,8 @@ export function ProductList({ products, categories, brands, types, show: firstSh
   const [show, setShow] = useState(firstShow);
   const [shown, setShown] = useState(PAGE);
   const [changes, setChanges] = useState<Record<string, Change>>({});
+  // On a phone only the search is open; a task that came with a filter shows it.
+  const [filters, setFilters] = useState(Boolean(firstShow));
   const [result, setResult] = useState<Result>();
   const [busy, start] = useTransition();
   const dirty = Object.keys(changes).length > 0;
@@ -36,6 +38,8 @@ export function ProductList({ products, categories, brands, types, show: firstSh
       (!show || (show === "visible" ? p.visible : show === "hidden" ? !p.visible : show === "nopicture" ? p.noPicture : p.price === null))
     );
   });
+
+  const chosen = [category, brand, type !== "all", show].filter(Boolean).length;
 
   /** A value put back as it was is no change. */
   function set(p: ProductRow, next: Change) {
@@ -60,10 +64,15 @@ export function ProductList({ products, categories, brands, types, show: firstSh
           חיפוש
           <input type="search" className="field font-normal" value={search} placeholder="שם, דגם או קוד" onChange={(e) => (setSearch(e.target.value), setShown(PAGE))} />
         </label>
+        <button type="button" className="btn sm:hidden" aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}>
+          סינון{chosen ? ` (${chosen})` : ""}
+        </button>
+        <div id="filters" className={`${filters ? "grid gap-2" : "hidden"} sm:contents`}>
         <Select label="קטגוריה" value={category} onChange={setCategory} options={[["", "הכול"], ...categories]} />
-        <Select label="מותג" value={brand} onChange={setBrand} options={[["", "הכול"], ...brands]} />
+        <Select label="יצרן" value={brand} onChange={setBrand} options={[["", "הכול"], ...brands]} />
         <Select label="סוג" value={type} onChange={setType} options={[["all", "הכול"], ...types]} />
         <Select label="להציג" value={show} onChange={setShow} options={shows} />
+        </div>
       </div>
       <p className="mb-2 text-sm text-muted">{found.length === 1 ? "מוצר אחד" : `${found.length} מוצרים`}</p>
       <ul className="card divide-y divide-line">
@@ -84,8 +93,10 @@ export function ProductList({ products, categories, brands, types, show: firstSh
                 <p className="text-xs break-words text-muted">{p.models}</p>
               </div>
               <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
-                {p.manyPrices ? (
-                  <Link href={href} className="text-sm underline">כמה מחירים</Link>
+                {p.range ? (
+                  <Link href={href} className="text-sm font-bold underline">
+                    <bdi dir="ltr">{p.range[0] === p.range[1] ? "כמה מחירים" : `${p.range.map((n) => n.toLocaleString("en-US")).join("-")} ₪`}</bdi>
+                  </Link>
                 ) : (
                   <label className="flex items-center gap-1 text-sm">
                     ₪

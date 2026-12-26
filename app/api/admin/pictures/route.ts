@@ -1,4 +1,4 @@
-/** One picture per request, from an admin on this site. */
+/** One picture or short video per request, from an admin on this site. */
 import { viewer } from "@/lib/admin/session";
 import { shrink } from "@/lib/admin/picture";
 import { saveMedia } from "@/lib/media-store";
@@ -13,6 +13,13 @@ export async function POST(request: Request) {
   const file = (await request.formData().catch(() => null))?.get("file");
   if (!(file instanceof File) || !file.size) return reply(400, { error: "לא נבחרה תמונה." });
   if (file.size > MAX_UPLOAD) return reply(413, { error: "התמונה גדולה מדי. נסו תמונה אחרת." });
+  if (file.type.startsWith("video/")) {
+    const video = Buffer.from(await file.arrayBuffer());
+    // By its first bytes, not by the name it came with.
+    const kind = video.subarray(4, 8).toString() === "ftyp" ? "mp4" : video.readUInt32BE(0) === 0x1a45dfa3 ? "webm" : undefined;
+    if (!kind) return reply(400, { error: "אפשר להעלות רק סרטון MP4 או WebM." });
+    return reply(200, { src: await saveMedia(video, kind) });
+  }
   let small: Buffer;
   try {
     small = await shrink(Buffer.from(await file.arrayBuffer()));

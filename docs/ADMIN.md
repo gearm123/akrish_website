@@ -39,6 +39,20 @@ log in.
 - An admin who is logged in sees "עריכה" buttons on the public site (`components/EditLink.tsx`), shown
   by a marker cookie in the browser; pages are the same for everyone.
 
+## The other screens
+`/admin/home` (the home page), `/admin/pages` (guides, questions, custom design, order terms, the texts
+of the vehicle pages, and every other wording, by search) and `/admin/settings` (contact details, social
+links, announcement, menu order, Google's text).
+
+- A screen is fields and lists defined in `lib/admin/screens/`; one editor and one save action serve all,
+  through `changes.ts` as above. Only what a screen shows can be written by it.
+- Formatted text is bold, lists and links, stored as markup (`lib/rich.ts`), never as HTML.
+- A new phone or address on the settings screen also replaces the old one inside texts.
+- The top of the home page takes a picture, or an MP4/WebM up to 5MB.
+- Not editable here: photo credits, the pictures with text used when a page is shared
+  (`npm run og-images`), the photos on the guide cards, the word "Israel" in the English address, and
+  the chat bot's answers.
+
 ## Rules
 - No sign-up. An admin adds a user with a username and a password, and can change any password.
 - Blocking a user, or a new password, ends all their sessions. A session lasts 14 days.

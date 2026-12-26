@@ -6,7 +6,9 @@ import { join } from "node:path";
 import { getStore } from "@netlify/blobs";
 
 const folder = () => join(process.cwd(), ".content", "media");
-export const mediaName = /^[0-9a-f]{20}\.webp$/;
+export const mediaName = /^[0-9a-f]{20}\.(webp|mp4|webm)$/;
+export const mediaTypes = { webp: "image/webp", mp4: "video/mp4", webm: "video/webm" } as const;
+export type MediaKind = keyof typeof mediaTypes;
 
 function blobs() {
   try {
@@ -18,8 +20,8 @@ function blobs() {
 }
 
 /** The address it is shown at. */
-export async function saveMedia(file: Buffer): Promise<string> {
-  const name = `${createHash("sha256").update(file).digest("hex").slice(0, 20)}.webp`;
+export async function saveMedia(file: Buffer, kind: MediaKind = "webp"): Promise<string> {
+  const name = `${createHash("sha256").update(file).digest("hex").slice(0, 20)}.${kind}`;
   const store = blobs();
   if (store) await store.set(name, new Blob([new Uint8Array(file)]));
   else {
