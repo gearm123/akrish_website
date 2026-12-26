@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# the two logins
+/LOGIN_DETAILS.txt
+
 # netlify
 .netlify
 

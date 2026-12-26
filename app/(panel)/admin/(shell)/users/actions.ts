@@ -1,26 +1,19 @@
 "use server";
 /** Each action checks the role itself: it can be called without the page. */
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { requireRole } from "@/lib/admin/session";
-import { AdminError, createLink, createUser, removeUser, setBlocked, setRole, type Actor, type Problem } from "@/lib/admin/users";
+import { MIN_PASSWORD } from "@/lib/admin/roles";
+import { AdminError, createUser, removeUser, setBlocked, setPassword, setRole, type Actor, type Problem } from "@/lib/admin/users";
 
-export type State = { done?: string; error?: string; link?: { name: string; url: string } };
+export type State = { done?: string; error?: string };
 
 const problems: Record<Problem, string> = {
-  invalid: "בדקו את השם וכתובת הדוא״ל.",
-  taken: "כבר יש משתמש עם כתובת הדוא״ל הזו.",
+  invalid: "בדקו את השם ואת שם המשתמש (3 עד 30 אותיות באנגלית, ספרות, נקודה או קו תחתון).",
+  password: `הסיסמה חייבת להיות באורך ${MIN_PASSWORD} תווים לפחות.`,
+  taken: "שם המשתמש תפוס.",
   missing: "המשתמש לא נמצא.",
-  blocked: "המשתמש חסום. הסירו את החסימה לפני יצירת קישור.",
   "last-admin": "זהו המנהל הפעיל האחרון: אי אפשר לחסום, להסיר או להפוך אותו לספק.",
 };
-
-async function linkFor(admin: Actor, userId: string) {
-  const { name, path } = await createLink(admin, userId);
-  const asked = await headers();
-  const host = asked.get("x-forwarded-host") ?? asked.get("host");
-  return { name, url: `${asked.get("x-forwarded-proto") ?? "http"}://${host}${path}` };
-}
 
 async function asAdmin(run: (admin: Actor) => Promise<State>): Promise<State> {
   const admin = await requireRole("admin");
@@ -39,13 +32,16 @@ const id = (form: FormData) => String(form.get("id") ?? "");
 
 export async function addUser(_: State, form: FormData) {
   return asAdmin(async (admin) => {
-    const userId = await createUser(admin, { name: form.get("name"), email: form.get("email"), role: form.get("role") });
-    return { done: "המשתמש נוסף.", link: await linkFor(admin, userId) };
+    await createUser(admin, { name: form.get("name"), username: form.get("username"), password: form.get("password"), role: form.get("role") });
+    return { done: "המשתמש נוסף." };
   });
 }
 
-export async function makeLink(_: State, form: FormData) {
-  return asAdmin(async (admin) => ({ link: await linkFor(admin, id(form)) }));
+export async function changePassword(_: State, form: FormData) {
+  return asAdmin(async (admin) => {
+    await setPassword(admin, id(form), form.get("password"));
+    return { done: "הסיסמה שונתה." };
+  });
 }
 
 export async function changeBlock(_: State, form: FormData) {

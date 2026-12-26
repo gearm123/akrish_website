@@ -12,7 +12,7 @@ vi.mock("next/headers", () => ({ headers: async () => request.headers }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 
-import { addUser, changeBlock, changeRole, deleteUser, makeLink } from "@/app/(panel)/admin/(shell)/users/actions";
+import { addUser, changeBlock, changePassword, changeRole, deleteUser } from "@/app/(panel)/admin/(shell)/users/actions";
 import AdminLayout from "@/app/(panel)/admin/(shell)/layout";
 import ActivityPage from "@/app/(panel)/admin/(shell)/activity/page";
 import AdminHome from "@/app/(panel)/admin/(shell)/page";
@@ -24,10 +24,11 @@ import { activity } from "./activity";
 import { getAuth } from "./auth";
 import { adminPool } from "./db";
 import { viewer } from "./session";
-import { createLink, createUser, linkOwner, listUsers, removeUser, setBlocked, setRole } from "./users";
+import { createUser, listUsers, removeUser, setBlocked, setRole } from "./users";
 
 const SITE = "http://localhost:3000";
-const CODE = "setup-code-for-tests-only";
+const ADMIN_PASSWORD = "admin-test-pass";
+const SUPPLIER_PASSWORD = "supplier-test-pass";
 const PASSWORD = "correct horse battery";
 /**
  * The local database gives every connection the same session, so locks do nothing in it. What two
@@ -49,7 +50,7 @@ beforeAll(async () => {
     process.env.NETLIFY_DB_URL = await db.start();
     await db.applyMigrations("netlify/database/migrations");
   }
-  Object.assign(process.env, { BETTER_AUTH_SECRET: "a-secret-for-tests-only-0123456789abcdef", ADMIN_SETUP_CODE: CODE, BETTER_AUTH_URL: SITE });
+  Object.assign(process.env, { BETTER_AUTH_SECRET: "a-secret-for-tests-only-0123456789abcdef", ADMIN_PASSWORD, SUPPLIER_PASSWORD, BETTER_AUTH_URL: SITE });
   // Refused log-ins are expected here.
   vi.spyOn(console, "error").mockImplementation(() => {});
 }, 120_000);
@@ -71,22 +72,19 @@ async function call(path: string, body: unknown, { cookie = "", from = `10.0.${M
   return { status: response.status, code: data?.code as string | undefined, setCookie, cookie: setCookie.map((c) => c.split(";")[0]).join("; ") };
 }
 
-const logIn = (email: string, password = PASSWORD) => call("sign-in/email", { email, password });
+const logIn = (username: string, password = PASSWORD) => call("sign-in/username", { username, password });
 const as = (cookie: string) => (request.headers = new Headers({ cookie, host: "localhost:3000" }));
 const form = (values: Record<string, string>) => Object.entries(values).reduce((data, [k, v]) => (data.set(k, v), data), new FormData());
-const tokenOf = (path: string) => new URL(path, SITE).searchParams.get("token")!;
-const idOf = async (email: string) => (await listUsers()).find((u) => u.email === email)!.id;
+const idOf = async (username: string) => (await listUsers()).find((u) => u.username === username)!.id;
 /** Where a page or action sends whoever asks, if it does. */
 const sentTo = (promise: Promise<unknown>) => promise.then(() => undefined, (error) => String(error.digest).split(";")[2]);
 
 let boss: { id: string; name: string };
 let bossCookie = "";
 
-async function supplier(email: string, name = "Supplier") {
-  const id = await createUser(boss, { name, email, role: "supplier" });
-  const { path } = await createLink(boss, id);
-  expect((await call("reset-password", { token: tokenOf(path), newPassword: PASSWORD })).status).toBe(200);
-  return { id, cookie: (await logIn(email)).cookie };
+async function supplier(username: string, name = "Supplier") {
+  const id = await createUser(boss, { name, username, password: PASSWORD, role: "supplier" });
+  return { id, cookie: (await logIn(username)).cookie };
 }
 
 describe("the tables", () => {
@@ -96,67 +94,58 @@ describe("the tables", () => {
   });
 
   it("are not part of the published content", () => {
-    for (const table of ["users", "sessions", "accounts", "one_time_links", "rate_limits", "activity_log"]) expect(tableNames as string[]).not.toContain(table);
+    for (const table of ["users", "sessions", "accounts", "verifications", "ready_users", "rate_limits", "activity_log"]) expect(tableNames as string[]).not.toContain(table);
   });
 });
 
-describe("the first admin", () => {
-  const admin = { name: "Boss", email: "Boss@example.com", password: PASSWORD };
-
-  it("needs the setup code", async () => {
-    expect((await call("setup-admin", { ...admin, code: "a wrong code of some length" })).code).toBe("WRONG_CODE");
-    expect((await call("setup-admin", { ...admin, code: CODE, password: "short" })).code).toBe("PASSWORD_TOO_SHORT");
-    process.env.ADMIN_SETUP_CODE = "";
-    expect((await call("setup-admin", { ...admin, code: "" })).status).toBe(404);
-    process.env.ADMIN_SETUP_CODE = CODE;
+describe("the ready users", () => {
+  it("are made at the first log-in, and can log in at once", async () => {
     expect(await listUsers()).toEqual([]);
-  });
-
-  it("is made once", async () => {
-    const ask = (email: string) => call("setup-admin", { ...admin, email, code: CODE });
-    const both = REAL ? await Promise.all([ask(admin.email), ask("second@example.com")]) : [await ask(admin.email), await ask("second@example.com")];
-    expect(both.map((r) => r.status).sort()).toEqual([200, 404]);
-    expect((await listUsers()).map((u) => u.role)).toEqual(["admin"]);
-    expect((await call("setup-admin", { ...admin, email: "third@example.com", code: CODE })).status).toBe(404);
+    const tried = REAL ? await Promise.all([logIn("admin", ADMIN_PASSWORD), logIn("supplier", SUPPLIER_PASSWORD)]) : [await logIn("admin", ADMIN_PASSWORD), await logIn("supplier", SUPPLIER_PASSWORD)];
+    expect(tried.map((r) => r.status)).toEqual([200, 200]);
+    expect((await listUsers()).map((u) => [u.username, u.role]).sort()).toEqual([["admin", "admin"], ["supplier", "supplier"]]);
+    const stored = (await adminPool().query("SELECT password FROM accounts")).rows.map((r) => r.password).join();
+    expect(stored).not.toContain(ADMIN_PASSWORD);
+    await adminPool().query("DELETE FROM sessions");
   });
 });
 
 describe("logging in", () => {
   it("gives an HttpOnly cookie, and the session is in the database", async () => {
-    const [{ email, id, name }] = await listUsers();
-    const done = await logIn(email);
+    const id = await idOf("admin");
+    const { name } = (await listUsers()).find((u) => u.id === id)!;
+    const done = await logIn("Admin", ADMIN_PASSWORD);
     expect(done.status).toBe(200);
     expect(done.setCookie.join()).toMatch(/HttpOnly/i);
     expect(done.setCookie.join()).toMatch(/SameSite=Lax/i);
     boss = { id, name };
     bossCookie = done.cookie;
     expect((await adminPool().query("SELECT 1 FROM sessions WHERE user_id = $1", [id])).rowCount).toBe(1);
-    expect((await listUsers())[0].lastLoginAt).toBeInstanceOf(Date);
+    expect((await listUsers()).find((u) => u.id === id)!.lastLoginAt).toBeInstanceOf(Date);
   });
 
-  it("refuses a wrong password and an unknown address alike", async () => {
-    const [{ email }] = await listUsers();
-    const wrong = await logIn(email, "not the password");
-    const unknown = await logIn("nobody@example.com");
+  it("refuses a wrong password and an unknown username alike", async () => {
+    const wrong = await logIn("admin", "not the password");
+    const unknown = await logIn("nobody");
     expect([wrong.status, wrong.code, wrong.cookie]).toEqual([401, unknown.code, ""]);
     expect((await activity(5)).map((e) => e.action)).toContain("login_failed");
   });
 
   it("stops after five tries from one address", async () => {
     const statuses = [];
-    for (let i = 0; i < 7; i++) statuses.push((await call("sign-in/email", { email: "nobody@example.com", password: "guess guess" }, { from: "203.0.113.9" })).status);
+    for (let i = 0; i < 7; i++) statuses.push((await call("sign-in/username", { username: "nobody", password: "guess guess" }, { from: "203.0.113.9" })).status);
     expect(statuses).toEqual([401, 401, 401, 401, 401, 429, 429]);
   });
 
   it("has no sign-up and no other door into the library", async () => {
-    for (const path of ["sign-up/email", "request-password-reset", "update-user", "change-password", "change-email", "delete-user"]) {
+    for (const path of ["sign-up/email", "sign-in/email", "setup-admin", "reset-password", "request-password-reset", "update-user", "change-password", "change-email", "delete-user"]) {
       expect((await call(path, { email: "x@example.com", password: PASSWORD, name: "x" }, { cookie: bossCookie })).status, path).toBe(404);
     }
     await expect(getAuth()!.api.signUpEmail({ body: { email: "x@example.com", password: PASSWORD, name: "x" } })).rejects.toThrow();
   });
 
   it("ends with log out, on the server too", async () => {
-    const { cookie } = await logIn("boss@example.com");
+    const { cookie } = await logIn("admin", ADMIN_PASSWORD);
     as(cookie);
     expect((await viewer())?.role).toBe("admin");
     expect((await call("sign-out", {}, { cookie })).status).toBe(200);
@@ -166,60 +155,39 @@ describe("logging in", () => {
   });
 });
 
-describe("one-time links", () => {
-  it("set a password once", async () => {
-    const id = await createUser(boss, { name: "New", email: "new@example.com", role: "supplier" });
-    const token = tokenOf((await createLink(boss, id)).path);
-    const [{ expires_at, identifier }] = (await adminPool().query("SELECT expires_at, identifier FROM one_time_links WHERE value = $1", [id])).rows;
-    expect((expires_at - Date.now()) / 3_600_000).toBeCloseTo(48, 1);
-    expect(identifier).not.toContain(token);
-    expect((await linkOwner(token))?.email).toBe("new@example.com");
-    expect((await call("reset-password", { token, newPassword: PASSWORD })).status).toBe(200);
-    expect(await linkOwner(token)).toBeUndefined();
-    expect((await call("reset-password", { token, newPassword: "another password" })).code).toBe("INVALID_TOKEN");
-    expect((await logIn("new@example.com")).status).toBe(200);
-  });
-
-  it("stop working after 48 hours", async () => {
-    const token = tokenOf((await createLink(boss, await idOf("new@example.com"))).path);
-    await adminPool().query("UPDATE one_time_links SET expires_at = now() - interval '1 minute'");
-    expect(await linkOwner(token)).toBeUndefined();
-    expect((await call("reset-password", { token, newPassword: "another password" })).code).toBe("INVALID_TOKEN");
-    expect((await logIn("new@example.com")).status).toBe(200);
-  });
-
-  it("are replaced by a newer one", async () => {
-    const id = await idOf("new@example.com");
-    const first = tokenOf((await createLink(boss, id)).path);
-    await createLink(boss, id);
-    expect(await linkOwner(first)).toBeUndefined();
-  });
-
-  it("sign the user out everywhere when used", async () => {
-    const { cookie } = await logIn("new@example.com");
-    const token = tokenOf((await createLink(boss, await idOf("new@example.com"))).path);
-    expect((await call("reset-password", { token, newPassword: "a changed password" })).status).toBe(200);
+describe("changing a password", () => {
+  it("works at once, signs the user out, and is not undone by the setting", async () => {
+    const id = await idOf("supplier");
+    const { cookie } = await logIn("supplier", SUPPLIER_PASSWORD);
+    as(bossCookie);
+    expect((await changePassword({}, form({ id, password: "short" }))).error).toBeTruthy();
+    expect((await changePassword({}, form({ id, password: "a changed password" }))).done).toBeTruthy();
     as(cookie);
     expect(await viewer()).toBeUndefined();
-    expect((await logIn("new@example.com")).status).toBe(401);
-    expect((await logIn("new@example.com", "a changed password")).status).toBe(200);
+    expect((await logIn("supplier", SUPPLIER_PASSWORD)).status).toBe(401);
+    expect((await logIn("supplier", "a changed password")).status).toBe(200);
+  });
+
+  it("keeps an admin who changes their own logged in", async () => {
+    as(bossCookie);
+    expect((await changePassword({}, form({ id: boss.id, password: PASSWORD }))).done).toBeTruthy();
+    expect((await viewer())?.role).toBe("admin");
+    expect((await logIn("admin", ADMIN_PASSWORD)).status).toBe(401);
+    expect((await logIn("admin")).status).toBe(200);
   });
 });
 
 describe("a blocked user", () => {
-  it("is signed out, cannot log in, and loses open links", async () => {
-    const { id, cookie } = await supplier("blocked@example.com");
-    const token = tokenOf((await createLink(boss, id)).path);
+  it("is signed out and cannot log in", async () => {
+    const { id, cookie } = await supplier("blocked");
     await setBlocked(boss, id, true);
     as(cookie);
     expect(await viewer()).toBeUndefined();
     expect(await sentTo(SupplierPage())).toBe("/login");
-    const tried = await logIn("blocked@example.com");
+    const tried = await logIn("blocked");
     expect([tried.status, tried.code, tried.cookie]).toEqual([403, "USER_BLOCKED", ""]);
-    expect((await call("reset-password", { token, newPassword: PASSWORD })).code).toBe("INVALID_TOKEN");
-    await expect(createLink(boss, id)).rejects.toThrow("blocked");
     await setBlocked(boss, id, false);
-    expect((await logIn("blocked@example.com")).status).toBe(200);
+    expect((await logIn("blocked")).status).toBe(200);
   });
 });
 
@@ -232,21 +200,21 @@ describe("roles", () => {
   ];
 
   it("keep a supplier out of every admin page", async () => {
-    const { cookie } = await supplier("outside@example.com");
+    const { cookie } = await supplier("outside");
     as(cookie);
     for (const page of pages) expect(await sentTo(page())).toBe("/supplier");
     expect(await sentTo(SupplierPage())).toBeUndefined();
   });
 
   it("keep a supplier, and someone logged out, from every admin action", async () => {
-    const { id, cookie } = await supplier("actor@example.com");
+    const { id, cookie } = await supplier("actor");
     const before = await listUsers();
     const lines = (await activity(100)).length;
     for (const [who, to] of [[cookie, "/supplier"], ["", "/login"], ["akrish.session_token=made.up", "/login"]]) {
       as(who);
       const tries = [
-        () => addUser({}, form({ name: "Intruder", email: "intruder@example.com", role: "admin" })),
-        () => makeLink({}, form({ id: boss.id })),
+        () => addUser({}, form({ name: "Intruder", username: "intruder", password: PASSWORD, role: "admin" })),
+        () => changePassword({}, form({ id: boss.id, password: "taken over by them" })),
         () => changeBlock({}, form({ id: boss.id, block: "true" })),
         () => changeRole({}, form({ id, role: "admin" })),
         () => deleteUser({}, form({ id: boss.id })),
@@ -265,14 +233,15 @@ describe("roles", () => {
   it("let an admin act, and keep an admin off the supplier page", async () => {
     as(bossCookie);
     expect(await sentTo(SupplierPage())).toBe("/admin");
-    const added = await addUser({}, form({ name: "Added", email: "added@example.com", role: "supplier" }));
-    expect(added.link?.url).toMatch(/^http:\/\/localhost:3000\/set-password\?token=.+/);
-    expect((await addUser({}, form({ name: "Added", email: "ADDED@example.com", role: "supplier" }))).error).toBeTruthy();
-    expect((await deleteUser({}, form({ id: await idOf("added@example.com") }))).done).toBeTruthy();
+    const values = { name: "Added", username: "added", password: PASSWORD, role: "supplier" };
+    expect((await addUser({}, form(values))).done).toBeTruthy();
+    expect((await logIn("added")).status).toBe(200);
+    expect((await addUser({}, form({ ...values, username: "ADDED" }))).error).toBeTruthy();
+    expect((await deleteUser({}, form({ id: await idOf("added") }))).done).toBeTruthy();
   });
 
   it("apply a changed role at once", async () => {
-    const { id, cookie } = await supplier("promoted@example.com");
+    const { id, cookie } = await supplier("promoted");
     await setRole(boss, id, "admin");
     as(cookie);
     expect((await viewer())?.role).toBe("admin");
@@ -294,20 +263,25 @@ describe("the last active admin", () => {
     expect((await viewer())?.role).toBe("admin");
   });
 
-  it("is not replaced by one who has no password or is blocked", async () => {
-    const id = await createUser(boss, { name: "Second", email: "admin2@example.com", role: "admin" });
-    await expect(setBlocked(boss, boss.id, true)).rejects.toThrow("last-admin");
-    const token = tokenOf((await createLink(boss, id)).path);
-    await call("reset-password", { token, newPassword: PASSWORD });
+  it("is not replaced by one who is blocked", async () => {
+    const id = await createUser(boss, { name: "Second", username: "admin2", password: PASSWORD, role: "admin" });
     await setBlocked(boss, id, true);
     await expect(removeUser(boss, boss.id)).rejects.toThrow("last-admin");
     await setBlocked(boss, id, false);
   });
 
   it.runIf(REAL)("stays when two admins remove each other at the same moment", async () => {
-    const id = await idOf("admin2@example.com");
+    const id = await idOf("admin2");
     const both = await Promise.allSettled([setRole(boss, id, "supplier"), setRole({ id, name: "Second" }, boss.id, "supplier")]);
     expect(both.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
-    expect((await listUsers()).filter((u) => u.role === "admin" && u.hasPassword).length).toBe(1);
+    expect((await listUsers()).filter((u) => u.role === "admin").length).toBe(1);
+  });
+});
+
+describe("a removed ready user", () => {
+  it("is not made again", async () => {
+    await removeUser(boss, await idOf("supplier"));
+    expect((await logIn("supplier", SUPPLIER_PASSWORD)).status).toBe(401);
+    expect((await listUsers()).map((u) => u.username)).not.toContain("supplier");
   });
 });

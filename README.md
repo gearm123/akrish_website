@@ -39,4 +39,4 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 
 ## Admin and supplier pages
 
-`/login`, `/admin` and `/supplier`: see [docs/ADMIN.md](docs/ADMIN.md).
+`/login`, `/admin` and `/supplier` (users `admin` and `supplier`): see [docs/ADMIN.md](docs/ADMIN.md).

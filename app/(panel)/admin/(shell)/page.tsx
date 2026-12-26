@@ -10,8 +10,8 @@ export default async function AdminHome() {
   const [users, recent] = await Promise.all([listUsers(), activity(6)]);
   const count = (test: (u: (typeof users)[number]) => boolean) => users.filter(test).length;
   const figures = [
-    ["משתמשים פעילים", count((u) => u.status === "active" && u.hasPassword)],
-    ["ממתינים לסיסמה", count((u) => u.status === "active" && !u.hasPassword)],
+    ["משתמשים פעילים", count((u) => u.status === "active")],
+    ["משתמשים חסומים", count((u) => u.status === "blocked")],
     ["חסומים", count((u) => u.status === "blocked")],
   ] as const;
   return (

@@ -2,13 +2,11 @@ import "server-only";
 import { adminPool } from "./db";
 
 export const actions = {
-  admin_created: "הוקם מנהל ראשון",
   login: "התחברות",
   login_failed: "ניסיון התחברות שנכשל",
   logout: "התנתקות",
   password_set: "נקבעה סיסמה",
   user_created: "נוסף משתמש",
-  link_created: "נוצר קישור לסיסמה",
   user_blocked: "משתמש נחסם",
   user_unblocked: "חסימה הוסרה",
   role_changed: "תפקיד שונה",

@@ -4,4 +4,4 @@ export const isRole = (value: unknown): value is Role => value === "admin" || va
 export const homeOf = (role: Role) => (role === "admin" ? "/admin" : "/supplier");
 
 export const MIN_PASSWORD = 10;
-export const LINK_HOURS = 48;
+export const MAX_PASSWORD = 128;

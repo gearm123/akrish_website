@@ -9,12 +9,11 @@ export const metadata: Metadata = { title: "משתמשים" };
 
 export default async function UsersPage() {
   const admin = await requireRole("admin");
-  const users = (await listUsers()).map(({ lastLoginAt, linkUntil, ...u }) => ({
+  const users = (await listUsers()).map(({ lastLoginAt, ...u }) => ({
     ...u,
     roleName: roleNames[u.role],
     you: u.id === admin.id,
     lastLogin: lastLoginAt ? when(lastLoginAt) : "",
-    linkUntil: linkUntil ? when(linkUntil) : "",
   }));
   return <UsersView users={users} />;
 }

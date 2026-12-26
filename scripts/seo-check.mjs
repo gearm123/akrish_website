@@ -184,7 +184,7 @@ for (const path of live ? [] : sitemap) {
 }
 
 // The login and admin pages: never indexed, stored or listed, and without the chat or WhatsApp.
-for (const path of ["/login", "/set-password", "/supplier", "/admin", "/admin/users", "/admin/activity", "/admin/setup"]) {
+for (const path of ["/login", "/supplier", "/admin", "/admin/users", "/admin/activity"]) {
   const response = await fetch(base + path, { redirect: "manual" });
   const html = await response.text();
   if (!response.headers.get("x-robots-tag")?.includes("noindex")) problems.push(`no X-Robots-Tag: ${path}`);

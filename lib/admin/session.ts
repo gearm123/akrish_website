@@ -6,7 +6,7 @@ import { cache } from "react";
 import { getAuth } from "./auth";
 import { homeOf, isRole, type Role } from "./roles";
 
-export type Viewer = { id: string; name: string; email: string; role: Role };
+export type Viewer = { id: string; name: string; role: Role; session: string };
 
 /** Read from the database each time, so a block or a new role counts at once. */
 export const viewer = cache(async (): Promise<Viewer | undefined> => {
@@ -14,8 +14,8 @@ export const viewer = cache(async (): Promise<Viewer | undefined> => {
   const requested = await headers();
   const found = await getAuth()?.api.getSession({ headers: requested });
   if (!found) return undefined;
-  const { id, name, email, role, status } = found.user;
-  return status === "active" && isRole(role) ? { id, name, email, role } : undefined;
+  const { id, name, role, status } = found.user;
+  return status === "active" && isRole(role) ? { id, name, role, session: found.session.id } : undefined;
 });
 
 /** The viewer, if of this role; otherwise sent to log in, or to their own page. */
