@@ -23,6 +23,17 @@ export const languageAlternates = (path: string, english: boolean) => ({
 
 export const ogImage = (name: string, lang: Lang) => versioned(`/images/og/${name}-${lang}.png`);
 
+/**
+ * A page that stays hidden after launch says so to every robot. Until launch the other pages
+ * say it only to search engines, by name, so that our chat bot can still read them.
+ */
+function robotsRules(hidden: boolean): Metadata {
+  if (hidden) return { robots: { index: false, follow: true } };
+  if (siteLive) return { robots: { index: true, follow: true } };
+  const rule = "noindex, follow";
+  return { other: { googlebot: rule, bingbot: rule, yandex: rule } };
+}
+
 export function buildMetadata(options: {
   lang: Lang;
   path: string;
@@ -58,6 +69,6 @@ export function buildMetadata(options: {
       images: [card],
     },
     twitter: { card: "summary_large_image", title, description, images: [card] },
-    robots: { index: siteLive && !noindex && !missingTranslation, follow: true },
+    ...robotsRules(noindex || missingTranslation),
   };
 }

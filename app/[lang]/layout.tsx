@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Heebo, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { dirOf, getDictionary, isLang, langs } from "@/lib/i18n";
-import { ogImage, siteLive, siteUrl } from "@/lib/seo";
+import { ogImage, siteUrl } from "@/lib/seo";
 import "../globals.css";
 
 const archivo = Archivo_Black({ variable: "--font-archivo", subsets: ["latin"], weight: "400" });
@@ -18,7 +19,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   return {
     metadataBase: new URL(siteUrl),
-    robots: { index: siteLive, follow: true },
     // For pages without their own, such as the not-found page.
     openGraph: { images: [ogImage("page", isLang(lang) ? lang : "he")] },
   };
@@ -44,6 +44,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main id="main" className="flex-1">{children}</main>
         <Footer lang={lang} />
         <WhatsAppButton label={t.media.chat} />
+        {/* The chat speaks Hebrew. A change of language loads a new document, so it does not stay behind. */}
+        {lang === "he" && <Script src="https://bot-system-n13c.onrender.com/widget.js" data-key="wk_VLAexoDOqBxWR3XTrsCIoitG" strategy="lazyOnload" />}
       </body>
     </html>
   );

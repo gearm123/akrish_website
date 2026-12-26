@@ -109,6 +109,16 @@ body:has(dialog[open]) .whatsapp-float {
   }
 }
 
+/*
+ * The chat button, bottom right, is added by the bot server's script and has no class: its
+ * box is found by the z-index written on it. It clears the buy bar the same way.
+ */
+@media (width < 64rem) {
+  body:has([data-buy-bar]) > div[style*="z-index: 2147483000"] {
+    bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
 dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
 }

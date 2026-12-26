@@ -4,6 +4,10 @@
  * product addresses and their old ones, the brand in model titles, the structured data, and
  * that a model with no product and no text of its own is noindex and out of the sitemap.
  *
+ * Until launch every page must be closed to search engines: by the general noindex tag if it
+ * stays hidden after launch, and otherwise by name, so that the chat bot can read it. For a
+ * launched site run it with NEXT_PUBLIC_SITE_LIVE=true.
+ *
  *   npm run dev            (in one window)
  *   npm run seo-check      (or: node scripts/seo-check.mjs http://localhost:3000)
  *
@@ -16,6 +20,17 @@ const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/+$/, "");
 const MIN_WORDS = 12;
 /** Share of three-word runs two paragraphs have in common before they count as the same. */
 const SIMILAR = 0.5;
+
+const live = process.env.NEXT_PUBLIC_SITE_LIVE === "true";
+const ENGINES = ["googlebot", "bingbot", "yandex"];
+/** Stay hidden after launch too. */
+const PRIVATE = ["/cart", "/checkout", "/checkout/confirmation", "/search", "/photo-credits"];
+
+function robotTags(html) {
+  const general = /<meta name="robots" content="noindex/.test(html);
+  const named = ENGINES.filter((name) => html.includes(`<meta name="${name}" content="noindex, follow"`));
+  return { general, named: named.length === ENGINES.length, noindex: general || named.length > 0 };
+}
 
 const decode = (s) =>
   s.replace(/<!--.*?-->/gs, "").replace(/<[^>]+>/g, " ").replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
@@ -52,7 +67,7 @@ async function read(path) {
     canonical: pathOf(link("canonical")),
     he: pathOf(link("alternate", "he")),
     en: pathOf(link("alternate", "en")),
-    noindex: /<meta name="robots" content="noindex/.test(html),
+    ...robotTags(html),
     links: [...html.matchAll(/<a\b[^>]*?href="(\/[^"#?]*)/g)].map((m) => m[1]),
     noProduct: html.includes("data-no-product"),
     main: decode(main) + decode(/<meta name="description" content="(.*?)"/s.exec(html)?.[1] ?? ""),
@@ -121,7 +136,6 @@ for (const [id, slug] of Object.entries(slugs)) {
 const HEBREW_ALIASES = { "Sea-Doo": "סידו" };
 const times = (text, part) => text.split(part).length - 1;
 const crumbs = (page) => page?.data.find((item) => item["@type"] === "BreadcrumbList")?.itemListElement ?? [];
-const live = !pages.get("/")?.noindex;
 let modelPages = 0;
 for (const [path, page] of pages) {
   const trail = crumbs(page);
@@ -138,12 +152,25 @@ for (const [path, page] of pages) {
   if (hebrew && !page.title.includes(`(${hebrew})`)) problems.push(`title lacks (${hebrew}): ${path}`);
   if (hebrew && h1.includes(hebrew)) problems.push(`H1 has the Hebrew brand: ${path}`);
   const empty = page.noProduct && !page.ownText;
-  if (empty && !page.noindex) problems.push(`empty model page is indexable: ${path}`);
+  if (empty && !page.general) problems.push(`empty model page is indexable: ${path}`);
   if (empty && sitemap.has(path)) problems.push(`empty model page is in the sitemap: ${path}`);
   if (!empty && !sitemap.has(path)) problems.push(`model page is not in the sitemap: ${path}`);
   if (!empty && live && page.noindex) problems.push(`model page is noindex: ${path}`);
 }
 if (!modelPages) problems.push("no model pages found");
+
+// Robots tags: see the top of this file. The confirmation page is linked from nowhere.
+const confirmation = await Promise.all(
+  ["/checkout/confirmation", "/en/checkout/confirmation"].map(async (path) => [path, robotTags(await (await fetch(base + path)).text())]),
+);
+for (const [path, tags] of [...pages, ...confirmation]) {
+  if (PRIVATE.includes(path.replace(/^\/en(?=\/)/, ""))) {
+    if (!tags.general) problems.push(`private page lacks the general noindex tag: ${path}`);
+  } else if (!live && !tags.general && !tags.named) {
+    problems.push(`draft page can be indexed: ${path}`);
+  }
+  if (!live && sitemap.has(path) && tags.general) problems.push(`the chat bot is turned away: ${path}`);
+}
 
 // Services offered by quote are indexed, and promise no supply time.
 for (const slug of ["vehicle-branding", "scooters", "e-scooters", "kids", "accessories"]) {
