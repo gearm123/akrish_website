@@ -1,7 +1,9 @@
 "use client";
 /** The picture or video behind the top of the home page. */
 import { useState } from "react";
-import { FileButton, NOW, send, Thumb } from "./Pictures";
+import { FileButton, NOW, Thumb } from "./Pictures";
+import { send, type Progress } from "./upload";
+import { Uploading, type Status } from "./Uploading";
 
 /** The video's first moment and size: the picture a visitor sees before it plays. */
 function frame(file: File): Promise<{ poster: File; width: number; height: number }> {
@@ -27,24 +29,24 @@ function frame(file: File): Promise<{ poster: File; width: number; height: numbe
 }
 
 export function MediaInput({ label, value, current, hint, onChange }: { label: string; value: string; current?: string; hint?: string; onChange: (value: string) => void }) {
-  const [busy, setBusy] = useState("");
+  const [busy, setBusy] = useState<Status>();
   const [error, setError] = useState("");
   const chosen = value ? (JSON.parse(value) as { type: string; src?: string; poster?: string }) : undefined;
   const shown = chosen ? (chosen.src ?? chosen.poster) : current;
 
   async function upload(file: File, video: boolean) {
     setError("");
-    setBusy(video ? "מעלה סרטון…" : "מעלה תמונה…");
+    const progress: Progress = (text, percent) => setBusy({ text, percent });
     try {
-      if (!video) onChange(JSON.stringify({ type: "photo", src: await send(file) }));
+      if (!video) onChange(JSON.stringify({ type: "photo", src: await send(file, progress) }));
       else {
         const { poster, width, height } = await frame(file);
-        onChange(JSON.stringify({ type: "video", video: await send(file), poster: await send(poster), width, height }));
+        onChange(JSON.stringify({ type: "video", video: await send(file, progress), poster: await send(poster, progress), width, height }));
       }
     } catch (failed) {
       setError((failed as Error).message);
     }
-    setBusy("");
+    setBusy(undefined);
   }
 
   return (
@@ -57,7 +59,7 @@ export function MediaInput({ label, value, current, hint, onChange }: { label: s
         <FileButton label="העלאת סרטון" accept="video/mp4,video/webm" disabled={Boolean(busy)} onFiles={([file]) => upload(file, true)} />
       </div>
       {hint && <span className="text-sm text-muted">{hint}</span>}
-      {busy && <p role="status" className="text-sm font-bold">{busy}</p>}
+      <Uploading status={busy} />
       {error && <p role="alert" className="text-sm font-bold text-red-800">{error}</p>}
     </div>
   );

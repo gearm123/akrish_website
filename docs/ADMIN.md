@@ -32,6 +32,8 @@ log in.
 - Each save goes through `lib/admin/changes.ts`: one transaction, a check that the site can still be
   built, a log entry with the rows as they were, then publishing. The last change of each item can be
   undone, from its screen or the activity log.
+- A photo of up to 20MB can be chosen. Netlify takes 6MB a request, so the browser first shrinks a
+  large one (`components/panel/upload.ts`).
 - Uploads become WebP, 2000px and about 150 KB at most (`lib/admin/picture.ts`), stored in the Netlify
   Blobs store `site-media` (`.content/media/` off Netlify) and served from `/media/`. Replaced and
   deleted files are kept, so that undo works.
@@ -48,7 +50,7 @@ links, announcement, menu order, Google's text).
   through `changes.ts` as above. Only what a screen shows can be written by it.
 - Formatted text is bold, lists and links, stored as markup (`lib/rich.ts`), never as HTML.
 - A new phone or address on the settings screen also replaces the old one inside texts.
-- The top of the home page takes a picture, or an MP4/WebM up to 5MB.
+- The top of the home page takes a picture, or an MP4/WebM up to 3.8MB.
 - Not editable here: photo credits, the pictures with text used when a page is shared
   (`npm run og-images`), the photos on the guide cards, the word "Israel" in the English address, and
   the chat bot's answers.

@@ -3,7 +3,8 @@ import { viewer } from "@/lib/admin/session";
 import { shrink } from "@/lib/admin/picture";
 import { saveMedia } from "@/lib/media-store";
 
-const MAX_UPLOAD = 5_500_000;
+// Netlify refuses more than about 4.4MB of file; the browser sends 4MB at most (components/panel/upload.ts).
+const MAX_UPLOAD = 4_500_000;
 const reply = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: Request) {

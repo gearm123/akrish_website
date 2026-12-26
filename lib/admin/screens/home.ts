@@ -42,7 +42,7 @@ export function home(b: Builder) {
   b.ui(top, "hero.text", "טקסט");
   b.ui(top, "hero.cta", "כפתור");
   const slide = b.rows.pictures.find((r) => r.kind === "hero" && r.visible !== false)?.data as HeroSlide | undefined;
-  b.field(top, { id: "hero.media", name: "media", label: "תמונה או סרטון ברקע", type: "media", current: slide ? (slide.type === "photo" ? slide.src : slide.desktop.poster) : "", hint: "סרטון: MP4 קצר ובלי קול, עד 5MB." }, "", {
+  b.field(top, { id: "hero.media", name: "media", label: "תמונה או סרטון ברקע", type: "media", current: slide ? (slide.type === "photo" ? slide.src : slide.desktop.poster) : "", hint: "סרטון: MP4 קצר ובלי קול, עד 3.8MB." }, "", {
     label: "תמונה או סרטון",
     parts: () => [{ table: "pictures", where: { kind: "hero" } }],
     write: async (client, value) => {

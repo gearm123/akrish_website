@@ -9,7 +9,7 @@ export async function shrink(input: Buffer): Promise<Buffer> {
   let side = MAX_SIDE;
   let quality = 82;
   for (;;) {
-    const file = await sharp(input, { limitInputPixels: 50_000_000 }).rotate().resize(side, side, { fit: "inside", withoutEnlargement: true }).webp({ quality }).toBuffer();
+    const file = await sharp(input, { limitInputPixels: 64_000_000 }).rotate().resize(side, side, { fit: "inside", withoutEnlargement: true }).webp({ quality }).toBuffer();
     if (file.length <= MAX_BYTES || side <= 600) return file;
     // First a lower quality, then also smaller.
     if (quality > 66) quality -= 8;
