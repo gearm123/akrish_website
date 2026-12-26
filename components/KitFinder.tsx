@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { NavModel } from "@/lib/view";
 
 export type FinderBrand = { name: string; groups: { name: string; models: NavModel[] }[] };
-type Labels = { brand: string; model: string; year: string; choose: string; submit: string; noYear: string };
+type Labels = { brand: string; model: string; year: string; chooseBrand: string; brandFirst: string; chooseModel: string; modelFirst: string; chooseYear: string; submit: string; noYear: string };
 
 const field = "mt-3 block h-14 w-full rounded-[3px] border border-field bg-white px-4 text-base text-[#111] disabled:border-transparent disabled:bg-white/10 disabled:text-white/60";
 
@@ -41,14 +41,14 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
       <label>
         <Step n={1}>{labels.brand}</Step>
         <select required value={brandName} className={field} onChange={(e) => { setBrand(e.target.value); setModel(""); setYear(""); }}>
-          <option value="">{labels.choose}</option>
+          <option value="">{labels.chooseBrand}</option>
           {brands.map((b) => <option key={b.name}>{b.name}</option>)}
         </select>
       </label>
       <label>
         <Step n={2}>{labels.model}</Step>
         <select required disabled={!brand} value={href} className={field} onChange={(e) => { setModel(e.target.value); setYear(""); }}>
-          <option value="">{labels.choose}</option>
+          <option value="">{brand ? labels.chooseModel : labels.brandFirst}</option>
           {brand?.groups.map((group) => (
             <optgroup key={group.name} label={group.name}>
               {group.models.map((m) => <option key={m.href} value={m.href}>{m.name}</option>)}
@@ -59,7 +59,7 @@ export function KitFinder({ brands, labels }: { brands: FinderBrand[]; labels: L
       <label>
         <Step n={3}>{labels.year}</Step>
         <select required={needsYear} disabled={!needsYear} value={year} className={field} onChange={(e) => setYear(e.target.value)}>
-          <option value="">{model && !needsYear ? labels.noYear : labels.choose}</option>
+          <option value="">{!model ? labels.modelFirst : needsYear ? labels.chooseYear : labels.noYear}</option>
           {model?.years.map((y) => <option key={y}>{y}</option>)}
         </select>
       </label>

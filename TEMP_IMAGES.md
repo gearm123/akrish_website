@@ -48,6 +48,7 @@ To be replaced by the business's own photos. The live build fails while any is i
 | guide-3 | https://www.pexels.com/photo/6025950/ | Pexels License (https://www.pexels.com/license/) |
 | guide-5 | https://www.pexels.com/photo/10126664/ | Pexels License (https://www.pexels.com/license/) |
 | guide-4 | https://www.pexels.com/photo/10126660/ | Pexels License (https://www.pexels.com/license/) |
+| guide-6 | https://www.pexels.com/photo/10126658/ | Pexels License (https://www.pexels.com/license/) |
 | install-1 | https://www.pexels.com/photo/39402609/ | Pexels License (https://www.pexels.com/license/) |
 | install-2 | https://www.pexels.com/photo/17781968/ | Pexels License (https://www.pexels.com/license/) |
 | install-3 | https://www.pexels.com/photo/20340291/ | Pexels License (https://www.pexels.com/license/) |
@@ -126,6 +127,19 @@ SAMPLE-040 to 048, made by `python scripts/demo-kits/vehicles.py`, one design ea
 | SAMPLE-046 | https://commons.wikimedia.org/wiki/File:2006HondaCBR600RR-001.jpg | Rich Niewiroski Jr. | CC BY 2.5 (https://creativecommons.org/licenses/by/2.5/) |
 | SAMPLE-047 | https://commons.wikimedia.org/wiki/File:2021_Polaris_RZR_Pro_XP.jpg | DestinationFearFan | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
 | SAMPLE-048 | https://commons.wikimedia.org/wiki/File:Lava_Red_Sea-Doo_300_RXT-X.jpg | Ehzeta | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) |
+
+## Installation videos
+
+Other channels' YouTube videos in the installation guides, set in `data/site-media.ts`. They are not filmed by AKRISH; replace them with the business's own. Nothing is loaded from YouTube before a tap.
+
+| Guide | YouTube ID | Channel |
+| --- | --- | --- |
+| How to install a decal kit | DOJZ2WbediY | SuperATV |
+| Preparing the surface | QMsVyOwh_rA | Avery Dennison |
+| Wet application | U4j36g0iAwI | The Crafty Blog Stalker |
+| Heating and finishing corners | 8-zNxbWBsLU | Arlon Graphics |
+| Removing an old decal | lGVoBJ2i-fM | Greg Hitchko |
+| Care after fitting | XNFcraxMFm4 | Wrap Institute |
 
 ## Vehicle photos
 

@@ -12,6 +12,14 @@ export function generateMetadata({ params }: PageProps<"/[lang]/installation">) 
   return supportMetadata(params, "/installation", "installation");
 }
 
+const cover = "notch relative block aspect-video w-full overflow-hidden bg-[#111] focus-visible:-outline-offset-3 [button&]:cursor-pointer";
+
+const Play = () => (
+  <span aria-hidden="true" className="absolute top-1/2 left-1/2 grid size-14 -translate-1/2 place-items-center rounded-full bg-white text-black">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 4l13 8-13 8z" /></svg>
+  </span>
+);
+
 export default async function InstallationPage({ params }: PageProps<"/[lang]/installation">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
@@ -24,11 +32,9 @@ export default async function InstallationPage({ params }: PageProps<"/[lang]/in
       {video && (
         <section aria-labelledby="video" className="mt-8 max-w-xl">
           <h2 id="video" className="mb-4 text-2xl">{keep(video.title)}</h2>
-          <VideoPopup video={video} close={t.guides.close} className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-[#111]">
+          <VideoPopup video={video} close={t.guides.close} className={cover}>
             {video.image && <Image src={video.image} alt="" fill sizes="(min-width: 640px) 36rem, 100vw" className="object-cover" />}
-            <span aria-hidden="true" className="absolute top-1/2 left-1/2 grid size-14 -translate-1/2 place-items-center rounded-full bg-white text-black">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 4l13 8-13 8z" /></svg>
-            </span>
+            <Play />
             <span className="sr-only">{video.title}</span>
           </VideoPopup>
           <p className="mt-2 text-sm text-muted">{video.note}</p>
@@ -45,8 +51,26 @@ export default async function InstallationPage({ params }: PageProps<"/[lang]/in
         <ol className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {guides.map((guide) => (
             <li key={guide.title}>
-              {guide.image && (
-                <span className="notch relative block aspect-video overflow-hidden bg-[#111]">
+              {guide.video ? (
+                <VideoPopup
+                  video={guide.video}
+                  close={t.guides.close}
+                  className={cover}
+                  // The steps again, under the player and in its place if the video is gone.
+                  below={
+                    <div data-shared className="p-4">
+                      <ol className="list-decimal space-y-2 ps-5">
+                        {guide.steps.map((step) => <li key={step}>{step}</li>)}
+                      </ol>
+                    </div>
+                  }
+                >
+                  {guide.image && <Image src={guide.image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />}
+                  <Play />
+                  <span className="sr-only">{guide.title}</span>
+                </VideoPopup>
+              ) : guide.image && (
+                <span className={cover}>
                   <Image src={guide.image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                 </span>
               )}

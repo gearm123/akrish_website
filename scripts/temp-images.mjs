@@ -57,7 +57,8 @@ const brands = {
   "jet-skis": ["sea-doo", "yamaha", "kawasaki"],
 };
 for (const [type, list] of Object.entries(brands)) for (const brand of list) add(`brand-${type}-${brand}`, 1600, 1200, `${brand.replace("-", " ")} ${type}`);
-for (let n = 1; n <= 5; n++) add(`guide-${n}`, 960, 540, "car wrapping vinyl");
+// The sixth is the cover of the general video, the first card.
+for (let n = 1; n <= 6; n++) add(`guide-${n}`, 960, 540, "car wrapping vinyl");
 // In the order of realInstalls in data/site-media.ts.
 ["jet ski", "jet ski", "atv quad", "atv quad", "jet ski", "motocross", "can-am maverick", "jet ski"].forEach((query, i) =>
   add(`install-${i + 1}`, 540, 960, query),

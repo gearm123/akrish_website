@@ -1,5 +1,5 @@
 /** What the site shows from data/site-media.ts, following the live flag. */
-import { guideVideo, realInstalls, social } from "@/data/site-media";
+import { guideVideo, realInstalls, social, stepVideos } from "@/data/site-media";
 import { toEmbed } from "./embed";
 import { fill, getDictionary, tr } from "./i18n";
 import { tempImage } from "./temp";
@@ -27,6 +27,14 @@ export function getGuideVideo(lang: Lang) {
   const embed = toEmbed(guideVideo);
   const { title, note } = getDictionary(lang).guides.video;
   return embed && { src: embed.src, tall: embed.tall, title, note };
+}
+
+/** The video of one guide, by its place in the dictionary's list. */
+export function getStepVideo(i: number, lang: Lang) {
+  const video = stepVideos[i];
+  const embed = video && toEmbed(video.url);
+  const t = getDictionary(lang).guides;
+  return embed ? { src: embed.src, tall: embed.tall, title: t.items[i], note: fill(t.videoBy, { channel: video.by }) } : undefined;
 }
 
 export function getRealInstallCards(lang: Lang): VideoCard[] {

@@ -39,6 +39,18 @@ export const realInstalls: RealInstall[] = [
  */
 export const guideVideo: string = "https://www.youtube.com/watch?v=DOJZ2WbediY&start=12";
 
+/**
+ * One video for each guide, in the order of `guides.items` in the dictionaries. Other channels'
+ * videos, named under the player. Replace them with the business's own. Empty shows the steps only.
+ */
+export const stepVideos: { url: string; by: string }[] = [
+  ["QMsVyOwh_rA", "Avery Dennison"],
+  ["U4j36g0iAwI", "The Crafty Blog Stalker"],
+  ["8-zNxbWBsLU", "Arlon Graphics"],
+  ["lGVoBJ2i-fM", "Greg Hitchko"],
+  ["XNFcraxMFm4", "Wrap Institute"],
+].map(([id, by]) => ({ url: `https://www.youtube.com/watch?v=${id}`, by }));
+
 /** One installation video (TikTok, Instagram or YouTube URL). The home page's install banner shows only once this is set. */
 export const installVideo: string = "";
 
