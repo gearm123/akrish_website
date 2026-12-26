@@ -4,6 +4,7 @@ Bilingual storefront for vehicle graphic kits: Hebrew (RTL, no URL prefix) and E
 Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 
 - Setup: `npm install`, copy `.env.example` to `.env.local`, then `npm run dev`.
+  On Windows, double-click `start_local.bat` to start the local database and dev server and open the site.
 - Checks: `npm run lint`, `npm test`, `npm run build`. `npm test` also opens the main pages in Chrome or Edge and fails if one is wider than the screen; it uses the running dev server, or starts one.
 - Builds fail without `NEXT_PUBLIC_SITE_URL` (canonicals and sitemap use it). Set it on Netlify too.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch. While it is `false`, search engines are turned away in ways the chat bot does not read: `noindex` for bingbot and yandex by name, and for Google `unavailable_after` with a past date, so the chat bot can still read the pages.
