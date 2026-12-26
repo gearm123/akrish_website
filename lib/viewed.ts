@@ -1,6 +1,6 @@
 import type { Localized } from "./types";
 
-/** A product page seen in this browser. `image` is "" when the kit has no picture of its own. */
+/** A product page seen in this browser. `image` is "" for a visit saved without one. */
 export type Viewed = { slug: string; name: Localized; image: string };
 
 const keep = 12;

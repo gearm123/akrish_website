@@ -8,7 +8,7 @@ import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
 import type { Kit, Lang } from "@/lib/types";
 import { photosFirst } from "@/lib/stock";
-import { quoteHref, toItemRows, toKitCards } from "@/lib/view";
+import { cardLabels, customSetCard, quoteHref, toKitCards } from "@/lib/view";
 import { whatsappHref } from "@/lib/cart-message";
 import { fillValues } from "@/lib/text-values";
 import { whatsappNumber } from "@/data/site-media";
@@ -16,7 +16,6 @@ import { brandText, categoryText } from "@/data/page-text";
 import { categoryContent, modelContent } from "@/data/seo-content";
 import { Filters } from "./Filters";
 import { InfoStrip } from "./InfoStrip";
-import { ItemRows } from "./ItemRows";
 import { JsonLd } from "./JsonLd";
 import { KitGrid } from "./KitGrid";
 import { PageBanner } from "./PageBanner";
@@ -30,10 +29,10 @@ type Props = {
   description: string;
   crumbs: Crumb[];
   banner?: string;
-  /** The words on a banner that is a vehicle photo. */
-  bannerNote?: string;
+  /** The banner is a vehicle photo, to be shown whole. */
+  wholeVehicle?: boolean;
   /** Large links: brands on a category page, models on a brand page. */
-  tiles?: { title: string; moreTitle: string; items: Tile[]; compact?: boolean };
+  tiles?: { title: string; items: Tile[]; compact?: boolean };
   /** The vehicle this page is about, for a design request. Set `isModel` on a model page. */
   subject: { name: string; isModel?: boolean };
   /** Unlocalized path of this page. */
@@ -53,7 +52,7 @@ const POPULAR = 4;
  * Shared layout of the category, brand and model pages. Category and brand pages show
  * a few popular sets; a model page and a category's "all sets" page list everything.
  */
-export async function Listing({ lang, title, description, crumbs, banner, bannerNote, tiles, subject, path, scope, query = unfiltered, all = false, links }: Props) {
+export async function Listing({ lang, title, description, crumbs, banner, wholeVehicle, tiles, subject, path, scope, query = unfiltered, all = false, links }: Props) {
   const t = getDictionary(lang);
   const action = localePath(lang, path);
   const full = all || Boolean(scope.modelId);
@@ -97,11 +96,17 @@ export async function Listing({ lang, title, description, crumbs, banner, banner
   const popular = full ? [] : (await photosFirst(stock.filter((kit) => !kit.brandId).sort((a, b) => rank(a) - rank(b)))).slice(0, POPULAR);
   const brandWide = full ? [] : await photosFirst(stock.filter((kit) => kit.brandId));
   const group = (kit: Kit) => (kit.variants.length ? "designs" : (kit.type ?? "item"));
-  const groups = scope.modelId
-    ? (["designs", "set", "oem", "item"] as const).map((id) => ({ id, kits: kits.filter((kit) => group(kit) === id) })).filter((g) => g.kits.length > 0)
-    : [];
-  // Nothing made for this model itself, only what fits any vehicle of its type.
+  // No ready set for this model itself (a demo design is none): the list opens with one designed for it.
+  const noSet = Boolean(scope.modelId) && !stock.some((kit) => !kit.general && !kit.isSample && group(kit) !== "item");
+  // Nothing real made for it at all: scripts/seo-check.mjs keeps such a page out of search.
   const noProduct = Boolean(scope.modelId) && !stock.some((kit) => !kit.general && !kit.isSample);
+  const opening = kits.some((kit) => group(kit) === "designs") ? "designs" : "set";
+  const custom = noSet ? customSetCard({ id: scope.modelId!, name: subject.name }, scope.categoryId!, tr(inScope[0]?.name ?? { he: "" }, lang), lang) : undefined;
+  const groups = scope.modelId
+    ? (["designs", "set", "oem", "item"] as const)
+        .map((id) => ({ id, kits: kits.filter((kit) => group(kit) === id), first: id === opening ? custom : undefined }))
+        .filter((g) => g.kits.length > 0 || g.first)
+    : [];
   const cards = (list: Kit[]) => toKitCards(list, lang, { exact: subject.isModel, color: applied.color, modelId: scope.modelId });
   // The second part of a brand page's path is its category.
   const categoryPath = path.split("/").slice(0, 2).join("/");
@@ -134,7 +139,7 @@ export async function Listing({ lang, title, description, crumbs, banner, banner
         text={description}
         template={Boolean(scope.brandId) || all}
         image={banner}
-        caption={banner ? bannerNote : undefined}
+        wholeVehicle={wholeVehicle}
       />
       <div className="light">
       {/* A model page is wider than the others, so three large cards fit across. */}
@@ -149,23 +154,20 @@ export async function Listing({ lang, title, description, crumbs, banner, banner
               <span className="sr-only"> ({t.media.newTab})</span>
             </a>
           </div>
-        ) : (stock.length === 0 || noProduct) && (
-          <div data-shared data-no-product={subject.isModel || undefined} className="notch mb-8 bg-panel p-6 md:p-8">
-            <p className="max-w-2xl text-lg">{subject.isModel ? fill(t.listing.emptyModel, { name: subject.name }) : t.listing.empty}</p>
-            <a
-              href={subject.isModel ? quoteHref(subject.name, lang) : whatsappHref(whatsappNumber, message)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn mt-5"
-            >
-              {subject.isModel ? t.kit.quote : t.listing.request}
+        ) : stock.length === 0 && !scope.modelId && (
+          <div data-shared className="notch mb-8 bg-panel p-6 md:p-8">
+            <p className="max-w-2xl text-lg">{t.listing.empty}</p>
+            <a href={whatsappHref(whatsappNumber, message)} target="_blank" rel="noopener noreferrer" className="btn mt-5">
+              {t.listing.request}
               <span className="sr-only"> ({t.media.newTab})</span>
             </a>
           </div>
         )}
 
-        {stock.length === 0 ? null : full ? (
-          <section aria-label={t.listing.kits}>
+        {stock.length === 0 && !custom ? null : full ? (
+          <section aria-label={t.listing.kits} data-no-product={noProduct || undefined}>
+              {/* A short list needs no filtering or sorting. */}
+              {stock.length > 6 ? (
               <Filters
                 // Back and forward navigation must reset the selects.
                 key={queryString(applied, 1)}
@@ -199,8 +201,11 @@ export async function Listing({ lang, title, description, crumbs, banner, banner
                   <Link href={action} className="block text-sm font-bold underline">{t.listing.clear}</Link>
                 )}
               </Filters>
+              ) : (
+                isFiltered(applied) && <Link href={action} className="block text-sm font-bold underline">{t.listing.clear}</Link>
+              )}
               <div className="mt-5">
-                {kits.length > 0 ? (
+                {kits.length > 0 || custom ? (
                   <>
                     {/* A card remembers the colour picked on it, so a new colour filter starts the cards afresh. */}
                     {scope.modelId ? (
@@ -208,16 +213,16 @@ export async function Listing({ lang, title, description, crumbs, banner, banner
                         groups.map(async (g) => (
                           <section key={g.id} aria-labelledby={`group-${g.id}`} data-shared={g.id === "item" || undefined} className="mb-12">
                             <h2 id={`group-${g.id}`} className="mb-5 border-b border-paper pb-3 text-2xl">{t.listing.groups[g.id]}</h2>
-                            {g.id === "item" ? (
-                              <ItemRows rows={await toItemRows(g.kits, lang)} labels={{ ...t.product, quote: t.kit.quote, vat: t.kit.vat, newTab: t.media.newTab }} />
-                            ) : (
-                              <KitGrid key={applied.color ?? ""} kits={await cards(g.kits)} labels={t.kit} wide />
+                            {/* Only a priced item that is added to the cart in a material and finish. */}
+                            {g.id === "item" && g.kits.some((kit) => kit.price !== undefined && kit.materialIds.length > 0) && (
+                              <p className="-mt-2 mb-4 text-sm text-muted">{t.product.rowNote}</p>
                             )}
+                            <KitGrid key={applied.color ?? ""} kits={[...(g.first ? [g.first] : []), ...(await cards(g.kits))]} labels={cardLabels(lang)} wide />
                           </section>
                         )),
                       )
                     ) : (
-                      <KitGrid key={applied.color ?? ""} kits={await cards(pageOf(kits, applied.page))} labels={t.kit} wide />
+                      <KitGrid key={applied.color ?? ""} kits={await cards(pageOf(kits, applied.page))} labels={cardLabels(lang)} wide />
                     )}
                     <Pagination page={applied.page} pages={pages} href={(page) => action + queryString(applied, page)} labels={t.listing} />
                   </>
@@ -232,14 +237,14 @@ export async function Listing({ lang, title, description, crumbs, banner, banner
               <h2 id="popular" className="text-2xl md:text-3xl">{t.listing.popular}</h2>
               <Link href={localePath(lang, `${categoryPath}/sets`)} className="tap label-caps border-b-2 border-paper py-1">{t.featured.all}</Link>
             </div>
-            <KitGrid kits={await toKitCards(popular, lang)} labels={t.kit} row framed={false} wide />
+            <KitGrid kits={await toKitCards(popular, lang)} labels={cardLabels(lang)} row framed={false} wide />
           </section>
         )}
 
         {brandWide.length > 0 && (
           <section aria-labelledby="brand-wide" className="mt-12 border-t border-paper pt-6">
             <h2 id="brand-wide" className="mb-5 text-2xl md:text-3xl">{t.listing.brandProducts}</h2>
-            <KitGrid kits={await toKitCards(brandWide, lang)} labels={t.kit} row framed={false} wide />
+            <KitGrid kits={await toKitCards(brandWide, lang)} labels={cardLabels(lang)} row framed={false} wide />
           </section>
         )}
 

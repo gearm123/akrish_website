@@ -48,22 +48,17 @@ export default async function CustomDesignPage({ params }: PageProps<"/[lang]/cu
         <section aria-labelledby="examples" className="mt-12">
           <h2 id="examples" className="mb-6 border-b border-paper pb-3 text-2xl">{text.examples}</h2>
           <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {examples.map((kit) => {
-              const demo = demoRenders[kit.designCode];
-              return (
+            {examples.map((kit) => (
                 <li key={kit.slug} data-shared>
-                  <Link href={localePath(lang, `/kits/${kit.slug}`)} className="group block">
-                    <span className="relative block aspect-[4/3] border border-line bg-white">
-                      <Image src={kit.variants[0].image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-contain" />
-                      <span className="label-caps absolute start-3 top-3 bg-paper px-2.5 py-1 text-xs text-ink">{t.kit.sample}</span>
-                    </span>
-                    <span className="mt-3 block font-bold group-hover:underline">{keep(tr(kit.name, lang))}</span>
-                  </Link>
-                  {demo.tinted && <p className="mt-1 text-xs text-muted">{t.product.previewParts}</p>}
-                  {demo.credit && <p dir="ltr" className="mt-1 text-xs text-muted rtl:text-right">{demo.credit}</p>}
-                </li>
-              );
-            })}
+                <Link href={localePath(lang, `/kits/${kit.slug}`)} className="group block">
+                  <span className="relative block aspect-[4/3] border border-line bg-white">
+                    <Image src={kit.variants[0].image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-contain" />
+                    <span className="label-caps absolute start-3 top-3 bg-paper px-2.5 py-1 text-xs text-ink">{t.kit.sample}</span>
+                  </span>
+                  <span className="mt-3 block font-bold group-hover:underline">{keep(tr(kit.name, lang))}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       )}

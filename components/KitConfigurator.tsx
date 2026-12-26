@@ -13,7 +13,6 @@ import type { Coverage, KitVariant, Lang } from "@/lib/types";
 import { doorQuery, findVariant, variantQuery } from "@/lib/variants";
 import type { ColorOption } from "@/lib/view";
 import { QuantityInput } from "./CartContents";
-import { PhotoSoon } from "./PhotoSoon";
 import { ShareButtons, type ShareLabels } from "./ShareButtons";
 import { StackedImage } from "./StackedImage";
 import { Swatches } from "./Swatches";
@@ -39,15 +38,14 @@ type Props = {
   finishes: Choice[];
   /** Model years, newest first. Empty while unknown, and then there is no year to choose. */
   years: number[];
-  /** Replaces the variant's own picture: a temporary photo, or the plain picture of a product without colours. */
-  /** `note` replaces the words under it, for a photo of the vehicle without the decals. */
-  picture?: { src: string; cover?: boolean; note?: string };
+  /** Replaces the variant's own picture: a temporary photo, or the picture of a product without colours. */
+  picture?: { src: string; cover?: boolean };
   alt: string;
   /** Installed photos, after the main picture. */
   photos: { src: string; alt: string }[];
   labels: {
-    year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; preview: string; previewParts: string; addToCart: string; quantity: string; increase: string; decrease: string;
-    color: string; addExtras: string; coverage: string; version: string; chooseVersion: string; versionNote: string; versionRequired: string; materialNote: string; total: string; doors: { legend: string }; photoSoon: string; coverages: Record<Coverage, string>; zoom: string; close: string;
+    year: string; chooseYear: string; colorChange: string; colorChangeHint: string; lettering: string; material: string; finish: string; gallery: string; showImage: string; addToCart: string; quantity: string; increase: string; decrease: string;
+    color: string; addExtras: string; coverage: string; version: string; chooseVersion: string; versionNote: string; versionRequired: string; materialNote: string; total: string; doors: { legend: string }; coverages: Record<Coverage, string>; zoom: string; close: string;
   };
   lang: Lang;
   /** The base price of a product without colours. Omitted for kits sold by quote. */
@@ -61,10 +59,6 @@ type Props = {
   heading: ReactNode;
   facts: ReactNode;
   children: ReactNode;
-  /** Credit under the picture, when its licence asks for one. */
-  credit?: string;
-  /** The pictures also colour parts that are not in the set. */
-  tinted?: boolean;
   /** Where the vehicle is in a drawn picture. */
   frame?: Frame;
   /** Previous and next design, at the top of the options. */
@@ -76,7 +70,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, credit, tinted, frame, pager, share }: Props) {
+export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, frame, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -188,9 +182,6 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
     );
   }
 
-  // Nothing to show: a light panel stands in, and nothing is said about a preview.
-  const bare = !cover.src && images.length === 1;
-
   return (
     <div
       className="grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,815fr)_minmax(0,540fr)]"
@@ -199,10 +190,6 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
       onClickCapture={want}
     >
       <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+1rem)]">
-        {bare ? (
-          <PhotoSoon label={labels.photoSoon} />
-        ) : (
-        <>
         {/* The box keeps its shape, so switching pictures moves nothing. */}
         <div
           className={`relative overflow-hidden bg-white ${box ? "-mx-4 md:mx-auto md:w-full md:max-w-[calc((100dvh-var(--header-h)-6rem)*var(--aspect))]" : "-mx-4 aspect-[4/3] max-h-[calc(100dvh-var(--header-h)-8rem)] md:mx-0"}`}
@@ -215,7 +202,7 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
                   <StackedImage src={images[view].src} alt={images[view].alt} others={wanted ? others : []} sizes="(min-width: 768px) 80vw, 130vw" className="object-contain" priority />
                 </div>
               ) : (
-                <StackedImage src={images[view].src} alt={images[view].alt} others={picture || !wanted ? [] : others} sizes="(min-width: 768px) 60vw, 100vw" className={fit(view)} quality={picture?.note ? 60 : 75} priority />
+                <StackedImage src={images[view].src} alt={images[view].alt} others={picture || !wanted ? [] : others} sizes="(min-width: 768px) 60vw, 100vw" className={fit(view)} quality={picture?.cover ? 60 : 75} priority />
               )}
               <ZoomButton src={images[view].src} alt={images[view].alt} label={labels.zoom} close={labels.close} />
             </>
@@ -239,14 +226,6 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
               </li>
             ))}
           </ul>
-        )}
-        <p data-shared className="mt-3 text-sm text-muted">
-          {picture?.note ?? labels.preview}
-          {/* Only the drawn versions have tinted parts. */}
-          {tinted && ` ${labels.previewParts}`}
-        </p>
-        {credit && <p data-shared dir="ltr" className="mt-1 text-xs text-muted rtl:text-right">{credit}</p>}
-        </>
         )}
       </div>
       <div className="min-w-0">

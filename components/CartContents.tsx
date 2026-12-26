@@ -11,7 +11,7 @@ import { fill, localePath } from "@/lib/i18n";
 import { formatPrice } from "@/lib/price";
 import type { Lang } from "@/lib/types";
 import type { Dictionary } from "@/dictionaries/he";
-import { LogoMark } from "./PhotoSoon";
+import { isPhoto } from "@/lib/picture-kind";
 
 export type CartLabels = Dictionary["cart"] & { onRequest: string };
 
@@ -36,11 +36,7 @@ export function LineInfo({ line, quantity, lang, onRequest, onNavigate, children
   return (
     <>
       <div className="relative size-20 shrink-0 bg-panel">
-        {line.image.src ? (
-          <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className="object-contain" />
-        ) : (
-          <LogoMark className="absolute top-1/2 left-1/2 w-16 -translate-x-1/2 -translate-y-1/2" />
-        )}
+        <Image src={line.image.src} alt={line.image.alt} fill sizes="80px" className={isPhoto(line.image.src) ? "object-cover" : "object-contain"} />
       </div>
       <div className="min-w-0 flex-1">
         <Link href={line.href} onClick={onNavigate} className="tap-text font-bold underline-offset-2 hover:underline">

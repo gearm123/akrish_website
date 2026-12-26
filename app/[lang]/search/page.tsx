@@ -8,7 +8,7 @@ import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
 import { pageCount, pageOf, parseQuery } from "@/lib/listing";
 import { photosFirst } from "@/lib/stock";
 import { buildMetadata } from "@/lib/seo";
-import { toKitCards } from "@/lib/view";
+import { cardLabels, toKitCards } from "@/lib/view";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/search">): Promise<Metadata> {
   const { lang } = await params;
@@ -95,7 +95,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
           <section className="mt-10">
             <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.listing.kits}</h2>
             <p className="mb-5 text-muted">{fill(t.listing.count, { count: String(found.kits.length) })}</p>
-            <KitGrid kits={await toKitCards(pageOf(found.kits, page), lang)} labels={t.kit} />
+            <KitGrid kits={await toKitCards(pageOf(found.kits, page), lang)} labels={cardLabels(lang)} />
             <Pagination
               page={page}
               pages={pages}

@@ -5,7 +5,7 @@ export type Frame = [number, number, number, number];
 const x3 = { credit: "Photo: Calreyn88, CC BY-SA 4.0, edited", tinted: true, frame: [99, 24, 1502, 1195] as Frame };
 
 /**
- * `credit` where the photo's licence asks for one; `tinted` where wheels or cage are coloured too.
+ * `credit` where the photo's licence asks for one (given on /photo-credits); `tinted` where wheels or cage are coloured too.
  * `doorsAddOn` where the doors are plain until that product is added: a second picture has them drawn.
  * `frame` is where the vehicle is, so the product page can size its picture box around it.
  */

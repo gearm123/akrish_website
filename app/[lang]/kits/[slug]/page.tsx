@@ -19,8 +19,10 @@ import { lamed } from "@/lib/hebrew";
 import { getGuideVideo } from "@/lib/media";
 import { defaultCurrency } from "@/lib/price";
 import { absoluteUrl, buildMetadata, siteUrl } from "@/lib/seo";
-import { illustration, kitPhoto, photoNote, realPicture } from "@/lib/stock";
-import { getColorOptions, getRelatedCards, quoteHref } from "@/lib/view";
+import { isPhoto } from "@/lib/picture-kind";
+import { kitPicture } from "@/lib/pictures";
+import { kitPhoto } from "@/lib/stock";
+import { cardLabels, getColorOptions, getRelatedCards, quoteHref } from "@/lib/view";
 import { keep } from "@/lib/keep";
 
 const textures = ["white", "chrome", "holographic"];
@@ -104,9 +106,8 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   // Before launch one temporary photo stands in for a sample kit's placeholder pictures.
   // Only a photo of this very model: the page is headed by its name.
   const photo = await kitPhoto(kit, { exact: true });
-  const vehiclePicture = photo ? undefined : illustration(kit);
+  const picture = photo?.src ?? kitPicture(kit);
   const drawn = [...new Set([kit.flatImage, ...kit.variants.map((v) => v.image)])].filter(Boolean);
-  // A demo picture is drawn on a photo that may have to be credited where it is shown.
   const demo = demoRenders[kit.designCode];
   const colors = await getColorOptions(kit, lang);
   const images = [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${versioned(src)}`);
@@ -188,22 +189,16 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           variants={kit.variants}
           colors={colors}
           initial={initial}
-          picture={
-            photo ? { src: photo.src, cover: true }
-            : vehiclePicture ? { src: vehiclePicture.src, cover: true, note: photoNote(vehiclePicture, t.kit) }
-            : kit.variants.length ? undefined : { src: realPicture(kit.flatImage) }
-          }
-          alt={vehiclePicture ? photoNote(vehiclePicture, t.kit) : alt}
+          picture={photo || !kit.variants.length ? { src: picture, cover: Boolean(photo) || isPhoto(picture) } : undefined}
+          alt={!photo && !drawn.length ? name : alt}
           quoteHref={quote}
           versions={kit.confirmVersion ? kit.versions : undefined}
           photos={kit.isSample ? [] : installed}
-          credit={demo?.credit}
-          tinted={demo?.tinted}
           frame={demo?.frame}
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
           years={pickable}
-          labels={{ ...t.product, photoSoon: t.kit.photoSoon, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease, close: t.nav.close }}
+          labels={{ ...t.product, year: t.filters.year, quantity: t.cart.quantity, increase: t.cart.increase, decrease: t.cart.decrease, close: t.nav.close }}
           heading={
             <>
               <h1 className="text-3xl md:text-5xl">{keep(name)}</h1>
@@ -329,16 +324,15 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
         {related.length > 0 && (
           <section className={section}>
             <h2 className="mb-6 border-b border-paper pb-3 text-2xl">{t.product.related}</h2>
-            <KitGrid kits={related} labels={t.kit} row framed={false} />
+            <KitGrid kits={related} labels={cardLabels(lang)} row framed={false} />
           </section>
         )}
 
         <RecentlyViewed
           lang={lang}
           title={t.product.recent}
-          photoSoon={t.kit.photoSoon}
           slugs={(await getKits()).map((other) => other.slug)}
-          current={{ slug: kit.slug, name: kit.name, image: photo?.src ?? realPicture(kit.flatImage) }}
+          current={{ slug: kit.slug, name: kit.name, image: picture }}
         />
       </div>
 

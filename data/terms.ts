@@ -8,7 +8,7 @@ export const terms: { he: TermsSection[]; en: TermsSection[] } = {
   he: [
     {
       title: "הדמיות ועיצוב",
-      paragraphs: ["ההדמיות והסקיצות הן להמחשה בלבד. ייתכנו שינויים בגוונים, בצבעים ובמראה בפועל לעומת מה שמוצג על המסך. אנו עושים את מירב המאמצים להגיע למקסימום התאמה בין צבעי ההדפסה לצבעי ההדמיה על גבי המסך, אך יש לקחת בחשבון כי ייתכנו סטיות טבעיות עקב שינויי גוונים בין מסך למסך."],
+      paragraphs: ["התמונות וההדמיות הן להמחשה, והעיצוב הסופי מאושר לפני ההדפסה.", "ההדמיות והסקיצות הן להמחשה בלבד. ייתכנו שינויים בגוונים, בצבעים ובמראה בפועל לעומת מה שמוצג על המסך. אנו עושים את מירב המאמצים להגיע למקסימום התאמה בין צבעי ההדפסה לצבעי ההדמיה על גבי המסך, אך יש לקחת בחשבון כי ייתכנו סטיות טבעיות עקב שינויי גוונים בין מסך למסך."],
     },
     {
       title: "אספקה ומשלוחים",
@@ -42,7 +42,7 @@ export const terms: { he: TermsSection[]; en: TermsSection[] } = {
   en: [
     {
       title: "Previews and design",
-      paragraphs: ["Previews and sketches are for illustration only. The actual shades, colours and appearance may differ from what is shown on the screen. We make every effort to match the printed colours to the colours of the preview on screen as closely as possible, but please take into account that natural differences are possible because shades vary from screen to screen."],
+      paragraphs: ["Pictures and previews are for illustration, and the final design is approved before printing.", "Previews and sketches are for illustration only. The actual shades, colours and appearance may differ from what is shown on the screen. We make every effort to match the printed colours to the colours of the preview on screen as closely as possible, but please take into account that natural differences are possible because shades vary from screen to screen."],
     },
     {
       title: "Supply and shipping",

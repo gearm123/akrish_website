@@ -13,6 +13,8 @@
     "home-media": "node --no-warnings scripts/home-media.mjs",
     "temp-images": "node --no-warnings --env-file-if-exists=.env.local scripts/temp-images.mjs",
     "vehicle-photos": "node scripts/vehicle-photos.mjs",
+    "part-pictures": "node scripts/part-pictures.mjs",
+    "drawings": "node scripts/drawings.mjs",
     "og-images": "node scripts/og-images.mjs",
     "seo-check": "node scripts/seo-check.mjs"
   },

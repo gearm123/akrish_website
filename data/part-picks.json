@@ -1,0 +1,162 @@
+{
+ "items": {
+  "AKR-90": "doors",
+  "AKR-286": "doors",
+  "AKR-92": "doors",
+  "AKR-132": "doors",
+  "AKR-275": "doors",
+  "AKR-251": "doors",
+  "AKR-207": "doors",
+  "AKR-19": "doors",
+  "AKR-20": "doors",
+  "AKR-21": "doors",
+  "AKR-16": "doors",
+  "AKR-103": "doors",
+  "AKR-17": "roof",
+  "AKR-123": "roof",
+  "AKR-102": "roof",
+  "AKR-18": "roof",
+  "AKR-134": "roof",
+  "AKR-94": "fuel-tank",
+  "AKR-110": "fuel-tank",
+  "AKR-111": "fuel-tank",
+  "AKR-264": "fuel-tank",
+  "AKR-93": "rear-fender",
+  "AKR-101": "exhaust-cover",
+  "AKR-165": "mudguard",
+  "AKR-122": "window",
+  "AKR-130": "shock",
+  "AKR-151": "shock",
+  "AKR-105": "wheel",
+  "AKR-100": "wheel",
+  "AKR-136": "wheel",
+  "AKR-128": "wheel",
+  "AKR-154": "wheel",
+  "AKR-283": "chassis",
+  "AKR-113": "sticker-set",
+  "AKR-14": "front",
+  "AKR-15": "front",
+  "AKR-279": "front",
+  "AKR-274": "race-plates",
+  "AKR-23": "inner-fender",
+  "AKR-126": "exhaust",
+  "AKR-95": "mats",
+  "AKR-192": "cooler",
+  "AKR-193": "number-plates",
+  "AKR-257": "hull-decals",
+  "AKR-254": "hull-decals",
+  "AKR-259": "jet-ski",
+  "ACC-X3-ROOF": "roof",
+  "ACC-SEADOO-COOLER": "cooler",
+  "ACC-TROLLEY": "trolley"
+ },
+ "crops": {
+  "off-road/roof": {
+   "from": "demo/maverick-x3.jpg",
+   "at": [
+    505,
+    56,
+    250
+   ]
+  },
+  "off-road/window": {
+   "from": "vehicles/ranger",
+   "at": [
+    255,
+    70,
+    340
+   ]
+  },
+  "off-road/doors": {
+   "from": "vehicles/rzr-pro-r",
+   "at": [
+    462,
+    248,
+    228
+   ]
+  },
+  "off-road/wheel": {
+   "from": "demo/maverick-x3.jpg",
+   "at": [
+    400,
+    418,
+    450
+   ]
+  },
+  "off-road/mudguard": {
+   "from": "demo/maverick-x3.jpg",
+   "at": [
+    495,
+    282,
+    330
+   ]
+  },
+  "off-road/rear-fender": {
+   "from": "vehicles/rzr-pro-r",
+   "at": [
+    628,
+    232,
+    212
+   ]
+  },
+  "off-road/shock": {
+   "from": "demo/Polaris_RZR_XP_900.jpg",
+   "at": [
+    362,
+    294,
+    82
+   ]
+  },
+  "off-road/front": {
+   "from": "vehicles/rzr-pro-r",
+   "at": [
+    150,
+    323,
+    195
+   ]
+  },
+  "off-road/chassis": {
+   "from": "vehicles/rzr-pro-r",
+   "at": [
+    430,
+    168,
+    325
+   ]
+  },
+  "atv/wheel": {
+   "from": "demo/2007_Yamaha_Raptor.JPG",
+   "at": [
+    396,
+    415,
+    268
+   ]
+  },
+  "motorcycles/wheel": {
+   "from": "demo/2006HondaCBR600RR-001.jpg",
+   "at": [
+    600,
+    545,
+    215
+   ]
+  },
+  "maverick-1000-sport/doors": {
+   "from": "vehicles/maverick-1000-sport",
+   "at": [
+    380,
+    226,
+    188
+   ]
+  },
+  "maverick-x3-4-seat/wheel": {
+   "from": "vehicles/maverick-x3-4-seat",
+   "at": [
+    190,
+    358,
+    285
+   ]
+  },
+  "accessories/roof": {
+   "like": "off-road/roof"
+  }
+ }
+}

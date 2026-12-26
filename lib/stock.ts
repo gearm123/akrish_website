@@ -1,6 +1,7 @@
 /** Temporary photos for sample kits. One per kit, the same wherever the kit is shown. */
 import photos from "@/data/vehicle-photos.json";
 import { getKits, getModels } from "./catalog";
+import { vehicleDrawing } from "./picture-kind";
 import { tempEntries, tempEntry } from "./temp";
 import type { Kit } from "./types";
 
@@ -28,15 +29,15 @@ export async function photosFirst(kits: Kit[]): Promise<Kit[]> {
   return ranked.sort((a, b) => a.rank - b.rank).map(({ kit }) => kit);
 }
 
-/** `similar`: the photo is of a close relative of the model, and says so where it illustrates. */
+/** `similar`: the photo is of a close relative of the model. */
 export type VehiclePhoto = { src: string; similar?: boolean };
 
 /** An openly licensed photo of a model, or of a brand under "<category>-<brand>". Credited on /photo-credits. */
 export const vehiclePhoto = (key: string): VehiclePhoto | undefined => (photos as Record<string, VehiclePhoto>)[key];
 
 /**
- * For a full set with no picture of its own: a photo of a vehicle it is made for, shown with
- * the words that the decals are not on it. `modelId`: the model whose page it is shown on.
+ * For a full set with no picture of its own: a photo of a vehicle it is made for.
+ * `modelId`: the model whose page it is shown on.
  */
 export function illustration(kit: Kit, modelId?: string): VehiclePhoto | undefined {
   if (kit.general || kit.type === "item" || realPicture(kit.flatImage) || kit.variants.some((v) => realPicture(v.image))) return undefined;
@@ -54,8 +55,8 @@ export async function modelPicture(modelId: string): Promise<{ image: string; dr
   return image ? { image, drawn: true } : undefined;
 }
 
-/** A brand's tile: its own photo, else one of its models', else a design drawn on one. */
-export async function brandPicture(categoryId: string, brandId: string, temp?: string): Promise<{ image: string; drawn?: boolean } | undefined> {
+/** A brand's tile: its own photo, else one of its models', else a design drawn on one, else a drawing. */
+export async function brandPicture(categoryId: string, brandId: string, temp?: string): Promise<{ image: string; drawn?: boolean }> {
   const own = vehiclePhoto(`${categoryId}-${brandId}`)?.src ?? temp;
   if (own) return { image: own };
   const models = await getModels({ categoryId, brandId });
@@ -63,7 +64,7 @@ export async function brandPicture(categoryId: string, brandId: string, temp?: s
   const whole = models.length === 0 ? vehiclePhoto(brandId)?.src : undefined;
   if (whole) return { image: whole };
   const pictures = await Promise.all(models.map((m) => modelPicture(m.id)));
-  return pictures.find((p) => p && !p.drawn) ?? pictures.find(Boolean);
+  return pictures.find((p) => p && !p.drawn) ?? pictures.find(Boolean) ?? { image: vehicleDrawing(categoryId), drawn: true };
 }
 
 /** Whether the photo is of the vehicle the kit is made for, so the model may be named beside it. */
@@ -71,7 +72,3 @@ export const showsModel = (kit: Kit, photo: StockPhoto) => kit.modelIds.length =
 
 /** A photo of this model, or one marked as similar, for its tile and page head. */
 export const modelPhoto = (modelId: string): VehiclePhoto | undefined => vehiclePhoto(modelId) ?? tempEntries().find((entry) => entry.shows === modelId);
-
-/** The words shown on or under a photo that illustrates a model or a set. */
-export const photoNote = (photo: VehiclePhoto, t: { vehiclePhoto: string; similarModel: string }) =>
-  photo.similar ? `${t.vehiclePhoto} · ${t.similarModel}` : t.vehiclePhoto;

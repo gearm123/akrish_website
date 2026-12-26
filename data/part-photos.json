@@ -1,0 +1,114 @@
+{
+ "off-road/roof": {
+  "src": "/images/parts/off-road-roof.webp",
+  "title": "Can-Am Maverick X3 Turbo Talos T2S",
+  "author": "Calreyn88",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_X3_Turbo_Talos_T2S.jpg"
+ },
+ "off-road/window": {
+  "src": "/images/parts/off-road-window.webp",
+  "title": "Polaris Ranger XP 1000 black",
+  "author": "SolanaBogon",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_Ranger_XP_1000_black.jpg"
+ },
+ "off-road/doors": {
+  "src": "/images/parts/off-road-doors.webp",
+  "title": "Polaris RZR Pro R",
+  "author": "Rockford Fosgate",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_Pro_R.jpg"
+ },
+ "off-road/wheel": {
+  "src": "/images/parts/off-road-wheel.webp",
+  "title": "Can-Am Maverick X3 Turbo Talos T2S",
+  "author": "Calreyn88",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_X3_Turbo_Talos_T2S.jpg"
+ },
+ "off-road/mudguard": {
+  "src": "/images/parts/off-road-mudguard.webp",
+  "title": "Can-Am Maverick X3 Turbo Talos T2S",
+  "author": "Calreyn88",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_X3_Turbo_Talos_T2S.jpg"
+ },
+ "off-road/rear-fender": {
+  "src": "/images/parts/off-road-rear-fender.webp",
+  "title": "Polaris RZR Pro R",
+  "author": "Rockford Fosgate",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_Pro_R.jpg"
+ },
+ "off-road/shock": {
+  "src": "/images/parts/off-road-shock.webp",
+  "title": "Polaris RZR XP 900",
+  "author": "Tsward318",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_XP_900.jpg"
+ },
+ "off-road/front": {
+  "src": "/images/parts/off-road-front.webp",
+  "title": "Polaris RZR Pro R",
+  "author": "Rockford Fosgate",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_Pro_R.jpg"
+ },
+ "off-road/chassis": {
+  "src": "/images/parts/off-road-chassis.webp",
+  "title": "Polaris RZR Pro R",
+  "author": "Rockford Fosgate",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Polaris_RZR_Pro_R.jpg"
+ },
+ "atv/wheel": {
+  "src": "/images/parts/atv-wheel.webp",
+  "title": "2007 Yamaha Raptor",
+  "author": "08gullij at English Wikipedia",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "link": "https://commons.wikimedia.org/wiki/File:2007_Yamaha_Raptor.JPG"
+ },
+ "motorcycles/wheel": {
+  "src": "/images/parts/motorcycles-wheel.webp",
+  "title": "2006 Honda CBR600RR",
+  "author": "Rich Niewiroski Jr.",
+  "licence": "CC BY 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
+  "link": "https://commons.wikimedia.org/wiki/File:2006HondaCBR600RR-001.jpg"
+ },
+ "maverick-1000-sport/doors": {
+  "src": "/images/parts/maverick-1000-sport-doors.webp",
+  "title": "Can-Am Maverick sport DPS 1000R T - Mondial de l'Automobile de Paris 2018 - 001",
+  "author": "Thesupermat",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_sport_DPS_1000R_T_-_Mondial_de_l%27Automobile_de_Paris_2018_-_001.jpg"
+ },
+ "maverick-x3-4-seat/wheel": {
+  "src": "/images/parts/maverick-x3-4-seat-wheel.webp",
+  "title": "BRP Can-am Maverick X3 Max",
+  "author": "RL GNZLZ",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
+  "link": "https://www.flickr.com/photos/juanelo242a/49645221518/"
+ },
+ "accessories/roof": {
+  "src": "/images/parts/off-road-roof.webp",
+  "title": "Can-Am Maverick X3 Turbo Talos T2S",
+  "author": "Calreyn88",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "link": "https://commons.wikimedia.org/wiki/File:Can-Am_Maverick_X3_Turbo_Talos_T2S.jpg"
+ }
+}

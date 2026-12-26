@@ -3,7 +3,9 @@ import { navGroups } from "@/data/nav";
 import { getBrands, getCategories, getKitColors, getKitDetails, getModels, getRelatedKits, modelYears } from "./catalog";
 import { fill, getDictionary, localePath, tr } from "./i18n";
 import { formatPrice } from "./price";
-import { illustration, kitPhoto, photoNote, photosFirst, realPicture, showsModel, type StockPhoto } from "./stock";
+import { isDrawing, isPhoto, vehicleDrawing } from "./picture-kind";
+import { kitPicture } from "./pictures";
+import { kitPhoto, modelPhoto, photosFirst, showsModel, type StockPhoto } from "./stock";
 import { findVariant, hasColor, resolveColor, variantQuery } from "./variants";
 import { whatsappNumber } from "@/data/site-media";
 import { whatsappHref } from "./cart-message";
@@ -78,10 +80,30 @@ export type KitCardData = {
   colors: ColorOption[];
   /** The colour shown first. */
   color?: string;
-  /** `cover` for photos; flat artwork is shown whole. */
-  /** `note`: set for a photo of the vehicle without the decals, which the card says. */
-  image: { src: string; alt: string; cover?: boolean; note?: string };
+  /** `cover` for photos; flat artwork and drawings are shown whole. */
+  image: { src: string; alt: string; cover?: boolean };
+  /** A single item with a price is added to the cart from its card. */
+  add?: Addable;
 };
+
+/** What a card puts in the cart. */
+export type Addable = {
+  slug: string;
+  designCode: string;
+  catalogId?: number;
+  /** The product page's defaults. */
+  material?: string;
+  finish?: string;
+  /** The buyer's version has to be one of these. */
+  confirm?: string[];
+};
+
+/** The words of a product card. */
+export function cardLabels(lang: Lang) {
+  const { kit, product } = getDictionary(lang);
+  const { addToCart, version, chooseVersion, versionRequired } = product;
+  return { ...kit, addToCart, version, chooseVersion, versionRequired };
+}
 
 /** A kit's colours, each with its first (full) picture and price. */
 export async function getColorOptions(kit: Kit, lang: Lang): Promise<ColorOption[]> {
@@ -132,7 +154,7 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
       // A filter by one colour shows the version with that accent, else the first that has it at all.
       const asked = resolveColor(kit.variants, color);
       const shown = colors.find((c) => c.id === asked) ?? colors.find((c) => color !== undefined && hasColor(c.id, color)) ?? colors[0];
-      const picture = realPicture(shown?.image ?? kit.flatImage);
+      const picture = shown?.image || kitPicture(kit, modelId);
       const price = shown?.price ?? (kit.price === undefined ? undefined : formatPrice(kit.price, lang));
       const card: KitCardData = {
         id: kit.id,
@@ -148,57 +170,34 @@ export async function toKitCards(kits: Kit[], lang: Lang, { exact = false, color
         badges: [...(kit.isSample ? [t.kit.sample] : []), ...(kit.isCustomMade ? [t.kit.customMade] : [])],
         colors,
         color: shown?.id,
-        // "" while there is no photo, and then the card is the small one.
-        image: { src: picture, alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
+        image: { src: picture, alt: isDrawing(picture) || isPhoto(picture) ? name : fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }), cover: isPhoto(picture) },
+        add:
+          kit.type === "item" && kit.price !== undefined
+            ? { slug: kit.slug, designCode: kit.designCode, catalogId: kit.catalogId, material: kit.materialIds[0], finish: kit.finishIds[0], confirm: kit.confirmVersion ? kit.versions : undefined }
+            : undefined,
       };
-      const stock = await kitPhoto(kit, { exact });
-      const vehicle = stock ? undefined : illustration(kit, modelId);
-      if (vehicle) return { ...card, image: { src: vehicle.src, alt: "", cover: true, note: photoNote(vehicle, t.kit) } };
-      return withStockPhoto(card, kit, stock);
+      return withStockPhoto(card, kit, await kitPhoto(kit, { exact }));
     }),
   );
 }
 
-/** A product as a compact row, addable to the cart without opening its page. */
-export type ItemRow = {
-  slug: string;
-  designCode: string;
-  catalogId?: number;
-  name: string;
-  href: string;
-  versions?: string;
-  /** The buyer's version has to be one of these. */
-  confirm?: string[];
-  /** Omitted for a product sold by quote, which has `quoteHref` instead. */
-  price?: string;
-  quoteHref?: string;
-  /** Only a real photo. */
-  image?: string;
-  material?: string;
-  finish?: string;
-};
-
-export async function toItemRows(kits: Kit[], lang: Lang): Promise<ItemRow[]> {
-  return Promise.all(
-    kits.map(async (kit) => {
-      const name = tr(kit.name, lang);
-      return {
-        slug: kit.slug,
-        designCode: kit.designCode,
-        catalogId: kit.catalogId,
-        name,
-        href: localePath(lang, `/kits/${kit.slug}`),
-        versions: kit.versions?.join(" / "),
-        confirm: kit.confirmVersion ? kit.versions : undefined,
-        price: kit.price === undefined ? undefined : formatPrice(kit.price, lang),
-        quoteHref: kit.price === undefined ? quoteHref(name, lang) : undefined,
-        image: (await kitPhoto(kit, { exact: true }))?.src ?? (realPicture(kit.flatImage) || undefined),
-        // The product page's defaults.
-        material: kit.materialIds[0],
-        finish: kit.finishIds[0],
-      };
-    }),
-  );
+/** The first card of a model with no ready set: a set designed for it, asked for by quote. Not a product. */
+export function customSetCard(model: { id: string; name: string }, categoryId: string, kind: string, lang: Lang): KitCardData {
+  const t = getDictionary(lang);
+  const name = fill(t.listing.customSet, { name: model.name });
+  const photo = modelPhoto(model.id)?.src;
+  const href = quoteHref(model.name, lang);
+  return {
+    id: "custom-set",
+    categoryId,
+    href,
+    name,
+    kind,
+    quoteHref: href,
+    badges: [],
+    colors: [],
+    image: { src: photo ?? vehicleDrawing(categoryId), alt: name, cover: Boolean(photo) },
+  };
 }
 
 export async function getRelatedCards(slug: string, lang: Lang, count = 4): Promise<KitCardData[]> {

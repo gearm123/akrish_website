@@ -61,7 +61,6 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
       banner={homeMedia.categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
       tiles={{
         title: t.listing.brands,
-        moreTitle: t.listing.moreBrands,
         items: tiles,
       }}
       subject={{ name: tr(category.name, lang) }}

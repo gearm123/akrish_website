@@ -11,40 +11,22 @@ const alone = "w-full sm:[&>article]:flex-row sm:[&>article]:items-center sm:[&>
  * the featured strip. `wide` is the listing pages' large card, without a border on desktop.
  */
 export function KitGrid({ kits, labels, row = false, framed = row, wide = false }: { kits: KitCardData[]; labels: KitCardLabels; row?: boolean; framed?: boolean; wide?: boolean }) {
-  // In the popular and related rows, cards with a picture come first and the small ones
-  // have rows of their own, which they always fill.
+  // The popular and related rows share the whole width between their cards.
   if (row && !framed) {
-    const pictured = kits.filter((kit) => kit.image.src);
-    const small = kits.filter((kit) => !kit.image.src);
     return (
-      <div className="flex flex-col gap-4">
-        {pictured.length > 0 && (
-          <ul className={`no-scrollbar flex snap-x gap-4 overflow-x-auto lg:grid ${columns[pictured.length] ?? "lg:grid-cols-4"}`}>
-            {pictured.map((kit) => (
-              <li key={kit.id} className={`shrink-0 snap-start lg:w-auto ${pictured.length === 1 ? alone : pictured.length === 2 ? "w-[72%] sm:w-[calc(50%-0.5rem)]" : "w-[72%] sm:w-[44%]"}`}>
-                <KitCard kit={kit} labels={labels} wide={wide} />
-              </li>
-            ))}
-          </ul>
-        )}
-        {small.length > 0 && (
-          <ul className="flex flex-wrap gap-4">
-            {small.map((kit) => (
-              <li key={kit.id} className="min-w-0 grow basis-full sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(25%-0.75rem)]">
-                <KitCard kit={kit} labels={labels} wide={wide} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <ul className={`no-scrollbar flex snap-x gap-4 overflow-x-auto lg:grid ${columns[kits.length] ?? "lg:grid-cols-4"}`}>
+        {kits.map((kit) => (
+          <li key={kit.id} className={`shrink-0 snap-start lg:w-auto ${kits.length === 1 ? alone : kits.length === 2 ? "w-[72%] sm:w-[calc(50%-0.5rem)]" : "w-[72%] sm:w-[44%]"}`}>
+            <KitCard kit={kit} labels={labels} wide={wide} />
+          </li>
+        ))}
+      </ul>
     );
   }
-  // Beside a large card, a small one keeps its own height.
-  const mixed = kits.some((kit) => kit.image.src);
   return (
     <ul className={row ? "no-scrollbar flex snap-x gap-4 overflow-x-auto lg:grid lg:grid-cols-4" : `grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 ${wide ? "lg:gap-x-4" : ""}`}>
       {kits.map((kit) => (
-        <li key={kit.id} className={`${row ? "w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-auto" : ""} ${mixed && !framed && !kit.image.src ? "self-start" : ""}`}>
+        <li key={kit.id} className={row ? "w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-auto" : ""}>
           <KitCard kit={kit} labels={labels} framed={framed} wide={wide} />
         </li>
       ))}

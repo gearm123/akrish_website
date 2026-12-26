@@ -15,20 +15,19 @@ type Props = {
   template?: boolean;
   /** Without one the banner stays plain and dark. */
   image?: string;
-  /** Small words on the picture. With them the picture keeps a 4:3 box, so the whole vehicle shows. */
-  caption?: string;
+  /** The picture keeps a 4:3 box, so the whole vehicle shows. */
+  wholeVehicle?: boolean;
 };
 
 /** Dark full-width head of the category, brand and model pages. */
-export function PageBanner({ lang, crumbs, breadcrumbsLabel, title, badge, text, template, image, caption }: Props) {
+export function PageBanner({ lang, crumbs, breadcrumbsLabel, title, badge, text, template, image, wholeVehicle }: Props) {
   return (
     <header className={`cut-corner dark-texture relative isolate flex min-h-[18.75rem] flex-col justify-end overflow-hidden ${image ? "lg:min-h-96" : ""}`}>
       {/* The photo never sits under the words, so the vehicle stays in view: above them on small screens, beside them on large ones. */}
       {image && (
-        <div className={`relative lg:absolute lg:inset-y-0 lg:end-0 lg:-z-10 lg:h-auto ${caption ? "aspect-[4/3] md:mx-auto md:h-80 lg:mx-0 lg:aspect-auto lg:w-[32rem]" : "h-56 md:h-80 lg:w-1/2"}`}>
-          <Image src={image} alt="" fill loading="eager" fetchPriority="high" quality={caption ? 60 : 75} sizes={caption ? "(min-width: 64rem) 32rem, (min-width: 48rem) 27rem, 100vw" : "(min-width: 64rem) 50vw, 100vw"} className="object-cover" />
-          <div aria-hidden="true" className={`absolute inset-0 bg-linear-to-t from-ink to-transparent lg:bg-linear-to-r lg:rtl:bg-linear-to-l ${caption ? "to-15%" : "to-35% lg:to-40%"}`} />
-          {caption && <p data-shared className="absolute bottom-0 start-0 bg-black/70 px-2 py-1 text-xs text-white">{caption}</p>}
+        <div className={`relative lg:absolute lg:inset-y-0 lg:end-0 lg:-z-10 lg:h-auto ${wholeVehicle ? "aspect-[4/3] md:mx-auto md:h-80 lg:mx-0 lg:aspect-auto lg:w-[32rem]" : "h-56 md:h-80 lg:w-1/2"}`}>
+          <Image src={image} alt="" fill loading="eager" fetchPriority="high" quality={wholeVehicle ? 60 : 75} sizes={wholeVehicle ? "(min-width: 64rem) 32rem, (min-width: 48rem) 27rem, 100vw" : "(min-width: 64rem) 50vw, 100vw"} className="object-cover" />
+          <div aria-hidden="true" className={`absolute inset-0 bg-linear-to-t from-ink to-transparent lg:bg-linear-to-r lg:rtl:bg-linear-to-l ${wholeVehicle ? "to-15%" : "to-35% lg:to-40%"}`} />
         </div>
       )}
       <div className={`wrap py-7 md:py-8 ${image ? "max-lg:pt-3" : ""}`}>

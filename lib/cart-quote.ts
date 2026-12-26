@@ -4,6 +4,7 @@ import { itemKey, toItems, type CartItem } from "./cart";
 import { getKitColors, getKitDetails } from "./catalog";
 import { getCrm } from "./crm";
 import { fill, getDictionary, localePath, tr } from "./i18n";
+import { kitPicture } from "./pictures";
 import { kitPhoto } from "./stock";
 import { doorQuery, matchVariant, soldAs, variantQuery } from "./variants";
 import type { Lang } from "./types";
@@ -59,7 +60,7 @@ export async function quoteCart(items: CartItem[], lang: Lang): Promise<CartDeta
         key,
         name,
         href: localePath(lang, `/kits/${kit.slug}${variantQuery(kit, variant) || doorQuery(sold.door)}`),
-        image: { src: photo?.src ?? pictureWith(kit.designCode, variant?.image ?? kit.flatImage, chosen.map((c) => c.catalogId)), alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
+        image: { src: photo?.src ?? (pictureWith(kit.designCode, variant?.image ?? kit.flatImage, chosen.map((c) => c.catalogId)) || kitPicture(kit)), alt: fill(kit.isSample ? t.kit.sampleAlt : t.kit.imageAlt, { name }) },
         options: [
           { label: t.product.designCode, value: sold.designCode },
           { label: t.product.doors.legend, value: sold.door && t.product.doors[sold.door] },

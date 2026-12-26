@@ -8,7 +8,7 @@ import { hasOwnContent } from "@/lib/model-content";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
 import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
-import { modelPhoto, photoNote } from "@/lib/stock";
+import { modelPhoto } from "@/lib/stock";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
   const { lang, category: categorySlug, brand: brandSlug, model: modelSlug } = await params;
@@ -100,7 +100,7 @@ export default async function ModelPage({ params, searchParams }: PageProps<"/[l
         { name: tr(model.name, lang), path },
       ]}
       banner={photo?.src}
-      bannerNote={photo && photoNote(photo, t.kit)}
+      wholeVehicle={Boolean(photo)}
       subject={{ name: target, isModel: true }}
       path={path}
       scope={{ modelId: model.id, categoryId: category.id, brandId: brand.id }}

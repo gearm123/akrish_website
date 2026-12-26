@@ -5,7 +5,8 @@ import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib
 import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
-import { modelPicture, photoNote, vehiclePhoto } from "@/lib/stock";
+import { vehicleDrawing } from "@/lib/picture-kind";
+import { modelPicture, vehiclePhoto } from "@/lib/stock";
 import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
@@ -70,15 +71,14 @@ export default async function BrandPage({ params }: PageProps<"/[lang]/[category
         { name: tr(brand.name, lang), path },
       ]}
       banner={own?.src ?? tempImage(`brand-${category.slug}-${brand.slug}`)}
-      bannerNote={own && photoNote(own, t.kit)}
+      wholeVehicle={Boolean(own)}
       tiles={{
         title: t.listing.models,
-        moreTitle: t.listing.moreModels,
         compact: true,
         items: await Promise.all(models.map(async (m) => ({
           name: tr(m.name, lang),
           href: localePath(lang, `${path}/${m.slug}`),
-          ...(await modelPicture(m.id)),
+          ...((await modelPicture(m.id)) ?? { image: vehicleDrawing(category.id), drawn: true }),
           count: realKitCount(kits.filter((kit) => kit.modelIds.includes(m.id)), lang),
         }))),
       }}

@@ -21,7 +21,7 @@ import { tempImage } from "@/lib/temp";
 import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
 import { getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, placeholderFor, siteLive, siteUrl } from "@/lib/seo";
-import { getNavTree, toKitCards } from "@/lib/view";
+import { cardLabels, getNavTree, toKitCards } from "@/lib/view";
 import { keep } from "@/lib/keep";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -161,8 +161,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <h2 id="preview" className="text-3xl md:text-4xl">{t.preview.title}</h2>
               <p className="mt-3 max-w-xl text-white/80">{t.preview.text}</p>
               <Link href={preview.href} className="btn mt-5">{t.preview.cta}</Link>
-              {/* The demo renders are drawn on a CC BY-SA photo, which has to be credited where it is shown. */}
-              {preview.image.src.startsWith("/images/demo/") && <p dir="ltr" className="mt-3 text-xs text-muted rtl:text-right">Photo: Calreyn88, CC BY-SA 4.0, edited</p>}
             </div>
           </section>
         )}
@@ -184,7 +182,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               {/* The search page without a query lists every kit. */}
               <Link href={localePath(lang, "/search")} className="btn">{t.featured.all}</Link>
             </SectionHeading>
-            <FeaturedTabs tabs={tabs} label={t.featured.tabs} labels={t.kit} />
+            <FeaturedTabs tabs={tabs} label={t.featured.tabs} labels={cardLabels(lang)} />
           </div>
         </section>
       )}
