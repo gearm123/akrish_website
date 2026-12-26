@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getDictionary, fill } from "./i18n";
+import { fill } from "./i18n";
+import { getDictionary } from "./dictionary";
 import { lamed, modelOfBrand } from "./hebrew";
 
 describe("Hebrew names after ל", () => {

@@ -1,8 +1,10 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
-import { fill, getDictionary, hasEnglish, isLang, localePath, realKitCount, tr } from "@/lib/i18n";
+import { fill, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary, realKitCount } from "@/lib/dictionary";
 import { buildMetadata } from "@/lib/seo";
 import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
 import { vehicleDrawing } from "@/lib/picture-kind";
@@ -10,6 +12,7 @@ import { modelPicture, vehiclePhoto } from "@/lib/stock";
 import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
+  await loadContent();
   const { lang, category: categorySlug, brand: brandSlug } = await params;
   const category = await getCategory(categorySlug);
   const brand = category && (await getBrands(category.id)).find((b) => b.slug === brandSlug);
@@ -33,6 +36,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]">["params"]) {
 }
 
 export async function generateStaticParams() {
+  await loadContent();
   const all = await Promise.all(
     (await getCategories()).map(async (c) => (await getBrands(c.id)).map((b) => ({ category: c.slug, brand: b.slug }))),
   );
@@ -40,6 +44,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[category]/[brand]">): Promise<Metadata> {
+  await loadContent();
   const { lang, category, brand, path, title, description, kits } = await load(params);
   return buildMetadata({
     lang,
@@ -53,6 +58,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[category]
 }
 
 export default async function BrandPage({ params }: PageProps<"/[lang]/[category]/[brand]">) {
+  await loadContent();
   const { lang, category, brand, t, path, title, intro, kits } = await load(params);
   const others = (await getBrands(category.id)).filter((b) => b.id !== brand.id);
   const models = await getModels({ categoryId: category.id, brandId: brand.id });

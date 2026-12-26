@@ -1,16 +1,20 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { businessInfo } from "@/lib/business";
 import { OrderPlaced } from "@/components/OrderPlaced";
 import { PlacedSummary } from "@/components/PlacedSummary";
 import { crmMode, getCrm } from "@/lib/crm";
 import { CrmError } from "@/lib/crm/client";
 import { parse, ValidationError } from "@/lib/crm/schema";
 import { orderIdSchema, type OrderStatus } from "@/lib/crm/types";
-import { fill, getDictionary, isLang, localePath } from "@/lib/i18n";
+import { fill, isLang, localePath } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/checkout/confirmation">): Promise<Metadata> {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -18,6 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/checkout/c
 }
 
 export default async function Page({ params, searchParams }: PageProps<"/[lang]/checkout/confirmation">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -59,7 +64,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
           ) : (
             <p className="mt-6">{c.statusUnavailable}</p>
           )}
-          {typeof order === "string" && <PlacedSummary orderId={order} lang={lang} labels={c} cartLabels={{ ...t.cart, onRequest: t.kit.onRequest }} />}
+          {typeof order === "string" && <PlacedSummary orderId={order} lang={lang} labels={c} cartLabels={{ ...t.cart, onRequest: t.kit.onRequest }} addressLine={businessInfo().addressLine} />}
           <p className="notch mt-6 bg-panel p-5 font-bold">{c.supply}</p>
           <Link href={localePath(lang, "/")} className="btn mt-6">{t.notFound.back}</Link>
           {typeof order === "string" && <OrderPlaced orderId={order} />}

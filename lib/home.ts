@@ -1,9 +1,6 @@
 /** Home page photos, as written by scripts/home-media.mjs. A missing photo never hides its section. */
-import media from "@/data/home-media.json";
-import { categories } from "@/data/categories";
-import { featuredProducts } from "@/data/featured";
-import { recentWork } from "@/data/recent-work";
-import { brands, models } from "@/data/vehicles";
+import { content } from "./content/store";
+import type { Content } from "./content/types";
 import { getKits } from "./catalog";
 import { localePath, tr } from "./i18n";
 import { placeholderFor, siteLive } from "./seo";
@@ -11,22 +8,13 @@ import { photosFirst } from "./stock";
 import { tempImage } from "./temp";
 import type { Lang } from "./types";
 
-type HomeMedia = {
-  categories: Record<string, string>;
-  work: Record<string, string>;
-  custom: string | null;
-  hero: HeroSlide[];
-};
+export type { HeroSlide, HeroSource } from "./content/types";
 
-export type HeroSource = { mp4: string; webm: string; poster: string; width: number; height: number };
-export type HeroSlide =
-  | { type: "photo"; src: string }
-  | { type: "video"; mirror: boolean; desktop: HeroSource; mobile: HeroSource };
-
-export const homeMedia = media as HomeMedia;
+export const homeMedia = () => content().homeMedia;
 
 /** A temporary stock photo is captioned with its vehicle type only: it is not that model, nor our work. */
-export function getRecentWork(lang: Lang, photos: HomeMedia["work"] = homeMedia.work, temp = tempImage) {
+export function getRecentWork(lang: Lang, photos: Content["homeMedia"]["work"] = homeMedia().work, temp = tempImage) {
+  const { recentWork, models, brands, categories } = content();
   return recentWork.map(({ n, vehicle, category, model: slug }) => {
     const photo: string | undefined = photos[n];
     const stock = photo ? undefined : temp(`work-${n}`);
@@ -55,7 +43,7 @@ export async function getFeaturedKits(live = siteLive) {
   for (const kit of all.filter((k) => !k.isSample)) realCount[kit.categoryId] = (realCount[kit.categoryId] ?? 0) + 1;
 
   const designs = live ? [] : all.filter((kit) => kit.isSample && kit.isFeatured);
-  const sets = featuredProducts.flatMap((id) => all.find((kit) => kit.catalogId === id && !kit.isSample) ?? []);
+  const sets = content().featuredProducts.flatMap((id) => all.find((kit) => kit.catalogId === id && !kit.isSample) ?? []);
   const pool = [...designs, ...sets];
   const tabs = [...new Set(pool.map((kit) => kit.categoryId))].map(async (id) => (await photosFirst(pool.filter((kit) => kit.categoryId === id))).slice(0, 4));
   const kits = (await Promise.all(tabs)).flat();

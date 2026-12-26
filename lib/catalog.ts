@@ -1,50 +1,26 @@
 /**
- * The only way pages read catalog data. Everything is async so the seed files in
- * /data can be replaced by Postgres queries without touching any page.
+ * The only way pages read catalog data. It comes from the content layer (lib/content/store.ts),
+ * and products from the CRM once there is one.
  */
-import { categories } from "@/data/categories";
-import { navGroups } from "@/data/nav";
-import { colors, finishes, materials, styles, twoToneColors } from "@/data/options";
-import { hebrewSpellings } from "@/data/search-spellings";
-import { brands, models } from "@/data/vehicles";
+import { content } from "./content/store";
+import { twoToneColors } from "./content/tables";
 import { modelOfBrand } from "./hebrew";
 import { hasColor } from "./variants";
 import { getCrm } from "./crm";
+import { datedModels as withYears } from "./model-years";
 import type { Brand, Category, Kit, Model } from "./types";
 
 /** Kits and their prices come from the CRM; the rest is the site's own structure. */
 const allKits = (): Promise<Kit[]> => getCrm().getCatalog();
 
-type Years = NonNullable<Model["years"]>;
+const datedModels = (kits: Kit[]) => withYears(content().models, kits);
 
-/** Ranges that overlap or follow on, as one. */
-function joinYears(ranges: Years): Years {
-  const joined: Years = [];
-  for (const [from, to] of [...ranges].sort((a, b) => a[0] - b[0])) {
-    const last = joined[joined.length - 1];
-    if (!last || (last[1] !== undefined && from > last[1] + 1)) joined.push(to === undefined ? [from] : [from, to]);
-    else if (last[1] !== undefined) joined[joined.length - 1] = to === undefined ? [last[0]] : [last[0], Math.max(last[1], to)];
-  }
-  return joined;
-}
-
-/**
- * The models with their years, which come only from their sets and factory-match sets. One set
- * without years means the model's are not known.
- */
-function datedModels(kits: Kit[]): Model[] {
-  return models.map((model) => {
-    const sets = kits.filter((kit) => (kit.type === "set" || kit.type === "oem") && !kit.general && kit.modelIds.includes(model.id));
-    const years = sets.every((kit) => kit.years) ? joinYears(sets.flatMap((kit) => kit.years!)) : [];
-    return years.length ? { ...model, years } : model;
-  });
-}
-
-const modelsOf = (kit: Kit, all: Model[] = models) => all.filter((m) => kit.modelIds.includes(m.id));
+const modelsOf = (kit: Kit, all: Model[] = content().models) => all.filter((m) => kit.modelIds.includes(m.id));
 /** The one model a product is made for, if it is made for one. */
 const modelOf = (kit: Kit, all?: Model[]) => (!kit.general && kit.modelIds.length === 1 ? modelsOf(kit, all)[0] : undefined);
 /** The brand all its models share. */
 const brandOfKit = (kit: Kit) => {
+  const { brands } = content();
   if (kit.brandId) return brands.find((b) => b.id === kit.brandId);
   const ids = new Set(modelsOf(kit).map((m) => m.brandId));
   return ids.size === 1 ? brands.find((b) => ids.has(b.id)) : undefined;
@@ -84,21 +60,21 @@ export const modelTitle = (brand: string, model: string) => (/^\d/.test(model) ?
 /** "Sea-Doo Spark"; a model that already starts with its brand is not given it twice. */
 export const vehicleName = (brand: string, model: string) => (model.startsWith(brand) ? model : `${brand} ${model}`);
 export async function getColors() {
-  return colors;
+  return content().colors.filter((color) => !color.bodyOnly);
 }
 /** Everything a variant's colour can be: the single colours and the two-colour versions. */
 export async function getKitColors() {
-  return [...colors, ...twoToneColors];
+  return [...(await getColors()), ...twoToneColors(content().colors)];
 }
 export async function getStyles() {
-  return styles;
+  return content().styles;
 }
 
 export async function getCategories(): Promise<Category[]> {
-  return categories;
+  return content().categories;
 }
 export async function getCategory(slug: string) {
-  return categories.find((c) => c.slug === slug);
+  return content().categories.find((c) => c.slug === slug);
 }
 /** Models that have their own page. */
 export async function getModels(filter: { categoryId?: string; brandId?: string } = {}): Promise<Model[]> {
@@ -111,6 +87,7 @@ export async function getModels(filter: { categoryId?: string; brandId?: string 
 }
 /** Brands that have at least one model in the category. */
 export async function getBrands(categoryId: string): Promise<Brand[]> {
+  const { brands, models } = content();
   return brands.filter((b) => models.some((m) => m.brandId === b.id && m.categoryId === categoryId));
 }
 /** On a model's own page, a product is not dropped for a year nobody has given for that model. */
@@ -163,7 +140,7 @@ export const isSet = (kit: Kit) => setRank(kit) < 3;
 export async function getRelatedKits(slug: string, limit = 4): Promise<Kit[]> {
   const kit = (await allKits()).find((k) => k.slug === slug);
   if (!kit) return [];
-  const neighbours = navGroups.find((g) => g.categoryIds.includes(kit.categoryId))?.categoryIds ?? [];
+  const neighbours = content().navGroups.find((g) => g.categoryIds.includes(kit.categoryId))?.categoryIds ?? [];
   const rank = (k: Kit) => {
     if (k.categoryId === kit.categoryId) return !k.general && k.modelIds.some((id) => kit.modelIds.includes(id)) ? 0 : 1;
     // In the menu's order, so ATVs come before kids' kits.
@@ -179,10 +156,11 @@ const normalize = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu
 /** Every word of the query must appear, in either language or a design code; "mt07" finds "MT-07". */
 export async function searchCatalog(query: string) {
   const kits = await allKits();
+  const { brands, models, categories, spellings } = content();
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
   const matches = (...names: { he: string; en?: string }[]) => {
     const all = names.flatMap((n) => [n.he, n.en ?? ""]).join(" ");
-    const spelled = Object.entries(hebrewSpellings).flatMap(([name, spellings]) => (all.includes(name) ? spellings : []));
+    const spelled = Object.entries(spellings).flatMap(([name, found]) => (all.includes(name) ? found : []));
     const text = normalize([all, ...spelled].join(" "));
     return words.length > 0 && words.every((word) => text.includes(word));
   };
@@ -214,6 +192,7 @@ export async function getKitDetails(slug: string) {
   if (!kit) return undefined;
   const dated = datedModels(kits);
   const model = modelOf(kit, dated);
+  const { brands, categories, materials, finishes, styles } = content();
   return {
     kit,
     model,

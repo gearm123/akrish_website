@@ -3,8 +3,9 @@
 import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { framed, pictureWith, type Frame } from "@/data/demo-renders";
+import type { Frame } from "@/data/demo-renders";
 import { versioned } from "@/lib/asset";
+import { framed, pictureWith } from "@/lib/demo-pictures";
 import { addItem, maxColorChange, maxLettering } from "@/lib/cart";
 import { openCart, updateCart } from "@/lib/cart-store";
 import { fill } from "@/lib/i18n";
@@ -61,6 +62,8 @@ type Props = {
   children: ReactNode;
   /** Where the vehicle is in a drawn picture. */
   frame?: Frame;
+  /** The product that draws the doors on this design's pictures. */
+  doorsAddOn?: number;
   /** Previous and next design, at the top of the options. */
   pager?: ReactNode;
   /** The page's full address, without the chosen colour. */
@@ -70,7 +73,7 @@ type Props = {
 const chip =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-field px-3 has-checked:border-paper has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)";
 
-export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, frame, pager, share }: Props) {
+export function KitConfigurator({ kit, extras, doors, initialDoor, variants, colors, initial, materials, finishes, years, picture, alt, photos, labels, lang, price, priceLabels, quoteHref, versions, heading, facts, children, frame, doorsAddOn, pager, share }: Props) {
   const [variant, setVariant] = useState(() => findVariant(variants, initial.color, initial.coverage));
   const [material, setMaterial] = useState(materials[0]?.id);
   const [finish, setFinish] = useState(finishes[0]?.id);
@@ -103,13 +106,13 @@ export function KitConfigurator({ kit, extras, doors, initialDoor, variants, col
   const versionField = useRef<HTMLSelectElement>(null);
 
   const added = extras.filter((extra) => chosen.includes(extra.slug));
-  const pictured = (image: string) => pictureWith(kit.designCode, image, added.map((extra) => extra.catalogId));
+  const pictured = (image: string) => pictureWith(doorsAddOn, image, added.map((extra) => extra.catalogId));
   // Thumbnails keep the set's own picture; the large one follows what is added to it.
   const plain = picture?.src ?? variant?.image ?? "";
   const cover = { src: pictured(plain), alt, cover: picture?.cover };
   const images = [cover, ...photos.map((photo) => ({ ...photo, cover: true }))];
   // Both pictures of every colour wait in the box, so neither choice flashes.
-  const others = variants.flatMap((v) => [v.image, ...extras.map((extra) => pictureWith(kit.designCode, v.image, [extra.catalogId]))]);
+  const others = variants.flatMap((v) => [v.image, ...extras.map((extra) => pictureWith(doorsAddOn, v.image, [extra.catalogId]))]);
   const offered = variants.filter((v) => v.color === variant?.color && v.coverage);
   const basePrice = door ? door.price : variant ? variant.price : price;
   const extrasPrice = added.reduce((sum, extra) => sum + (extra.price ?? 0), 0);

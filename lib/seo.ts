@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { versioned } from "./asset";
-import { getDictionary, localePath } from "./i18n";
+import { localePath } from "./i18n";
+import { getDictionary } from "./dictionary";
 import type { Lang } from "./types";
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");

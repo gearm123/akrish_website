@@ -1,17 +1,19 @@
 /** Builds the order snapshot on the server, from the catalog and the CRM's prices. */
-import { pictureWith } from "@/data/demo-renders";
 import { itemKey } from "./cart";
 import { resolveItem } from "./cart-quote";
+import { content } from "./content/store";
+import { pictureWith } from "./demo-pictures";
 import { CrmError } from "./crm/client";
 import { getCrm } from "./crm";
 import type { Checkout, Order, OrderItem, Vehicle } from "./crm/types";
-import { getDictionary, tr } from "./i18n";
+import { tr } from "./i18n";
+import { getDictionary } from "./dictionary";
 import { termsVersion } from "./terms";
 
 export async function buildOrder(checkout: Checkout): Promise<Order> {
   const { language } = checkout;
   // Accepting an older text is not accepting this one.
-  if (checkout.termsVersion !== termsVersion) throw new CrmError("conflict", "The terms have changed", 409);
+  if (checkout.termsVersion !== termsVersion()) throw new CrmError("conflict", "The terms have changed", 409);
   const quote = await getCrm().getPriceQuote(checkout.items);
   const named = (choice?: { id: string; name: { he: string; en?: string } }) => choice && { id: choice.id, name: tr(choice.name, language) };
 
@@ -41,7 +43,7 @@ export async function buildOrder(checkout: Checkout): Promise<Order> {
         vehicle,
         color: named(color),
         coverage: variant?.coverage && { id: variant.coverage, name: getDictionary(language).product.coverages[variant.coverage] },
-        image: pictureWith(kit.designCode, variant?.image ?? kit.flatImage, checkout.items.map((i) => i.catalogId)) || undefined,
+        image: pictureWith(content().demoRenders[kit.designCode]?.doorsAddOn, variant?.image ?? kit.flatImage, checkout.items.map((i) => i.catalogId)) || undefined,
         material: named(chosenMaterial),
         finish: named(chosenFinish),
         year: item.year,

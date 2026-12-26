@@ -49,3 +49,6 @@ next-env.d.ts
 
 # reference screenshots
 /.screens/
+
+# copies of the database content, and the local database
+/.content/

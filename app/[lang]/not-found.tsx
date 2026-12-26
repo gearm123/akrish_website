@@ -1,8 +1,11 @@
+import { loadContent } from "@/lib/content/store";
 import Link from "next/link";
 import { lang as rootLang } from "next/root-params";
-import { fill, getDictionary, isLang, localePath } from "@/lib/i18n";
+import { fill, isLang, localePath } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 
 export default async function NotFound() {
+  await loadContent();
   const value = await rootLang();
   const lang = value && isLang(value) ? value : "he";
   const t = getDictionary(lang);

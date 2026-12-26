@@ -3,7 +3,8 @@ import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { getBrands, getColors, getKits, getModels, getStyles, isSet, modelYears, setRank, type KitFilter } from "@/lib/catalog";
 import { hasColor } from "@/lib/variants";
-import { fill, getDictionary, kitCount, localePath, realKitCount, tr } from "@/lib/i18n";
+import { fill, localePath, tr } from "@/lib/i18n";
+import { getDictionary, kitCount, realKitCount } from "@/lib/dictionary";
 import { breadcrumbList, type Crumb } from "@/lib/jsonld";
 import { isFiltered, pageCount, pageOf, queryString, type ListingQuery } from "@/lib/listing";
 import type { Kit, Lang } from "@/lib/types";
@@ -11,9 +12,7 @@ import { photosFirst } from "@/lib/stock";
 import { cardLabels, customSetCard, quoteHref, toKitCards } from "@/lib/view";
 import { whatsappHref } from "@/lib/cart-message";
 import { fillValues } from "@/lib/text-values";
-import { whatsappNumber } from "@/data/site-media";
-import { brandText, categoryText } from "@/data/page-text";
-import { categoryContent, modelContent } from "@/data/seo-content";
+import { content as siteContent } from "@/lib/content/store";
 import { Filters } from "./Filters";
 import { InfoStrip } from "./InfoStrip";
 import { JsonLd } from "./JsonLd";
@@ -54,6 +53,7 @@ const POPULAR = 4;
  */
 export async function Listing({ lang, title, description, crumbs, banner, wholeVehicle, tiles, subject, path, scope, query = unfiltered, all = false, links }: Props) {
   const t = getDictionary(lang);
+  const { whatsappNumber, brandText, categoryText, categoryContent, modelContent } = siteContent();
   const action = localePath(lang, path);
   const full = all || Boolean(scope.modelId);
 

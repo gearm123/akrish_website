@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { pictureWith } from "@/data/demo-renders";
+import { demoRenders } from "@/data/demo-renders";
+import { pictureWith } from "./demo-pictures";
 import { kits } from "@/data/kits";
 import { quoteCart } from "./cart-quote";
 import { parse } from "./crm/schema";
@@ -18,7 +19,7 @@ const photo = (angle: "front" | "rear") => ({ uploadId: angle, angle, fileName: 
 describe("the RZR's doors", () => {
   it("has both pictures of every colour", () => {
     for (const { image } of rzr.variants) {
-      for (const src of [image, pictureWith(rzr.designCode, image, [16])]) expect(existsSync(`public${src}`), src).toBe(true);
+      for (const src of [image, pictureWith(demoRenders[rzr.designCode].doorsAddOn, image, [16])]) expect(existsSync(`public${src}`), src).toBe(true);
     }
   });
 
@@ -31,7 +32,7 @@ describe("the RZR's doors", () => {
     const checkout = parse(checkoutSchema, {
       idempotencyKey: "0123456789abcdef", language: "en", items, delivery: { method: "pickup" }, paymentMethod: "card",
       customer: { name: "Test Person", phone: "050-123-4567", email: "t@example.com" },
-      photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion,
+      photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion: termsVersion(),
     });
     const order = parse(orderSchema, await buildOrder(checkout));
     expect(order.items[0].image).toBe(src);

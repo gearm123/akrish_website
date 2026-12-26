@@ -1,6 +1,6 @@
 /** Stands in for the CRM: today's catalog, sample answers, nothing stored or sent. */
 import { createHash, randomUUID } from "node:crypto";
-import { kits } from "@/data/kits";
+import { content } from "../content/store";
 import { addBusinessDays } from "../business-days";
 import { itemKey } from "../cart";
 import { matchVariant, soldAs } from "../variants";
@@ -25,12 +25,12 @@ export function createMockCrm({ delayMs = 400 } = {}): CrmClient {
   return {
     // No delay here: the build asks for the catalog on every page.
     async getCatalog() {
-      return kits;
+      return content().kits;
     },
     async getPriceQuote(items: CartChoice[]) {
       await wait();
       const lines: PriceQuote["lines"] = items.flatMap((item) => {
-        const kit = kits.find((k) => k.slug === item.slug || k.id === item.slug);
+        const kit = content().kits.find((k) => k.slug === item.slug || k.id === item.slug);
         const sold = kit && soldAs(kit, item.designCode);
         if (!kit || !sold) return [];
         const variant = matchVariant(kit.variants, item.color, item.coverage);

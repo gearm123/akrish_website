@@ -1,16 +1,19 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { KitGrid } from "@/components/KitGrid";
 import { Pagination } from "@/components/Pagination";
 import { getKits, searchCatalog } from "@/lib/catalog";
-import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
+import { fill, isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { pageCount, pageOf, parseQuery } from "@/lib/listing";
 import { photosFirst } from "@/lib/stock";
 import { buildMetadata } from "@/lib/seo";
 import { cardLabels, toKitCards } from "@/lib/view";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/search">): Promise<Metadata> {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -24,6 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/search">):
 }
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/[lang]/search">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);

@@ -1,9 +1,10 @@
+import { content, loadContent } from "@/lib/content/store";
 import { notFound } from "next/navigation";
 import { SocialLinks } from "@/components/SocialLinks";
 import { SupportPage, supportMetadata } from "@/components/SupportPage";
-import { addressLine, mapsUrl, phone, phoneHref } from "@/data/business";
-import { social } from "@/data/site-media";
-import { getDictionary, isLang, tr } from "@/lib/i18n";
+import { businessInfo } from "@/lib/business";
+import { isLang, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { socialItems } from "@/lib/media";
 
 export function generateMetadata({ params }: PageProps<"/[lang]/contact">) {
@@ -11,9 +12,12 @@ export function generateMetadata({ params }: PageProps<"/[lang]/contact">) {
 }
 
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
+  const { addressLine, mapsUrl, phone, phoneHref } = businessInfo();
+  const { social } = content();
   const card = "notch bg-panel p-6 md:p-8";
 
   return (

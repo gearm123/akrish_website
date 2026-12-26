@@ -1,3 +1,4 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { Archivo_Black, Heebo, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -6,7 +7,8 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { dirOf, getDictionary, isLang, langs } from "@/lib/i18n";
+import { dirOf, isLang, langs } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { ogImage, siteUrl } from "@/lib/seo";
 import "../globals.css";
 
@@ -24,6 +26,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   };
 }
 
+/** Netlify's day at the edge: a page also rebuilds from the published copy without being asked. */
+export const revalidate = 86400;
+
 export function generateStaticParams() {
   return langs.map((lang) => ({ lang }));
 }
@@ -31,6 +36,7 @@ export function generateStaticParams() {
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
+  await loadContent();
   const t = getDictionary(lang);
 
   return (

@@ -1,3 +1,4 @@
+import { content, loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import Image from "@/components/VersionedImage";
 import Link from "next/link";
@@ -10,21 +11,21 @@ import { VideoCards } from "@/components/VideoCards";
 import { InstallGuides } from "@/components/InstallGuides";
 import { KitFinder, type FinderBrand } from "@/components/KitFinder";
 import { getCategories, getKits } from "@/lib/catalog";
-import { address, phoneHref } from "@/data/business";
+import { businessInfo } from "@/lib/business";
 import { versioned } from "@/lib/asset";
-import { installVideo, social } from "@/data/site-media";
 import { toEmbed } from "@/lib/embed";
-import { homeTiles } from "@/data/home-tiles";
 import { getGuides } from "@/lib/guides";
 import { getFeaturedKits, homeMedia } from "@/lib/home";
 import { tempImage } from "@/lib/temp";
-import { fill, getDictionary, isLang, localePath, tr } from "@/lib/i18n";
+import { fill, isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { getRealInstallCards, sameAs } from "@/lib/media";
 import { absoluteUrl, buildMetadata, placeholderFor, siteLive, siteUrl } from "@/lib/seo";
 import { cardLabels, getNavTree, toKitCards } from "@/lib/view";
 import { keep } from "@/lib/keep";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -37,17 +38,21 @@ const tile = "relative isolate flex min-h-[24rem] min-w-0 text-white md:h-[600px
 const shade = "absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/10";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
   const categories = await getCategories();
+  const { address, phoneHref } = businessInfo();
+  const { social, videos, homeTiles } = content();
+  const installVideo = videos.install;
   const { kits } = await getFeaturedKits();
   const featured = await toKitCards(kits, lang);
   const tabs = categories
     .map((c) => ({ id: c.id, name: tr(c.name, lang), kits: featured.filter((k) => k.categoryId === c.id) }))
     .filter((tab) => tab.kits.length > 0);
 
-  const customPhoto = homeMedia.custom ?? tempImage("custom") ?? placeholderFor("/images/banner.jpg");
+  const customPhoto = homeMedia().custom ?? tempImage("custom") ?? placeholderFor("/images/banner.jpg");
   const bannerPhoto = placeholderFor("/images/guide.jpg");
   // The kit the "on the vehicle" tile shows; a sample goes away once the site is live.
   const canyon = (await getKits()).find((kit) => kit.designCode === "SAMPLE-002" && !(siteLive && kit.isSample));
@@ -112,7 +117,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <SectionHeading id="types" eyebrow={t.eyebrows.types} title={t.shopByType} />
           <ul className="no-scrollbar flex snap-x gap-4 overflow-x-auto md:grid md:grid-cols-4 md:overflow-visible">
             {homeTiles.map((item) => {
-              const photo = homeMedia.categories[item.link] ?? tempImage(`category-${item.link}`) ?? placeholderFor("/images/vehicle.jpg");
+              const photo = homeMedia().categories[item.link] ?? tempImage(`category-${item.link}`) ?? placeholderFor("/images/vehicle.jpg");
               return (
                 <li key={item.link} className="w-[68%] min-w-0 shrink-0 snap-start md:w-auto">
                   <Link href={localePath(lang, `/${item.link}`)} className="notch group relative block aspect-[3/4] overflow-hidden bg-[#111] text-white focus-visible:-outline-offset-4">
@@ -165,7 +170,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </section>
         )}
         <section className={`${tile} items-end bg-[#111]`} aria-labelledby="custom">
-          {customPhoto && <Image src={customPhoto} alt={homeMedia.custom ? t.custom.imageAlt : ""} fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-20 object-cover" />}
+          {customPhoto && <Image src={customPhoto} alt={homeMedia().custom ? t.custom.imageAlt : ""} fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-20 object-cover" />}
           <div className={shade} />
           <div className="p-4 py-10 md:p-10">
             <h2 id="custom" className="text-3xl md:text-4xl">{t.custom.title}</h2>

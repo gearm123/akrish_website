@@ -1,4 +1,5 @@
 /** Shared rules for our /api routes. Errors never carry CRM details to the browser. */
+import { loadContent } from "./content/store";
 import { CrmError, type CrmErrorCode } from "./crm/client";
 import { writesClosed } from "./crm";
 import { parse, ValidationError, type Schema } from "./crm/schema";
@@ -48,6 +49,9 @@ export function post<T>(schema: Schema<T>, work: (input: T) => Promise<unknown>,
       return failure(error);
     }
     if (writes && writesClosed()) return reply(503, "ordering-closed");
-    return answer(() => work(input));
+    return answer(async () => {
+      await loadContent();
+      return work(input);
+    });
   };
 }

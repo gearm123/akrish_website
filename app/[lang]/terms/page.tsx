@@ -1,12 +1,14 @@
+import { content, loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { terms } from "@/data/terms";
-import { fill, getDictionary, isLang } from "@/lib/i18n";
+import { fill, isLang } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { buildMetadata } from "@/lib/seo";
 import { termsVersion } from "@/lib/terms";
 import { keep } from "@/lib/keep";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/terms">): Promise<Metadata> {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -15,6 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/terms">): 
 }
 
 export default async function TermsPage({ params }: PageProps<"/[lang]/terms">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -26,7 +29,7 @@ export default async function TermsPage({ params }: PageProps<"/[lang]/terms">) 
           <p className="mb-5 border-4 border-[#b3261e] p-4 text-lg font-bold">{t.terms.draft}</p>
           <h1 className="text-3xl md:text-5xl">{t.terms.title}</h1>
           {lang === "en" && <p className="mt-4 font-bold">{t.terms.translation}</p>}
-          {terms[lang].map((section) => (
+          {content().terms[lang].map((section) => (
             <section key={section.title} className="mt-8">
               <h2 className="text-xl">{keep(section.title)}</h2>
               {section.paragraphs.map((paragraph) => (
@@ -35,7 +38,7 @@ export default async function TermsPage({ params }: PageProps<"/[lang]/terms">) 
             </section>
           ))}
           <p className="mt-10 text-sm text-muted">
-            {t.terms.version}: <bdi>{termsVersion}</bdi>
+            {t.terms.version}: <bdi>{termsVersion()}</bdi>
           </p>
         </div>
       </div>

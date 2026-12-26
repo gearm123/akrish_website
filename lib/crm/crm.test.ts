@@ -20,7 +20,7 @@ const checkout: Checkout = {
   paymentMethod: "bit",
   photos: [photo("front"), photo("rear")],
   termsAccepted: true,
-  termsVersion,
+  termsVersion: termsVersion(),
 };
 
 const issues = (run: () => unknown) => {
@@ -87,7 +87,7 @@ describe("mock CRM", () => {
   });
 
   it("saves the accepted terms version, and refuses an outdated one", async () => {
-    expect((await buildOrder(checkout)).termsVersion).toBe(termsVersion);
+    expect((await buildOrder(checkout)).termsVersion).toBe(termsVersion());
     await expect(buildOrder({ ...checkout, termsVersion: "old" })).rejects.toMatchObject({ code: "conflict" });
   });
 

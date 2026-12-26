@@ -1,12 +1,12 @@
+import { content, loadContent } from "@/lib/content/store";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "@/components/VersionedImage";
 import { SupportPage, supportMetadata } from "@/components/SupportPage";
-import { demoRenders } from "@/data/demo-renders";
-import { whatsappNumber } from "@/data/site-media";
 import { whatsappHref } from "@/lib/cart-message";
 import { getKits } from "@/lib/catalog";
-import { getDictionary, isLang, localePath, tr } from "@/lib/i18n";
+import { isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { keep } from "@/lib/keep";
 import { siteLive } from "@/lib/seo";
 
@@ -15,10 +15,12 @@ export function generateMetadata({ params }: PageProps<"/[lang]/custom-design">)
 }
 
 export default async function CustomDesignPage({ params }: PageProps<"/[lang]/custom-design">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
   const text = t.support.custom;
+  const { demoRenders, whatsappNumber } = content();
   // One sample design to a vehicle; the sample pictures go once the site is live.
   const designs = siteLive ? [] : (await getKits()).filter((kit) => kit.isSample && demoRenders[kit.designCode] && kit.variants.length > 1);
   const examples = [...new Map(designs.map((kit) => [kit.modelIds[0], kit])).values()].slice(0, 6);

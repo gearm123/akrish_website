@@ -1,13 +1,13 @@
+import { content, loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SupportPage } from "@/components/SupportPage";
-import demo from "@/data/demo-sources.json";
-import parts from "@/data/part-photos.json";
-import photos from "@/data/vehicle-photos.json";
-import { fill, getDictionary, isLang } from "@/lib/i18n";
+import { fill, isLang } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/photo-credits">): Promise<Metadata> {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -17,9 +17,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/photo-cred
 
 /** The authors and licences of the photos the site shows, crops or draws on, as their licences ask. */
 export default async function PhotoCreditsPage({ params }: PageProps<"/[lang]/photo-credits">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
+  const { vehiclePhotos: photos, partPhotos: parts, demoSources: demo } = content();
   type Credit = { title: string; author: string; licence: string; licenceUrl: string; link: string; cropped?: boolean; edited?: boolean };
   const all: Credit[] = [
     ...Object.values(photos),

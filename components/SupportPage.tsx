@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { fill, getDictionary, isLang } from "@/lib/i18n";
+import { fill, isLang } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
+import { loadContent } from "@/lib/content/store";
 import { breadcrumbList } from "@/lib/jsonld";
 import { keep } from "@/lib/keep";
 import { buildMetadata } from "@/lib/seo";
@@ -12,6 +14,7 @@ import { JsonLd } from "./JsonLd";
 export async function supportMetadata(params: Promise<{ lang: string }>, path: string, page: "contact" | "installation" | "faq" | "custom"): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
+  await loadContent();
   const t = getDictionary(lang);
   const { title, description } = t.support[page];
   return buildMetadata({ lang, path, title: fill(t.listing.metaTitle, { name: title }), description });

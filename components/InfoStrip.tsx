@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getDictionary, localePath } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/types";
 
 /** Printing, supply time and the guides: above the footer of the product and listing pages. */

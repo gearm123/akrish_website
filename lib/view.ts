@@ -1,13 +1,13 @@
 /** Turns catalog records into the plain, localized props that components render. */
-import { navGroups } from "@/data/nav";
+import { content } from "./content/store";
 import { getBrands, getCategories, getKitColors, getKitDetails, getModels, getRelatedKits, modelYears } from "./catalog";
-import { fill, getDictionary, localePath, tr } from "./i18n";
+import { fill, localePath, tr } from "./i18n";
+import { getDictionary } from "./dictionary";
 import { formatPrice } from "./price";
 import { isDrawing, isPhoto, vehicleDrawing } from "./picture-kind";
 import { kitPicture } from "./pictures";
 import { kitPhoto, modelPhoto, photosFirst, showsModel, type StockPhoto } from "./stock";
 import { findVariant, hasColor, resolveColor, variantQuery } from "./variants";
-import { whatsappNumber } from "@/data/site-media";
 import { whatsappHref } from "./cart-message";
 import type { Kit, Lang } from "./types";
 
@@ -42,8 +42,8 @@ export type NavGroup = { id: string; name: string; categories: NavCategory[] };
 /** The main menu: categories gathered into fewer top-level items. */
 export async function getNavGroups(lang: Lang): Promise<NavGroup[]> {
   const tree = await getNavTree(lang);
-  return navGroups
-    .map((group) => ({
+  return content()
+    .navGroups    .map((group) => ({
       id: group.id,
       name: tr(group.name, lang),
       categories: group.categoryIds.flatMap((id) => tree.find((c) => c.id === id) ?? []),
@@ -129,7 +129,7 @@ export async function getColorOptions(kit: Kit, lang: Lang): Promise<ColorOption
 }
 
 /** A WhatsApp message asking for the price of a product or for a model. */
-export const quoteHref = (name: string, lang: Lang) => whatsappHref(whatsappNumber, fill(getDictionary(lang).kit.quoteMessage, { name }));
+export const quoteHref = (name: string, lang: Lang) => whatsappHref(content().whatsappNumber, fill(getDictionary(lang).kit.quoteMessage, { name }));
 
 /**
  * Before launch a sample kit's card shows a temporary photo in place of its flat colour.

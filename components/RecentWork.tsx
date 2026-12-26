@@ -1,7 +1,8 @@
 import Image from "@/components/VersionedImage";
 import Link from "next/link";
 import { getRecentWork } from "@/lib/home";
-import { fill, getDictionary } from "@/lib/i18n";
+import { fill } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/types";
 import { SectionHeading } from "./SectionHeading";
 

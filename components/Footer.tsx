@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { addressLine, mapsUrl, phone, phoneHref } from "@/data/business";
-import { footerGroups } from "@/data/nav";
+import { businessInfo } from "@/lib/business";
+import { content } from "@/lib/content/store";
 import { getCategories } from "@/lib/catalog";
-import { fill, getDictionary, localePath, tr } from "@/lib/i18n";
+import { fill, localePath, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { writesClosed } from "@/lib/crm";
 import { socialItems } from "@/lib/media";
 import { supportMenu } from "@/lib/support";
@@ -19,11 +20,12 @@ export async function Footer({ lang }: { lang: Lang }) {
   const f = t.footer;
   const support = supportMenu(lang);
   const categories = await getCategories();
+  const { addressLine, mapsUrl, phone, phoneHref } = businessInfo();
   const link = (id: string) => {
     const category = categories.find((c) => c.id === id)!;
     return { name: tr(category.name, lang), href: localePath(lang, `/${category.slug}`) };
   };
-  const groups = footerGroups.map((group) => ({
+  const groups = [...content().navGroups].sort((a, b) => a.footerOrder - b.footerOrder).map((group) => ({
     id: group.id,
     name: tr(group.name, lang),
     href: link(group.categoryIds[0]).href,

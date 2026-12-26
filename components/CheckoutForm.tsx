@@ -2,7 +2,6 @@
 
 /* eslint-disable @next/next/no-img-element -- previews are local object URLs */
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { addressLine } from "@/data/business";
 import type { Dictionary } from "@/dictionaries/he";
 import { ApiError, postJson } from "@/lib/api-client";
 import { itemKey, type CartItem } from "@/lib/cart";
@@ -27,6 +26,7 @@ import {
   type UploadTarget,
 } from "@/lib/crm/types";
 import { fill, localePath, tr } from "@/lib/i18n";
+import type { Localized } from "@/lib/types";
 import { readReferrer } from "@/lib/referral";
 import type { Lang } from "@/lib/types";
 import type { CartLabels } from "./CartContents";
@@ -44,6 +44,8 @@ export type CheckoutFormProps = {
   newTab: string;
   /** The version of /terms the checkbox refers to. */
   termsVersion: string;
+  /** The business's address on one line. */
+  addressLine: Localized;
   method: DeliveryMethod;
   onMethod: (method: DeliveryMethod) => void;
 };
@@ -68,7 +70,7 @@ const invalidFields = (schema: Schema<unknown>, value: unknown) => {
 // randomUUID is missing on plain http, such as a phone testing over the local network.
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
-export function CheckoutForm({ lang, labels, cartLabels, items, details, closed, whatsapp, newTab, termsVersion, method, onMethod }: CheckoutFormProps) {
+export function CheckoutForm({ lang, labels, cartLabels, items, details, closed, whatsapp, newTab, termsVersion, addressLine, method, onMethod }: CheckoutFormProps) {
   const [fields, setFields] = useState({ name: "", phone: "", email: "", street: "", city: "", postalCode: "", notes: "" });
   const [payment, setPayment] = useState<PaymentMethod>();
   const [slotId, setSlotId] = useState("");
@@ -212,7 +214,7 @@ export function CheckoutForm({ lang, labels, cartLabels, items, details, closed,
       payment && `${labels.payment}: ${labels.paymentMethods[payment]}`,
       labels.photosByChat,
     ];
-    return [cartMessage(items, details, lang), "", ...lines.filter(Boolean)].join("\n");
+    return [cartMessage(items, details, lang, cartLabels), "", ...lines.filter(Boolean)].join("\n");
   }
 
   const field = (key: "name" | "phone" | "email" | "street" | "city" | "postalCode", props: React.ComponentProps<"input">) => (

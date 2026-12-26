@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   // The dev badge sits on top of the page.
   devIndicators: false,
+  // The content copy taken before the build (lib/content/store.ts) goes with the server.
+  outputFileTracingIncludes: { "/**": ["./.content/build.json"] },
   // Pictures carry their content hash as ?v=, which the optimizer only takes where listed here.
   images: { formats: ["image/avif", "image/webp"], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }] },
   // Hero videos and posters carry a content hash in their name. netlify.toml repeats this.
@@ -102,5 +104,5 @@ export default function config(phase: string): NextConfig {
   if (phase === PHASE_PRODUCTION_BUILD && process.env.NEXT_PUBLIC_SITE_LIVE === "true" && temp.length > 0) {
     throw new Error(`The site is live but still uses ${temp.length} temporary images (${temp.slice(0, 5).join(", ")}…). See TEMP_IMAGES.md.`);
   }
-  return { ...nextConfig, env: { IMAGE_VERSIONS: JSON.stringify(imageVersions()) } };
+  return { ...nextConfig, env: { IMAGE_VERSIONS: JSON.stringify(imageVersions()), CONTENT_CONTEXT: process.env.CONTEXT ?? "" } };
 }

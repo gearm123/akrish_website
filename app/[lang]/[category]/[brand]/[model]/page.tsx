@@ -1,9 +1,11 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { formatYears, getBrands, getCategories, getCategory, getKits, getModels, vehicleName } from "@/lib/catalog";
 import { modelOfBrand } from "@/lib/hebrew";
-import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { fill, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { hasOwnContent } from "@/lib/model-content";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
@@ -11,6 +13,7 @@ import { descriptionExtras, fitDescription, pageTitle } from "@/lib/seo-text";
 import { modelPhoto } from "@/lib/stock";
 
 async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["params"]) {
+  await loadContent();
   const { lang, category: categorySlug, brand: brandSlug, model: modelSlug } = await params;
   const category = await getCategory(categorySlug);
   const brand = category && (await getBrands(category.id)).find((b) => b.slug === brandSlug);
@@ -46,6 +49,7 @@ async function load(params: PageProps<"/[lang]/[category]/[brand]/[model]">["par
 }
 
 export async function generateStaticParams() {
+  await loadContent();
   const all = await Promise.all(
     (await getCategories()).map(async (c) => {
       const brands = await getBrands(c.id);
@@ -60,6 +64,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">): Promise<Metadata> {
+  await loadContent();
   const { lang, category, brand, model, path, seoTitle, description, kits } = await load(params);
   const query = await parseQuery(searchParams as SearchParams);
   const page = query.page > 1 ? ` (${getDictionary(lang).listing.page.replace("{page}", String(query.page))})` : "";
@@ -75,6 +80,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 }
 
 export default async function ModelPage({ params, searchParams }: PageProps<"/[lang]/[category]/[brand]/[model]">) {
+  await loadContent();
   const { lang, category, brand, model, t, path, title, target, intro } = await load(params);
   // Models of the same brand first; a brand with only one shows its neighbours of the same type.
   const all = (await getModels({ categoryId: category.id })).filter((m) => m.id !== model.id);

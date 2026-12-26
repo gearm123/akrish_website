@@ -1,8 +1,10 @@
+import { loadContent } from "@/lib/content/store";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SupportPage, supportMetadata } from "@/components/SupportPage";
-import { faqFor } from "@/data/faq";
-import { getDictionary, isLang, localePath } from "@/lib/i18n";
+import { faqFor } from "@/lib/faq";
+import { isLang, localePath } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { keep } from "@/lib/keep";
 
 export function generateMetadata({ params }: PageProps<"/[lang]/faq">) {
@@ -10,6 +12,7 @@ export function generateMetadata({ params }: PageProps<"/[lang]/faq">) {
 }
 
 export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);

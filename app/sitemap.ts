@@ -1,3 +1,4 @@
+import { loadContent } from "@/lib/content/store";
 import type { MetadataRoute } from "next";
 import { getBrands, getCategories, getKitDetails, getKits, getModels } from "@/lib/catalog";
 import { hasEnglish, langs } from "@/lib/i18n";
@@ -6,7 +7,10 @@ import { absoluteUrl, languageAlternates } from "@/lib/seo";
 import { supportPaths } from "@/lib/support";
 
 /** Categories with anything in them or offered by quote; brands and kits where real kits exist; models also with text of their own. */
+export const revalidate = 86400;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await loadContent();
   const pages: { path: string; english: boolean }[] = [{ path: "/", english: true }, ...supportPaths.map((path) => ({ path, english: true }))];
 
   for (const c of await getCategories()) {

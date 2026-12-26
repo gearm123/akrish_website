@@ -2,7 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import { expect, test } from "vitest";
-import { demoRenders, framed } from "@/data/demo-renders";
+import { demoRenders } from "@/data/demo-renders";
+import { framed } from "./demo-pictures";
 import { keep } from "./keep";
 
 const html = (text: string) => renderToStaticMarkup(createElement("h1", null, keep(text)));

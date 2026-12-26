@@ -1,5 +1,5 @@
 /** Temporary photos for sample kits. One per kit, the same wherever the kit is shown. */
-import photos from "@/data/vehicle-photos.json";
+import { content } from "./content/store";
 import { getKits, getModels } from "./catalog";
 import { vehicleDrawing } from "./picture-kind";
 import { tempEntries, tempEntry } from "./temp";
@@ -33,7 +33,7 @@ export async function photosFirst(kits: Kit[]): Promise<Kit[]> {
 export type VehiclePhoto = { src: string; similar?: boolean };
 
 /** An openly licensed photo of a model, or of a brand under "<category>-<brand>". Credited on /photo-credits. */
-export const vehiclePhoto = (key: string): VehiclePhoto | undefined => (photos as Record<string, VehiclePhoto>)[key];
+export const vehiclePhoto = (key: string): VehiclePhoto | undefined => content().vehiclePhotos[key];
 
 /**
  * For a full set with no picture of its own: a photo of a vehicle it is made for.

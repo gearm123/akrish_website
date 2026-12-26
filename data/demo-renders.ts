@@ -25,28 +25,3 @@ export const demoRenders: Record<string, { credit?: string; doorsAddOn?: number;
   "SAMPLE-047": { credit: "Photo: DestinationFearFan, CC BY-SA 4.0, edited", frame: [191, 29, 1409, 1192] },
   "SAMPLE-048": { credit: "Photo: Ehzeta, CC BY-SA 4.0, edited", frame: [99, 218, 1501, 1007] },
 };
-
-/** The picture of a design with these products added to it. */
-export function pictureWith(designCode: string, image: string, added: (number | undefined)[]) {
-  const addOn = demoRenders[designCode]?.doorsAddOn;
-  return addOn && added.includes(addOn) ? image.replace(/_full\.webp$/, "_doors_full.webp") : image;
-}
-
-/**
- * A box in which the vehicle takes 90% of the width, with the same margin on all four sides:
- * the box's width over height, and where the whole picture lies in it, in percent.
- */
-export function framed([left, top, right, bottom]: Frame) {
-  const width = (right - left) / 0.9;
-  const margin = width * 0.05;
-  const height = bottom - top + 2 * margin;
-  return {
-    aspect: width / height,
-    picture: {
-      left: `${((margin - left) / width) * 100}%`,
-      top: `${((margin - top) / height) * 100}%`,
-      width: `${(1600 / width) * 100}%`,
-      height: `${(1200 / height) * 100}%`,
-    },
-  };
-}

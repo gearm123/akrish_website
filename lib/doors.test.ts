@@ -29,7 +29,7 @@ describe("door completion", () => {
     const checkout = parse(checkoutSchema, {
       idempotencyKey: "0123456789abcdef", language: "en", items: [withDoors], delivery: { method: "pickup" }, paymentMethod: "card",
       customer: { name: "Test Person", phone: "050-123-4567", email: "t@example.com" },
-      photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion,
+      photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion: termsVersion(),
     });
     const order = parse(orderSchema, await buildOrder(checkout));
     expect(order.items[0]).toMatchObject({ catalogId: 88, designCode: "AKR-88", price: { unitPrice: 1100 } });

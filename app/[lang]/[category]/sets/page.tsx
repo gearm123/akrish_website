@@ -1,9 +1,11 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { getCategories, getCategory, getKits, isSet } from "@/lib/catalog";
 import { homeMedia } from "@/lib/home";
-import { fill, getDictionary, hasEnglish, isLang, tr } from "@/lib/i18n";
+import { fill, hasEnglish, isLang, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { canonicalPath, parseQuery, type SearchParams } from "@/lib/listing";
 import { buildMetadata } from "@/lib/seo";
 import { fitDescription, pageTitle } from "@/lib/seo-text";
@@ -11,6 +13,7 @@ import { tempImage } from "@/lib/temp";
 
 /** Every set and product of one category, with filters and sorting. */
 async function load(params: PageProps<"/[lang]/[category]/sets">["params"]) {
+  await loadContent();
   const { lang, category: slug } = await params;
   const category = await getCategory(slug);
   if (!isLang(lang) || !category) notFound();
@@ -35,10 +38,12 @@ async function load(params: PageProps<"/[lang]/[category]/sets">["params"]) {
 }
 
 export async function generateStaticParams() {
+  await loadContent();
   return (await getCategories()).map((c) => ({ category: c.slug }));
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]/sets">): Promise<Metadata> {
+  await loadContent();
   const { lang, category, path, title, description, kits } = await load(params);
   const query = await parseQuery(searchParams as SearchParams);
   const page = query.page > 1 ? ` (${getDictionary(lang).listing.page.replace("{page}", String(query.page))})` : "";
@@ -54,6 +59,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
 }
 
 export default async function CategorySetsPage({ params, searchParams }: PageProps<"/[lang]/[category]/sets">) {
+  await loadContent();
   const { lang, category, t, path, title, crumb, intro } = await load(params);
 
   return (
@@ -66,7 +72,7 @@ export default async function CategorySetsPage({ params, searchParams }: PagePro
         { name: tr(category.name, lang), path: `/${category.slug}` },
         { name: crumb, path },
       ]}
-      banner={homeMedia.categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
+      banner={homeMedia().categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
       subject={{ name: tr(category.name, lang) }}
       path={path}
       scope={{ categoryId: category.id }}

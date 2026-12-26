@@ -1,11 +1,12 @@
+import { content, loadContent } from "@/lib/content/store";
 import { notFound } from "next/navigation";
 import Image from "@/components/VersionedImage";
 import { SupportPage, supportMetadata } from "@/components/SupportPage";
 import { VideoPopup } from "@/components/VideoPopup";
-import { installVideo } from "@/data/site-media";
 import { toEmbed } from "@/lib/embed";
 import { getGuides } from "@/lib/guides";
-import { getDictionary, isLang } from "@/lib/i18n";
+import { isLang } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { keep } from "@/lib/keep";
 
 export function generateMetadata({ params }: PageProps<"/[lang]/installation">) {
@@ -21,10 +22,12 @@ const Play = () => (
 );
 
 export default async function InstallationPage({ params }: PageProps<"/[lang]/installation">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
   const { guides, video } = getGuides(lang);
+  const installVideo = content().videos.install;
 
   return (
     <SupportPage lang={lang} path="/installation" title={t.support.installation.title}>

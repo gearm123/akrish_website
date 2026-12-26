@@ -8,6 +8,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Builds fail without `NEXT_PUBLIC_SITE_URL` (canonicals and sitemap use it). Set it on Netlify too.
 - `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch. While it is `false`, search engines are turned away by name (googlebot, bingbot, yandex), so the chat bot can still read the pages.
 - Pictures: show them with `components/VersionedImage` (or `lib/asset` for a plain `<img>`), which adds the file's content hash as `?v=`. A replaced file gets a new address at the next build; a running `npm run dev` needs a restart.
+- Content database, publishing and caching: `docs/DATABASE.md`. Once it is filled, editing `data/` no longer changes the site.
 - Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` have made-up pictures.
 - Products: put the CRM export at `media-source/catalog/akrish-products.json` and run `npm run import-products`; it writes `data/products.json`
   without original names, descriptions, hold reasons or held products. A new vehicle name needs a line in `data/product-models.ts`.
@@ -32,5 +33,5 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Home page vehicle tiles: `data/home-tiles.ts` (four tiles; other categories are listed in a line under them).
 - Search wording: `data/seo-content.ts`; `npm run seo-check` (with the site running) lists repeats and wrong lengths, `npm run og-images` redraws the sharing cards.
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
-- Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No database, cart or admin yet.
+- Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No admin yet.
 - `AGENTS.md`: read the bundled Next.js docs before changing code.

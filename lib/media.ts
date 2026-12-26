@@ -1,7 +1,9 @@
-/** What the site shows from data/site-media.ts, following the live flag. */
-import { guideVideo, realInstalls, social, stepVideos } from "@/data/site-media";
+/** The videos and social links as the site shows them, following the live flag. */
+import { content } from "./content/store";
+import type { SocialId } from "./content/types";
 import { toEmbed } from "./embed";
-import { fill, getDictionary, tr } from "./i18n";
+import { fill, tr } from "./i18n";
+import { getDictionary } from "./dictionary";
 import { tempImage } from "./temp";
 import { placeholderFor, siteLive } from "./seo";
 import type { Lang } from "./types";
@@ -9,11 +11,14 @@ import type { Lang } from "./types";
 /** An empty `thumbnail` renders a plain brand card. */
 /** `isStock` marks a thumbnail that is a temporary photo, not a frame of the video. */
 export type VideoCard = { title: string; label?: string; thumbnail: string; link?: { href: string; tiktok: boolean; player?: string }; steps?: string[]; note?: string; isStock?: boolean };
-export type SocialId = keyof typeof social;
+export type { SocialId };
 export type SocialItem = { id: SocialId; name: string; href?: string };
 
 const names: Record<SocialId, string> = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", whatsapp: "WhatsApp" };
-const socialUrl = (id: SocialId) => (social[id].startsWith("https://") ? social[id] : undefined);
+const socialUrl = (id: SocialId) => {
+  const url = content().social[id];
+  return url.startsWith("https://") ? url : undefined;
+};
 
 export const socialItems = (): SocialItem[] =>
   (Object.keys(names) as SocialId[])
@@ -24,21 +29,21 @@ export const sameAs = () => (Object.keys(names) as SocialId[]).map(socialUrl).fi
 
 /** The install guides' video, if one is set. */
 export function getGuideVideo(lang: Lang) {
-  const embed = toEmbed(guideVideo);
+  const embed = toEmbed(content().videos.guide);
   const { title, note } = getDictionary(lang).guides.video;
   return embed && { src: embed.src, tall: embed.tall, title, note };
 }
 
 /** The video of one guide, by its place in the dictionary's list. */
 export function getStepVideo(i: number, lang: Lang) {
-  const video = stepVideos[i];
+  const video = content().guides[i]?.video;
   const embed = video && toEmbed(video.url);
   const t = getDictionary(lang).guides;
   return embed ? { src: embed.src, tall: embed.tall, title: t.items[i], note: fill(t.videoBy, { channel: video.by }) } : undefined;
 }
 
 export function getRealInstallCards(lang: Lang): VideoCard[] {
-  const cards = realInstalls.flatMap((video, i) => {
+  const cards = content().videos.installs.flatMap((video, i) => {
     const embed = toEmbed(video.url);
     if (!embed) return [];
     const stock = video.thumbnail ? undefined : tempImage(`install-${i + 1}`);

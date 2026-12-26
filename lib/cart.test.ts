@@ -1,3 +1,4 @@
+import { getDictionary } from "./dictionary";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { kits } from "@/data/kits";
@@ -64,7 +65,7 @@ describe("cart quote", () => {
   it("writes the cart into the WhatsApp message", async () => {
     const items = [{ ...item, quantity: 2 }];
     const details = Object.fromEntries((await quoteCart(items, "en")).map((line) => [line.key, line]));
-    const text = cartMessage(items, details, "en");
+    const text = cartMessage(items, details, "en", { ...getDictionary("en").cart, onRequest: getDictionary("en").kit.onRequest });
     expect(text).toContain(`${kit.name.en} × 2`);
     expect(text).toContain(kit.designCode);
     expect(text).toContain((kit.price! * 2).toLocaleString("en-US"));
@@ -94,7 +95,7 @@ describe("personal texts", () => {
     const checkout = parse(checkoutSchema, {
       idempotencyKey: "0123456789abcdef", language: "en", items: [personal], delivery: { method: "pickup" }, paymentMethod: "card",
       customer: { name: "Test Person", phone: "050-123-4567", email: "t@example.com" },
-      photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion,
+      photos: [photo("front"), photo("rear")], termsAccepted: true, termsVersion: termsVersion(),
     });
     const order = parse(orderSchema, await buildOrder(checkout));
     expect(order.items[0]).toMatchObject({ colorChange: "red instead of blue", lettering: "DANA 7" });

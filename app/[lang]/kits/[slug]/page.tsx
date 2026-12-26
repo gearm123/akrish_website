@@ -1,3 +1,4 @@
+import { content, loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "next/link";
@@ -10,9 +11,9 @@ import { KitConfigurator } from "@/components/KitConfigurator";
 import { KitGrid } from "@/components/KitGrid";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { VideoPopup } from "@/components/VideoPopup";
-import { demoRenders } from "@/data/demo-renders";
 import { formatYears, getKitDetails, getKits, getModels, getNeighbourKits, kitYears, getRelatedKits, isSet } from "@/lib/catalog";
-import { fill, getDictionary, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { fill, hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { versioned } from "@/lib/asset";
 import { breadcrumbList } from "@/lib/jsonld";
 import { lamed } from "@/lib/hebrew";
@@ -34,6 +35,7 @@ const subheading = "mt-10 mb-3 text-2xl";
 const designName = (name: string) => name.replace(/^סט מדבקות | ל-.*$| decal set(?: for .*)?$/g, "");
 
 async function load(params: PageProps<"/[lang]/kits/[slug]">["params"]) {
+  await loadContent();
   const { lang, slug } = await params;
   const details = await getKitDetails(slug);
   if (!isLang(lang) || !details) notFound();
@@ -41,10 +43,12 @@ async function load(params: PageProps<"/[lang]/kits/[slug]">["params"]) {
 }
 
 export async function generateStaticParams() {
+  await loadContent();
   return (await getKits()).map((kit) => ({ slug: kit.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/kits/[slug]">): Promise<Metadata> {
+  await loadContent();
   const { lang, path, kit } = await load(params);
   return buildMetadata({
     lang,
@@ -59,6 +63,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/kits/[slug
 }
 
 export default async function KitPage({ params, searchParams }: PageProps<"/[lang]/kits/[slug]">) {
+  await loadContent();
   const { lang, path, kit, model, brand, fits, years: pickable, category, materials, finishes, style } = await load(params);
   // The colour and coverage of a shared link.
   const query = await searchParams;
@@ -108,7 +113,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
   const photo = await kitPhoto(kit, { exact: true });
   const picture = photo?.src ?? kitPicture(kit);
   const drawn = [...new Set([kit.flatImage, ...kit.variants.map((v) => v.image)])].filter(Boolean);
-  const demo = demoRenders[kit.designCode];
+  const demo = content().demoRenders[kit.designCode];
   const colors = await getColorOptions(kit, lang);
   const images = [...drawn, ...(kit.isSample ? [] : kit.installedPhotos)].map((src) => `${siteUrl}${versioned(src)}`);
   const availability = "https://schema.org/MadeToOrder";
@@ -196,6 +201,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           versions={kit.confirmVersion ? kit.versions : undefined}
           photos={kit.isSample ? [] : installed}
           frame={demo?.frame}
+          doorsAddOn={demo?.doorsAddOn}
           materials={choices(materials).map((m) => ({ ...m, texture: textures.includes(m.id) ? `/images/materials/${m.id}.svg` : undefined }))}
           finishes={choices(finishes)}
           years={pickable}

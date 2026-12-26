@@ -1,4 +1,5 @@
 import type { Finish, KitColor, KitStyle, Localized, Material } from "@/lib/types";
+import { twoTone } from "@/lib/two-tone";
 
 export const materials: Material[] = [
   { id: "white", name: { he: "לבן", en: "White" } },
@@ -28,14 +29,9 @@ export const colors: KitColor[] = [
 ];
 
 /** The colours a two-colour version can be made of: the body colour may also be sand. */
-const tones: KitColor[] = [...colors, { id: "sand", name: { he: "חול", en: "Sand" }, hex: "#b89a6a" }];
+export const tones: KitColor[] = [...colors, { id: "sand", name: { he: "חול", en: "Sand" }, hex: "#b89a6a" }];
 
-/** Every "<body>-<accent>", as in "black-red", shown in its body colour. */
-export const twoToneColors: KitColor[] = tones.flatMap((body) =>
-  colors
-    .filter((accent) => accent.id !== body.id)
-    .map((accent) => ({ id: `${body.id}-${accent.id}`, name: { he: `${body.name.he}-${accent.name.he}`, en: `${body.name.en}-${accent.name.en}` }, hex: body.hex })),
-);
+export const twoToneColors: KitColor[] = twoTone(tones, colors);
 
 export const styles: { id: KitStyle; name: Localized }[] = [
   { id: "regular", name: { he: "רגיל", en: "Regular" } },

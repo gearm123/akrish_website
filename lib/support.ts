@@ -1,5 +1,6 @@
 /** The pages of the "Support" menu, in its order. */
-import { getDictionary, localePath } from "./i18n";
+import { localePath } from "./i18n";
+import { getDictionary } from "./dictionary";
 import type { Lang } from "./types";
 
 export const supportPaths = ["/contact", "/installation", "/faq", "/custom-design"];

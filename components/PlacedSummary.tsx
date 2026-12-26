@@ -2,12 +2,11 @@
 
 /** What was just ordered, kept in this tab only: no personal details, and nothing in the address. */
 import { useSyncExternalStore } from "react";
-import { addressLine } from "@/data/business";
 import type { Dictionary } from "@/dictionaries/he";
 import type { CartDetails } from "@/lib/cart-quote";
 import { atBusiness, type DeliveryMethod, type PaymentMethod } from "@/lib/crm/types";
 import { tr } from "@/lib/i18n";
-import type { Lang } from "@/lib/types";
+import type { Lang, Localized } from "@/lib/types";
 import { LineInfo, type CartLabels } from "./CartContents";
 import { OrderTotals } from "./OrderTotals";
 
@@ -30,9 +29,9 @@ const read = () => {
 };
 const never = () => () => {};
 
-type Props = { orderId: string; lang: Lang; labels: Dictionary["checkout"]; cartLabels: CartLabels };
+type Props = { orderId: string; lang: Lang; labels: Dictionary["checkout"]; cartLabels: CartLabels; addressLine: Localized };
 
-export function PlacedSummary({ orderId, lang, labels, cartLabels }: Props) {
+export function PlacedSummary({ orderId, lang, labels, cartLabels, addressLine }: Props) {
   const raw = useSyncExternalStore(never, read, () => null);
   const order: Placed | undefined = raw ? JSON.parse(raw) : undefined;
   if (order?.orderId !== orderId) return null;

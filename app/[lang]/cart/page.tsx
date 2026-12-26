@@ -1,10 +1,13 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CartPage } from "@/components/CartPage";
-import { fill, getDictionary, isLang } from "@/lib/i18n";
+import { fill, isLang } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/cart">): Promise<Metadata> {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -12,6 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cart">): P
 }
 
 export default async function Page({ params }: PageProps<"/[lang]/cart">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);

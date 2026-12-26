@@ -1,14 +1,17 @@
+import { content, loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CheckoutSummary } from "@/components/CheckoutSummary";
-import { whatsappNumber } from "@/data/site-media";
+import { businessInfo } from "@/lib/business";
 import { writesClosed } from "@/lib/crm";
-import { fill, getDictionary, isLang } from "@/lib/i18n";
+import { fill, isLang } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionary";
 import { buildMetadata } from "@/lib/seo";
 import { termsVersion } from "@/lib/terms";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/checkout">): Promise<Metadata> {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -16,6 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/checkout">
 }
 
 export default async function Page({ params }: PageProps<"/[lang]/checkout">) {
+  await loadContent();
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
@@ -32,9 +36,10 @@ export default async function Page({ params }: PageProps<"/[lang]/checkout">) {
             labels={t.checkout}
             cartLabels={{ ...t.cart, onRequest: t.kit.onRequest }}
             closed={writesClosed()}
-            whatsapp={whatsappNumber}
+            whatsapp={content().whatsappNumber}
             newTab={t.media.newTab}
-            termsVersion={termsVersion}
+            termsVersion={termsVersion()}
+            addressLine={businessInfo().addressLine}
           />
         </div>
       </div>

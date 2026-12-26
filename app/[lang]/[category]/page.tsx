@@ -1,15 +1,18 @@
+import { loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/Listing";
 import { getBrands, getCategories, getCategory, getKits, getModels } from "@/lib/catalog";
 import { homeMedia } from "@/lib/home";
-import { getDictionary, hasEnglish, isLang, realKitCount, localePath, tr } from "@/lib/i18n";
+import { hasEnglish, isLang, localePath, tr } from "@/lib/i18n";
+import { getDictionary, realKitCount } from "@/lib/dictionary";
 import { quotedCategories } from "@/lib/model-content";
 import { buildMetadata } from "@/lib/seo";
 import { brandPicture } from "@/lib/stock";
 import { tempImage } from "@/lib/temp";
 
 async function load(params: PageProps<"/[lang]/[category]">["params"]) {
+  await loadContent();
   const { lang, category: slug } = await params;
   const category = await getCategory(slug);
   if (!isLang(lang) || !category) notFound();
@@ -17,10 +20,12 @@ async function load(params: PageProps<"/[lang]/[category]">["params"]) {
 }
 
 export async function generateStaticParams() {
+  await loadContent();
   return (await getCategories()).map((c) => ({ category: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[category]">): Promise<Metadata> {
+  await loadContent();
   const { lang, category, kits } = await load(params);
   return buildMetadata({
     lang,
@@ -34,6 +39,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[category]
 }
 
 export default async function CategoryPage({ params }: PageProps<"/[lang]/[category]">) {
+  await loadContent();
   const { lang, category, kits } = await load(params);
   const t = getDictionary(lang);
   const brands = await getBrands(category.id);
@@ -58,7 +64,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[categ
         { name: t.home, path: "/" },
         { name: tr(category.name, lang), path: `/${category.slug}` },
       ]}
-      banner={homeMedia.categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
+      banner={homeMedia().categories[category.slug] ?? tempImage(`banner-${category.slug}`)}
       tiles={{
         title: t.listing.brands,
         items: tiles,

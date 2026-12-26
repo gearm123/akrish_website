@@ -7,7 +7,7 @@ export function Hero({ t }: { t: Dictionary }) {
   return (
     <section data-hero className="relative isolate -mt-(--header-h) flex h-[70svh] min-h-[28rem] items-end text-white md:h-[clamp(30rem,calc(73svh_-_4.75rem),45rem)] md:min-h-0">
       <div className="absolute inset-0 overflow-hidden">
-        <HeroSlides slides={homeMedia.hero} alt={t.hero.slideAlt} labels={t.media} />
+        <HeroSlides slides={homeMedia().hero} alt={t.hero.slideAlt} labels={t.media} />
         {/* White header text needs 4.5:1 even over a white sky: at least 55% black behind it. */}
         <div
           className="absolute inset-x-0 top-0 -z-10 h-[calc(var(--header-h)+3rem)]"

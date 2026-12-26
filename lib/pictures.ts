@@ -4,18 +4,15 @@
  * where neither exists, a drawing. The pictures come from scripts/part-pictures.mjs and
  * scripts/drawings.mjs.
  */
-import photos from "@/data/part-photos.json";
-import picks from "@/data/part-picks.json";
+import { content } from "./content/store";
 import { drawing, vehicleDrawing } from "./picture-kind";
 import { illustration, realPicture } from "./stock";
 import type { Kit } from "./types";
 
-const parts: Record<string, string> = picks.items;
-const partPhotos: Record<string, { src: string }> = photos;
-
 /** A part on the one model it is made for, else on any vehicle of its type. */
 function partPicture(kit: Kit): string | undefined {
-  const part = parts[kit.designCode];
+  const { partPicks, partPhotos } = content();
+  const part = partPicks[kit.designCode];
   if (!part) return undefined;
   const own = kit.modelIds.length === 1 && !kit.general ? partPhotos[`${kit.modelIds[0]}/${part}`] : undefined;
   return (own ?? partPhotos[`${kit.categoryId}/${part}`])?.src ?? drawing(part);

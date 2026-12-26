@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Faq } from "@/data/seo-content";
+import type { Faq } from "@/lib/content/types";
 import { keep } from "@/lib/keep";
 
 export type LinkGroup = { title: string; links: { name: string; href: string }[] };
