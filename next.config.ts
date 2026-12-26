@@ -50,7 +50,19 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }] },
   // Hero videos and posters carry a content hash in their name. netlify.toml repeats this.
   async headers() {
-    return [{ source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+    return [
+      { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // The private pages: never stored, never indexed, and a password link is not passed on.
+      ...["/login", "/set-password", "/supplier", "/admin/:path*", "/api/auth/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Netlify-CDN-Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "same-origin" },
+        ],
+      })),
+    ];
   },
   async redirects() {
     return [
@@ -73,7 +85,7 @@ const nextConfig: NextConfig = {
       // afterFiles: public files, robots.txt and sitemap.xml win over these.
       afterFiles: [
         { source: "/", destination: "/he" },
-        { source: "/:first((?!(?:en|he|api|_next)(?:/|$))[^/]+)/:rest*", destination: "/he/:first/:rest*" },
+        { source: "/:first((?!(?:en|he|api|_next|login|set-password|admin|supplier)(?:/|$))[^/]+)/:rest*", destination: "/he/:first/:rest*" },
       ],
       fallback: [],
     };

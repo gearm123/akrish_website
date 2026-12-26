@@ -26,13 +26,16 @@ export const ogImage = (name: string, lang: Lang) => versioned(`/images/og/${nam
 
 /**
  * A page that stays hidden after launch says so to every robot. Until launch the other pages
- * say it only to search engines, by name, so that our chat bot can still read them.
+ * are kept out of search engines in ways our chat bot's website sync does not read, so that it
+ * can still read them. The sync skips noindex in the X-Robots-Tag header and in the tags named
+ * robots and googlebot. So Bing and Yandex are told by name, and Google, which reads the robots
+ * tag, gets a date after which not to show the page, long past.
  */
 function robotsRules(hidden: boolean): Metadata {
   if (hidden) return { robots: { index: false, follow: true } };
   if (siteLive) return { robots: { index: true, follow: true } };
   const rule = "noindex, follow";
-  return { other: { googlebot: rule, bingbot: rule, yandex: rule } };
+  return { other: { robots: "unavailable_after: 2020-01-01", bingbot: rule, yandex: rule } };
 }
 
 export function buildMetadata(options: {

@@ -25,7 +25,8 @@ export async function readDatabase(): Promise<DatabaseContent> {
 }
 
 async function read(): Promise<DatabaseContent> {
-  const { pool } = getDatabase();
+  // One of two drivers' pools; both are used the same way.
+  const pool = getDatabase().pool as import("pg").Pool;
   try {
     const client = await pool.connect();
     try {

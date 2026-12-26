@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The private pages have their own stylesheet. */
+@source not "./(panel)";
+@source not "../components/panel";
 
 /* Not inline, so that .light can swap the palette for a section or page. */
 @theme {

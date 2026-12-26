@@ -22,14 +22,17 @@ const MIN_WORDS = 12;
 const SIMILAR = 0.5;
 
 const live = process.env.NEXT_PUBLIC_SITE_LIVE === "true";
-const ENGINES = ["googlebot", "bingbot", "yandex"];
+/** Told by name. Google is told by date instead: our chat bot skips a googlebot noindex. */
+const ENGINES = ["bingbot", "yandex"];
+const GOOGLE = '<meta name="robots" content="unavailable_after: 2020-01-01"';
 /** Stay hidden after launch too. */
 const PRIVATE = ["/cart", "/checkout", "/checkout/confirmation", "/search", "/photo-credits"];
 
 function robotTags(html) {
   const general = /<meta name="robots" content="noindex/.test(html);
   const named = ENGINES.filter((name) => html.includes(`<meta name="${name}" content="noindex, follow"`));
-  return { general, named: named.length === ENGINES.length, noindex: general || named.length > 0 };
+  const closed = named.length === ENGINES.length && html.includes(GOOGLE);
+  return { general, named: closed, noindex: general || named.length > 0 || html.includes(GOOGLE) };
 }
 
 const decode = (s) =>
@@ -170,6 +173,24 @@ for (const [path, tags] of [...pages, ...confirmation]) {
     problems.push(`draft page can be indexed: ${path}`);
   }
   if (!live && sitemap.has(path) && tags.general) problems.push(`the chat bot is turned away: ${path}`);
+}
+
+// What the chat bot's website sync skips: noindex in the header, or in the robots or googlebot tag.
+for (const path of live ? [] : sitemap) {
+  const response = await fetch(base + path);
+  const html = await response.text();
+  const told = [response.headers.get("x-robots-tag") ?? "", ...[...html.matchAll(/<meta name="(?:robots|googlebot)" content="([^"]*)"/g)].map((m) => m[1])];
+  if (told.some((value) => /\b(noindex|none)\b/i.test(value))) problems.push(`the chat bot skips: ${path}`);
+}
+
+// The login and admin pages: never indexed, stored or listed, and without the chat or WhatsApp.
+for (const path of ["/login", "/set-password", "/supplier", "/admin", "/admin/users", "/admin/activity", "/admin/setup"]) {
+  const response = await fetch(base + path, { redirect: "manual" });
+  const html = await response.text();
+  if (!response.headers.get("x-robots-tag")?.includes("noindex")) problems.push(`no X-Robots-Tag: ${path}`);
+  if (!response.headers.get("cache-control")?.includes("no-store")) problems.push(`may be cached: ${path}`);
+  if (/widget\.js|whatsapp|wa\.me/i.test(html)) problems.push(`chat or WhatsApp on: ${path}`);
+  if (sitemap.has(path)) problems.push(`private page in the sitemap: ${path}`);
 }
 
 // Services offered by quote are indexed, and promise no supply time.

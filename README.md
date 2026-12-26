@@ -6,7 +6,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Setup: `npm install`, copy `.env.example` to `.env.local`, then `npm run dev`.
 - Checks: `npm run lint`, `npm test`, `npm run build`. `npm test` also opens the main pages in Chrome or Edge and fails if one is wider than the screen; it uses the running dev server, or starts one.
 - Builds fail without `NEXT_PUBLIC_SITE_URL` (canonicals and sitemap use it). Set it on Netlify too.
-- `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch. While it is `false`, search engines are turned away by name (googlebot, bingbot, yandex), so the chat bot can still read the pages.
+- `NEXT_PUBLIC_SITE_LIVE=true` allows indexing; keep it `false` until launch. While it is `false`, search engines are turned away in ways the chat bot does not read: `noindex` for bingbot and yandex by name, and for Google `unavailable_after` with a past date, so the chat bot can still read the pages.
 - Pictures: show them with `components/VersionedImage` (or `lib/asset` for a plain `<img>`), which adds the file's content hash as `?v=`. A replaced file gets a new address at the next build; a running `npm run dev` needs a restart.
 - Content database, publishing and caching: `docs/DATABASE.md`. Once it is filled, editing `data/` no longer changes the site.
 - Catalog: seed files in `data/`, read only through `lib/catalog.ts`. Kits marked `isSample` have made-up pictures.
@@ -35,3 +35,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
 - Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No admin yet.
 - `AGENTS.md`: read the bundled Next.js docs before changing code.
+
+## Admin and supplier pages
+
+`/login`, `/admin` and `/supplier`: see [docs/ADMIN.md](docs/ADMIN.md).

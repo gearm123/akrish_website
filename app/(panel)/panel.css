@@ -1,0 +1,77 @@
+/* The private pages' own stylesheet, so that the public one does not grow with them. */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../../components/panel";
+
+@theme {
+  --color-ink: #08070d;
+  --color-brand: #fcee21;
+  --color-canvas: #f1f1f2;
+  --color-line: #e2e2e5;
+  --color-muted: #5f5f66;
+}
+
+@theme inline {
+  --font-sans: var(--font-heebo), system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--color-brand);
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(8 7 13 / 0.05);
+}
+
+/* 16px text, or a phone zooms in on focus. */
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #8a8a92;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding-inline: 0.75rem;
+  font-size: 1rem;
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c9c9cf;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  &:hover {
+    background: var(--color-canvas);
+  }
+  &:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+}
+
+@utility btn-primary {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-brand);
+  &:hover {
+    background: #26242f;
+  }
+}
