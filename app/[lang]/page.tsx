@@ -1,3 +1,4 @@
+import { EditLink } from "@/components/EditLink";
 import { content, loadContent } from "@/lib/content/store";
 import type { Metadata } from "next";
 import Image from "@/components/VersionedImage";
@@ -119,7 +120,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {homeTiles.map((item) => {
               const photo = homeMedia().categories[item.link] ?? tempImage(`category-${item.link}`) ?? placeholderFor("/images/vehicle.jpg");
               return (
-                <li key={item.link} className="w-[68%] min-w-0 shrink-0 snap-start md:w-auto">
+                <li key={item.link} className="relative w-[68%] min-w-0 shrink-0 snap-start md:w-auto">
+                  <EditLink category={item.link} className="absolute start-2 top-2" />
                   <Link href={localePath(lang, `/${item.link}`)} className="notch group relative block aspect-[3/4] overflow-hidden bg-[#111] text-white focus-visible:-outline-offset-4">
                     {photo && <Image src={photo} alt="" fill sizes="(min-width: 1520px) 343px, (min-width: 768px) 25vw, 68vw" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
                     <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />

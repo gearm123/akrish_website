@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { EditLink } from "@/components/EditLink";
 import { Fold } from "@/components/Fold";
 import { InfoStrip } from "@/components/InfoStrip";
 import { JsonLd } from "@/components/JsonLd";
@@ -209,6 +210,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/[lan
           heading={
             <>
               <h1 className="text-3xl md:text-5xl">{keep(name)}</h1>
+              <EditLink product={kit.slug} className="mt-2 self-start" />
               {kit.isSample && <p className="label-caps me-2 mt-4 inline-block border-2 border-current px-3 py-1">{t.kit.sample}</p>}
               {kit.isCustomMade && <p className="label-caps mt-4 inline-block bg-paper px-3 py-1 text-ink">{t.kit.customMade}</p>}
             </>

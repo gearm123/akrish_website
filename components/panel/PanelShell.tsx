@@ -9,23 +9,19 @@ import { PanelLogo } from "./PanelLogo";
 const icons = {
   home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
   products: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
-  pictures: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01",
   pages: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
-  settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
   users: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 6.5M18 14.5c1.8.9 3 3 3 5.5",
   activity: "M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z",
   menu: "M4 7h16M4 12h16M4 17h16",
 };
 
-/** Without an address: not built yet. */
-const nav: { label: string; icon: keyof typeof icons; href?: string }[] = [
+/** Only screens that work. */
+const nav: { label: string; icon: keyof typeof icons; href: string }[] = [
   { label: "בית", icon: "home", href: "/admin" },
-  { label: "מוצרים", icon: "products" },
-  { label: "תמונות", icon: "pictures" },
-  { label: "דפים וטקסטים", icon: "pages" },
-  { label: "הגדרות", icon: "settings" },
+  { label: "מוצרים", icon: "products", href: "/admin/products" },
+  { label: "קטגוריות ודגמים", icon: "pages", href: "/admin/catalog" },
   { label: "משתמשים", icon: "users", href: "/admin/users" },
-  { label: "יומן פעילות", icon: "activity", href: "/admin/activity" },
+  { label: "מה קרה לאחרונה", icon: "activity", href: "/admin/activity" },
 ];
 
 const Icon = ({ name }: { name: keyof typeof icons }) => (
@@ -41,23 +37,15 @@ function Menu({ onPick }: { onPick?: () => void }) {
       <ul className="grid gap-1 p-3">
         {nav.map(({ label, icon, href }) => (
           <li key={label}>
-            {href ? (
-              <Link
-                href={href}
-                onClick={onPick}
-                aria-current={path === href ? "page" : undefined}
-                className="flex min-h-11 items-center gap-3 rounded-lg border-s-4 border-transparent px-3 text-sm font-bold hover:bg-white/70 aria-[current=page]:border-brand aria-[current=page]:bg-white aria-[current=page]:shadow-sm"
-              >
-                <Icon name={icon} />
-                {label}
-              </Link>
-            ) : (
-              <span aria-disabled="true" className="flex min-h-11 items-center gap-3 rounded-lg border-s-4 border-transparent px-3 text-sm text-muted">
-                <Icon name={icon} />
-                {label}
-                <span className="ms-auto rounded-full bg-black/5 px-2 py-0.5 text-xs">בקרוב</span>
-              </span>
-            )}
+            <Link
+              href={href}
+              onClick={onPick}
+              aria-current={path === href || (href !== "/admin" && path.startsWith(`${href}/`)) ? "page" : undefined}
+              className="flex min-h-11 items-center gap-3 rounded-lg border-s-4 border-transparent px-3 text-sm font-bold hover:bg-white/70 aria-[current=page]:border-brand aria-[current=page]:bg-white aria-[current=page]:shadow-sm"
+            >
+              <Icon name={icon} />
+              {label}
+            </Link>
           </li>
         ))}
       </ul>

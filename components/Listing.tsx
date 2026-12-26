@@ -1,3 +1,4 @@
+import { EditLink } from "./EditLink";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
@@ -147,6 +148,8 @@ export async function Listing({ lang, title, description, crumbs, banner, wholeV
         wholeVehicle={wholeVehicle}
       />
       <div className="light">
+      {/* Category pages only: brands and models are edited from their list. */}
+      {path === categoryPath && <div className="wrap pt-3"><EditLink category={path.split("/")[1]} /></div>}
       {/* A model page is wider than the others, so three large cards fit across. */}
       <div className={scope.modelId || all ? "mx-auto w-full max-w-[110rem] px-4 py-6 md:px-10 md:py-8 lg:px-8" : "wrap py-10 md:py-14"}>
         {tiles && <PhotoTiles {...tiles} />}

@@ -47,13 +47,13 @@ const nextConfig: NextConfig = {
   // The content copy taken before the build (lib/content/store.ts) goes with the server.
   outputFileTracingIncludes: { "/**": ["./.content/build.json"] },
   // Pictures carry their content hash as ?v=, which the optimizer only takes where listed here.
-  images: { formats: ["image/avif", "image/webp"], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }] },
+  images: { formats: ["image/avif", "image/webp"], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }, { pathname: "/media/**" }] },
   // Hero videos and posters carry a content hash in their name. netlify.toml repeats this.
   async headers() {
     return [
       { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // The private pages: never stored or indexed.
-      ...["/login", "/supplier", "/admin/:path*", "/api/auth/:path*"].map((source) => ({
+      ...["/login", "/supplier", "/admin/:path*", "/api/auth/:path*", "/api/admin/:path*"].map((source) => ({
         source,
         headers: [
           { key: "Cache-Control", value: "private, no-store" },
@@ -85,7 +85,7 @@ const nextConfig: NextConfig = {
       // afterFiles: public files, robots.txt and sitemap.xml win over these.
       afterFiles: [
         { source: "/", destination: "/he" },
-        { source: "/:first((?!(?:en|he|api|_next|login|admin|supplier)(?:/|$))[^/]+)/:rest*", destination: "/he/:first/:rest*" },
+        { source: "/:first((?!(?:en|he|api|_next|login|admin|supplier|media)(?:/|$))[^/]+)/:rest*", destination: "/he/:first/:rest*" },
       ],
       fallback: [],
     };

@@ -5,7 +5,7 @@ import { PageTitle } from "@/components/panel/PageTitle";
 import { activity } from "@/lib/admin/activity";
 import { requireRole } from "@/lib/admin/session";
 
-export const metadata: Metadata = { title: "יומן פעילות" };
+export const metadata: Metadata = { title: "מה קרה לאחרונה" };
 const PAGE = 50;
 
 export default async function ActivityPage({ searchParams }: PageProps<"/admin/activity">) {
@@ -15,9 +15,9 @@ export default async function ActivityPage({ searchParams }: PageProps<"/admin/a
   const shown = entries.slice(0, PAGE);
   return (
     <>
-      <PageTitle title="יומן פעילות" />
+      <PageTitle title="מה קרה לאחרונה" about="כאן רואים מי נכנס ומה שונה, ואפשר לבטל את השינוי האחרון של כל דבר. הרשימה לא מופיעה באתר." />
       <section className="card">
-        <ActivityList entries={shown} />
+        <ActivityList entries={shown} addresses />
       </section>
       <div className="mt-4 flex gap-2">
         {before !== undefined && <Link href="/admin/activity" className="btn">לחדשים ביותר</Link>}

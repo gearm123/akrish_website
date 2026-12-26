@@ -28,8 +28,8 @@ export default async function PhotoCreditsPage({ params }: PageProps<"/[lang]/ph
     ...Object.values(parts).map((photo) => ({ ...photo, cropped: true })),
     ...Object.values(demo).map((photo) => ({ ...photo, edited: true })),
   ];
-  // A photo used in several places is credited once, with everything done to it.
-  const rows = all.reduce((found, photo) => {
+  // A photo used in several places is credited once, with everything done to it. The business's own have no credit.
+  const rows = all.filter((photo) => photo.link).reduce((found, photo) => {
     const before = found.get(photo.link);
     return found.set(photo.link, { ...photo, cropped: before?.cropped || photo.cropped, edited: before?.edited || photo.edited });
   }, new Map<string, Credit>());

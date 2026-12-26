@@ -2,20 +2,26 @@ import "server-only";
 import { adminPool } from "./db";
 
 export const actions = {
-  login: "התחברות",
-  login_failed: "ניסיון התחברות שנכשל",
-  logout: "התנתקות",
-  password_set: "נקבעה סיסמה",
+  login: "כניסה",
+  login_failed: "ניסיון כניסה שלא הצליח",
+  logout: "יציאה",
+  password_set: "הוחלפה סיסמה",
   user_created: "נוסף משתמש",
   user_blocked: "משתמש נחסם",
   user_unblocked: "חסימה הוסרה",
   role_changed: "תפקיד שונה",
   user_removed: "משתמש הוסר",
+  item_saved: "נשמר שינוי",
+  item_added: "נוסף",
+  item_duplicated: "שוכפל",
+  item_deleted: "נמחק",
+  order_changed: "שונה הסדר",
+  change_undone: "בוטל שינוי",
 } as const;
 export type Action = keyof typeof actions;
 
 type Person = { id?: string; name?: string };
-export type Entry = { id: string; at: Date; action: Action; actorName: string | null; targetName: string | null; ip: string | null };
+export type Entry = { id: string; at: Date; action: Action; actorName: string | null; targetName: string | null; ip: string | null; undoable: boolean };
 
 export async function record(action: Action, { actor, target, ip }: { actor?: Person; target?: Person; ip?: string } = {}) {
   try {
@@ -31,8 +37,9 @@ export async function record(action: Action, { actor, target, ip }: { actor?: Pe
 /** Newest first; `before` is the id the previous page ended with. */
 export async function activity(limit: number, before?: string): Promise<Entry[]> {
   const { rows } = await adminPool().query(
-    `SELECT id, at, action, actor_name AS "actorName", target_name AS "targetName", ip FROM activity_log
-     WHERE $2::bigint IS NULL OR id < $2::bigint ORDER BY id DESC LIMIT $1`,
+    `SELECT a.id, a.at, a.action, a.actor_name AS "actorName", a.target_name AS "targetName", a.ip,
+       a.before IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_log b WHERE b.item_type = a.item_type AND b.item_id = a.item_id AND b.id > a.id) AS undoable
+     FROM activity_log a WHERE $2::bigint IS NULL OR a.id < $2::bigint ORDER BY a.id DESC LIMIT $1`,
     [limit, before && /^\d{1,18}$/.test(before) ? before : null],
   );
   return rows;

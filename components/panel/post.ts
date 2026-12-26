@@ -17,6 +17,6 @@ export async function post(path: string, body: Record<string, unknown>): Promise
     if (response.status === 429) return { error: "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות." };
     return { error: messages[data?.code] ?? "הפעולה נכשלה. נסו שוב." };
   } catch {
-    return { error: "אין חיבור לשרת. נסו שוב." };
+    return { error: "אין חיבור. בדקו את האינטרנט ונסו שוב." };
   }
 }

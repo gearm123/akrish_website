@@ -1,0 +1,23 @@
+/** One picture per request, from an admin on this site. */
+import { viewer } from "@/lib/admin/session";
+import { shrink } from "@/lib/admin/picture";
+import { saveMedia } from "@/lib/media-store";
+
+const MAX_UPLOAD = 5_500_000;
+const reply = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+
+export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || new URL(origin).host !== host || (await viewer())?.role !== "admin") return reply(403, { error: "אין הרשאה. היכנסו שוב." });
+  const file = (await request.formData().catch(() => null))?.get("file");
+  if (!(file instanceof File) || !file.size) return reply(400, { error: "לא נבחרה תמונה." });
+  if (file.size > MAX_UPLOAD) return reply(413, { error: "התמונה גדולה מדי. נסו תמונה אחרת." });
+  let small: Buffer;
+  try {
+    small = await shrink(Buffer.from(await file.arrayBuffer()));
+  } catch {
+    return reply(400, { error: "הקובץ הזה אינו תמונה שאפשר לקרוא. נסו קובץ JPG או PNG." });
+  }
+  return reply(200, { src: await saveMedia(small) });
+}

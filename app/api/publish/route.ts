@@ -3,12 +3,8 @@
  * pages it changes. Call it after editing the database. See docs/DATABASE.md.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
-import { revalidatePath } from "next/cache";
-import { affectedPaths } from "@/lib/content/affected";
-import { readDatabase } from "@/lib/content/db";
-import { buildSnapshot, loadContent, readPublished, writePublished } from "@/lib/content/store";
-import { SHAPE } from "@/lib/content/types";
-import { langs } from "@/lib/i18n";
+import { publish } from "@/lib/content/publish";
+import { readPublished } from "@/lib/content/store";
 
 const digest = (text: string) => createHash("sha256").update(text).digest();
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -28,26 +24,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const no = refused(request);
   if (no) return no;
-  const found = await readDatabase();
-  // Visitors keep the last good copy.
-  if (found.status !== "ok") {
-    console.error(`Not published: ${found.reason}`);
-    return reply(503, { error: `database-${found.status}` });
+  const done = await publish({ all: new URL(request.url).searchParams.has("all") });
+  if (!done.ok) {
+    console.error(`Not published: ${done.reason}`);
+    return reply(503, { error: `database-${done.status}` });
   }
-  const before = await loadContent();
-  // After a build that could not read the database, its pages may hold anything.
-  const stale = buildSnapshot()?.source !== "database" || new URL(request.url).searchParams.has("all");
-  const paths = stale ? "all" : affectedPaths(before, found.content);
-  await writePublished({ shape: SHAPE, savedAt: Date.now(), source: "database", content: found.content });
-  if (paths === "all") {
-    revalidatePath("/", "layout");
-    revalidatePath("/sitemap.xml");
-  } else {
-    for (const path of paths) {
-      if (path === "/sitemap.xml") revalidatePath(path);
-      // Hebrew has no prefix in the address, but the pages are under /he.
-      else for (const lang of langs) revalidatePath(`/${lang}${path === "/" ? "" : path}`);
-    }
-  }
-  return reply(200, { published: true, refreshed: paths });
+  return reply(200, { published: true, refreshed: done.refreshed });
 }

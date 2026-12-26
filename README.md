@@ -34,7 +34,7 @@ Next.js (App Router), React, Tailwind CSS. Deployed on Netlify.
 - Home page vehicle tiles: `data/home-tiles.ts` (four tiles; other categories are listed in a line under them).
 - Search wording: `data/seo-content.ts`; `npm run seo-check` (with the site running) lists repeats and wrong lengths, `npm run og-images` redraws the sharing cards.
 - Text: `dictionaries/he.ts` and `en.ts`. Hebrew is required; missing English makes that page noindex.
-- Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet. No admin yet.
+- Shipping: `lib/shipping/` (UPS, server only, off unless `UPS_ENABLED=true`). No page uses it yet.
 - `AGENTS.md`: read the bundled Next.js docs before changing code.
 
 ## Admin and supplier pages

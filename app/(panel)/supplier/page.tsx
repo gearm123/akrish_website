@@ -19,6 +19,7 @@ export default async function SupplierPage() {
       <main className="mx-auto max-w-xl px-4 py-12">
         <div className="card p-8 text-center">
           <h1 className="text-xl font-black">המסך בהכנה</h1>
+          <p className="mt-2 text-muted">כאן יהיה המסך של הספק. הוא לא מופיע באתר.</p>
         </div>
       </main>
     </>

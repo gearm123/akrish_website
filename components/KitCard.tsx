@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { KitCardData } from "@/lib/view";
 import { AddToCart, type AddLabels } from "./AddToCart";
+import { EditLink } from "./EditLink";
 import { StackedImage } from "./StackedImage";
 import { Swatches } from "./Swatches";
 import { keep } from "@/lib/keep";
@@ -78,6 +79,7 @@ export function KitCard({ kit, labels, framed = false, wide = false }: { kit: Ki
             />
           </Link>
         </div>
+        {kit.href.includes("/kits/") && <EditLink product={kit.href.split("/kits/")[1].split("?")[0]} className="absolute end-2 top-2" />}
         {badges.length > 0 && <p className="absolute start-3 top-3 flex gap-1">{badges}</p>}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 pt-3 max-lg:gap-3">

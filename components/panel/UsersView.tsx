@@ -26,7 +26,7 @@ export function UsersView({ users }: { users: User[] }) {
 
   return (
     <>
-      <PageTitle title="משתמשים">
+      <PageTitle title="משתמשים" about="כאן קובעים מי יכול להיכנס לניהול ולמסך הספק. השמות והסיסמאות לא מופיעים באתר.">
         <button type="button" className="btn btn-primary" aria-expanded={adding} onClick={() => setAdding(!adding)}>הוספת משתמש</button>
       </PageTitle>
 
@@ -65,7 +65,7 @@ export function UsersView({ users }: { users: User[] }) {
             <p className="mt-1 text-sm text-muted">
               <bdi dir="ltr" className="break-all">{user.username}</bdi>
               <br />
-              {user.lastLogin ? `התחברות אחרונה: ${user.lastLogin}` : "עוד לא התחבר/ה"}
+              {user.lastLogin ? `כניסה אחרונה: ${user.lastLogin}` : "עוד לא נכנסו"}
             </p>
             <details className="mt-3">
               <summary className="btn cursor-pointer">שינוי סיסמה</summary>

@@ -22,7 +22,12 @@ export const languageAlternates = (path: string, english: boolean) => ({
   "x-default": absoluteUrl("he", path),
 });
 
-export const ogImage = (name: string, lang: Lang) => versioned(`/images/og/${name}-${lang}.png`);
+export const ogImage = (name: string, lang: Lang) => {
+  const path = `/images/og/${name}-${lang}.png`;
+  // A category added in the admin has no card of its own: the general one stands in.
+  const missing = name.startsWith("category-") && versioned(path) === path && versioned(`/images/og/page-${lang}.png`) !== `/images/og/page-${lang}.png`;
+  return versioned(missing ? `/images/og/page-${lang}.png` : path);
+};
 
 /**
  * A page that stays hidden after launch says so to every robot. Until launch the other pages

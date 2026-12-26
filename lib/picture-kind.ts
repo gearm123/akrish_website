@@ -20,4 +20,4 @@ const vehicles: Record<string, string> = {
   accessories: "sticker-set",
 };
 /** The drawing of a vehicle type. */
-export const vehicleDrawing = (categoryId: string) => drawing(vehicles[categoryId]);
+export const vehicleDrawing = (categoryId: string) => drawing(vehicles[categoryId] ?? "sticker-set");
